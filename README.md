@@ -28,7 +28,11 @@ Het project is gemaakt met Laravel 13 en Breeze (Blade). Je hebt nodig: PHP 8.3 
    ```sh
    php artisan migrate
    ```
-6. Start de app (twee terminals):
+6. Vul de database met testdata:
+   ```sh
+   php artisan db:seed
+   ```
+7. Start de app (twee terminals):
    ```sh
    npm run dev
    php artisan serve
@@ -36,6 +40,23 @@ Het project is gemaakt met Laravel 13 en Breeze (Blade). Je hebt nodig: PHP 8.3 
    Open daarna http://localhost:8000.
 
 `.env` komt nooit in Git, alleen `.env.example`. Wachtwoorden deel je dus buiten GitHub.
+
+## Database en testdata
+
+Iedereen werkt met een eigen database op zijn eigen laptop, niet met de database van de server. Zo maak je elkaars data niet kapot en botsen branches niet. Dat iedereen toch dezelfde data heeft, regelen we met migraties en seeders in Git.
+
+**Na elke pull van `develop`:**
+```sh
+php artisan migrate:fresh --seed
+```
+Dit gooit je lokale tabellen leeg, maakt ze opnieuw aan en vult ze met dezelfde testdata als de rest van het team. Draai dit nooit op de server.
+
+**Bouw je een story met een nieuwe tabel?** Maak dan in dezelfde feature branch:
+1. de migratie (`php artisan make:migration create_items_table`)
+2. een factory als je nep-data nodig hebt (`php artisan make:factory ItemFactory`)
+3. een seeder (`php artisan make:seeder ItemSeeder`) en zet die in `database/seeders/DatabaseSeeder.php` bij `$this->call([...])`
+
+Gebruik voor de tabellen en kolommen de ERD in `docs/`. Testgebruiker na het seeden: `test@example.com`.
 
 ## Werken met branches
 
