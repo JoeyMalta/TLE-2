@@ -5,6 +5,8 @@ Donocean (Donation + Ocean) is a website for a charity that cleans up oceans and
 ## Documentation
 
 - ERD: [docs/ERD.png](docs/ERD.png), the draw.io file is [docs/ERD.drawio](docs/ERD.drawio)
+- Testing (unit/feature tests and Lighthouse, in Dutch): [docs/testen.md](docs/testen.md)
+- OWASP top 10 checklist (in Dutch): [docs/owasp-checklist.md](docs/owasp-checklist.md)
 - Backlog: the [issues](https://github.com/JoeyMalta/TLE-2/issues) and our GitHub Projects board
 
 ## Tech stack
@@ -56,7 +58,7 @@ If your story needs a new table, add these in your feature branch:
 2. a factory if you need fake data (`php artisan make:factory ItemFactory`)
 3. a seeder (`php artisan make:seeder ItemSeeder`), and add it to `$this->call([...])` in `database/seeders/DatabaseSeeder.php`
 
-Check the ERD in `docs/` for the tables and columns. After seeding you can log in with the test user `test@example.com`.
+Check the ERD in `docs/` for the tables and columns. After seeding you can log in with the test user `test@example.com` or the admin `beheerder@example.com` (password: `password`).
 
 ## Git workflow
 
