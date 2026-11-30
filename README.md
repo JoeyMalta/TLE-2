@@ -39,9 +39,21 @@ Het project is gemaakt met Laravel 13 en Breeze (Blade). Je hebt nodig: PHP 8.3 
 
 ## Werken met branches
 
-- `main`: de stabiele versie, hier push je niet direct op.
-- Per user story maak je een branch, bijvoorbeeld `feature/31-donatieformulier` (issuenummer + korte naam).
-- Klaar? Open een pull request en laat iemand anders uit het team hem checken en mergen.
+We volgen het stappenplan "samenwerken in Git" van de docenten.
+
+- `main`: de versie die live mag. Hier werk je nooit direct op. Aan het eind van de sprint testen we `develop` met het hele team en mergen we `develop` in `main`.
+- `develop`: hier komen alle afgeronde user stories samen.
+- `feature/story-[ID]`: per user story een eigen branch vanaf `develop`, met het ID van de story op het bord. Bijvoorbeeld `feature/story-31`.
+
+Per user story:
+
+1. Sleep de story op het bord naar **In progress** en zet hem op je naam.
+2. Pull `develop` en maak daaruit `feature/story-[ID]`.
+3. Bouw de story. Commit en push tussendoor, wacht niet tot alles af is.
+4. Alle acceptatiecriteria gedaan, Definition of Done gecheckt en zelf getest? Sleep de story naar **Code Review**.
+5. Een teamlid checkt je code. Verbeterpunten gaan in de story en die gaat terug naar **Todo**. Akkoord? Dan naar **Testing**.
+6. Een teamlid test de story in de browser tegen de acceptatiecriteria en DoD. Verbeterpunten: terug naar **Todo**. Akkoord: naar **Approved**.
+7. Pull `develop`, merge `develop` in je feature branch en los conflicten daar op. Werkt alles nog? Merge dan je feature branch in `develop` en verwijder de feature branch (lokaal en op GitHub). Sleep de story naar **Done**.
 
 ## Team
 
