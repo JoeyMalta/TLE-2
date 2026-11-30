@@ -24,8 +24,16 @@ class DatabaseSeeder extends Seeder
         // Maak je een nieuwe tabel? Zet de seeder hieronder erbij.
         // Let op de volgorde: eerst tabellen waar een andere tabel naar verwijst
         // (bijv. eerst items, daarna donations).
+        // Beheerder om het beheerdersdeel te testen.
+        User::factory()->beheerder()->create([
+            'name' => 'Beheerder',
+            'email' => 'beheerder@example.com',
+        ]);
+
         $this->call([
-            // ItemSeeder::class,
+            ItemSeeder::class,
+            ProjectSeeder::class,
+            DonationSeeder::class,
         ]);
     }
 }
