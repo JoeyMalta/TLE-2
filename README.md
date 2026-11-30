@@ -1,100 +1,100 @@
-# Donocean – TLE 2 Team 10
+# Donocean, TLE 2 Team 10
 
-Donocean (Donation + Ocean) is a supporter platform for a charity that cleans up oceans and rivers. Supporters donate by buying sea creatures and decorations in a shop, and their creatures swim in an aquarium on their profile page. Built for TLE 2 – Agency, client iO.
+Donocean (Donation + Ocean) is a website for a charity that cleans up oceans and rivers. You donate by buying sea animals and decorations in the shop, and your animals swim around in an aquarium on your profile page. We made this for TLE 2 Agency, our client is iO.
 
 ## Documentation
 
-- [ERD (technical design)](docs/ERD.png) – draw.io source: [docs/ERD.drawio](docs/ERD.drawio)
-- Product backlog: the [issues](https://github.com/JoeyMalta/TLE-2/issues) and the GitHub Projects board
+- ERD: [docs/ERD.png](docs/ERD.png), the draw.io file is [docs/ERD.drawio](docs/ERD.drawio)
+- Backlog: the [issues](https://github.com/JoeyMalta/TLE-2/issues) and our GitHub Projects board
 
 ## Tech stack
 
 Laravel 13 with Breeze (Blade), MySQL, Vite and Tailwind CSS.
 
-## Local setup
+## Running it on your laptop
 
 You need PHP 8.3 or higher, Composer, Node.js and MySQL.
 
-1. Clone the repo (for example with GitHub Desktop) and open the folder in your terminal.
+1. Clone the repo (GitHub Desktop works fine) and open the folder in a terminal.
 2. Install the packages:
    ```sh
    composer install
    npm install
    ```
-3. Create your own `.env` and generate an app key:
+3. Make your own `.env` and an app key:
    ```sh
    cp .env.example .env
    php artisan key:generate
    ```
-   On Windows (cmd) use `copy .env.example .env`.
-4. Create an empty MySQL database called `tle2` and fill in your own MySQL user and password in `.env` (`DB_USERNAME` and `DB_PASSWORD`).
-5. Create the tables and fill them with test data:
+   On Windows (cmd) you use `copy .env.example .env`.
+4. Make an empty MySQL database called `tle2` and put your own MySQL username and password in `.env` (`DB_USERNAME` and `DB_PASSWORD`).
+5. Make the tables and fill them with test data:
    ```sh
    php artisan migrate --seed
    ```
-6. Start the app (two terminals):
+6. Start the app in two terminals:
    ```sh
    npm run dev
    php artisan serve
    ```
-   Then open http://localhost:8000.
+   Then go to http://localhost:8000.
 
-`.env` never goes into Git, only `.env.example`. Share passwords outside of GitHub.
+Never put `.env` in Git, only `.env.example`. Send passwords to each other outside of GitHub.
 
 ## Database and test data
 
-Everyone works with their own database on their own laptop, not with the database on the server. That way nobody breaks someone else's data and branches don't clash. Migrations and seeders in Git make sure everyone still has the same tables and test data.
+Everyone uses their own database on their own laptop, not the one on the server. This way nobody messes up someone else's data. Because the migrations and seeders are in Git, we all still have the same tables and test data.
 
-**After every pull of `develop`:**
+After you pull `develop`, run:
 ```sh
 php artisan migrate:fresh --seed
 ```
-This empties your local tables, creates them again and fills them with the same test data as the rest of the team. Never run this on the server.
+This deletes your local tables, makes them again and fills them with the same test data as everyone else. Don't run this on the server.
 
-**Building a story that needs a new table?** Add these in the same feature branch:
+If your story needs a new table, add these in your feature branch:
 1. the migration (`php artisan make:migration create_items_table`)
 2. a factory if you need fake data (`php artisan make:factory ItemFactory`)
 3. a seeder (`php artisan make:seeder ItemSeeder`), and add it to `$this->call([...])` in `database/seeders/DatabaseSeeder.php`
 
-Use the ERD in `docs/` for the tables and columns. Test user after seeding: `test@example.com`.
+Check the ERD in `docs/` for the tables and columns. After seeding you can log in with the test user `test@example.com`.
 
 ## Git workflow
 
-We follow the "samenwerken in Git" steps from our teachers.
+We use the "samenwerken in Git" steps from our teachers.
 
-- `main`: the version that goes live. Never work on it directly. At the end of each sprint the team tests `develop` and merges `develop` into `main`.
-- `develop`: all finished user stories come together here.
-- `feature/story-[ID]`: one branch per user story, created from `develop`, with the story ID from the board. For example `feature/story-31`.
+- `main` is the live version. Don't work on it directly. At the end of each sprint we test `develop` and merge it into `main`.
+- `develop` is where all finished user stories come together.
+- `feature/story-[ID]` is one branch per user story, made from `develop`, with the ID from the board. For example `feature/story-31`.
 
-For each user story:
+Steps for each user story:
 
-1. Move the story on the board to **In progress** and assign yourself.
-2. Pull `develop` and create `feature/story-[ID]` from it.
-3. Build the story. Commit and push often, don't wait until everything is done.
-4. All acceptance criteria done, Definition of Done checked and tested yourself? Move the story to **Code Review**.
-5. A teammate reviews your code. Feedback goes into the story and it moves back to **Todo**. Approved? Then it moves to **Testing**.
-6. A teammate tests the story in the browser against the acceptance criteria and DoD. Feedback: back to **Todo**. Approved: move to **Approved**.
-7. Pull `develop`, merge `develop` into your feature branch and fix conflicts there. Does everything still work? Merge your feature branch into `develop` and delete the feature branch (locally and on GitHub). Move the story to **Done**.
+1. Move the story to In progress on the board and assign yourself.
+2. Pull `develop` and make `feature/story-[ID]` from it.
+3. Build the story. Commit and push often.
+4. When all acceptance criteria are done and you checked the Definition of Done and tested it yourself, move it to Code Review.
+5. Someone else reviews your code. If there's feedback it goes in the story and back to Todo. If it's good it goes to Testing.
+6. Someone else tests it in the browser with the acceptance criteria and DoD. Feedback means back to Todo, if it's good it goes to Approved.
+7. Pull `develop`, merge `develop` into your feature branch and fix any conflicts there. If everything still works, merge your feature branch into `develop` and delete the feature branch (local and on GitHub). Move the story to Done.
 
 ## Deployment
 
-The live version runs on the HR DataLab VPS (Ubuntu, Nginx, PHP 8.5, MySQL) at http://145.24.237.249. The server always runs `main`, so only code that the team has tested on `develop` goes live.
+The live version runs on the HR DataLab VPS (Ubuntu, Nginx, PHP 8.5, MySQL) at http://145.24.237.249. The server always runs `main`, so only stuff we tested on `develop` goes live.
 
 ### First setup (already done)
 
 1. Put the school deployment files (`configure_webserver.sh`, `deploy.sh`, `.env.example`, `nginx.conf`) in the home folder on the server.
-2. Set the database lines in `~/.env.example` on the server to MySQL (`DB_CONNECTION=mysql`, host `127.0.0.1`, port `3306`, database, user and password of the app's own MySQL user, not root).
+2. In `~/.env.example` on the server, change the database lines to MySQL (`DB_CONNECTION=mysql`, host `127.0.0.1`, port `3306`, and the database, user and password of the app's own MySQL user, not root).
 3. Run `bash ~/configure_webserver.sh` with the repo link, machine name `donocean` and name `Donocean`.
 
-This clones the repo to `~/www/donocean`, installs Composer and npm packages, runs the migrations, builds the frontend, copies everything to `/var/www/production` and configures Nginx.
+The script clones the repo to `~/www/donocean`, installs the Composer and npm packages, runs the migrations, builds the frontend, copies everything to `/var/www/production` and sets up Nginx.
 
 ### Updating the live version
 
-After `develop` is merged into `main`, log in on the server and run:
+When `develop` is merged into `main`, log in on the server and run:
 ```sh
 bash ~/deploy.sh
 ```
-Enter `donocean` as the machine name. The script pulls `main`, installs the packages, builds the frontend, copies the code to `/var/www/production` and runs the migrations on the live MySQL database. The `.env` and `storage/` on the server are not overwritten.
+Fill in `donocean` as the machine name. The script pulls `main`, installs the packages, builds the frontend, copies the code to `/var/www/production` and runs the migrations on the live database. It doesn't overwrite the `.env` and `storage/` on the server.
 
 ## Team
 
