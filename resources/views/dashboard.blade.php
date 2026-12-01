@@ -87,8 +87,8 @@
 
     btn.addEventListener("click", () => {
         const isHidden = eyeClosed.style.display !== "none";
-        eyeOpen.style.display = isHidden ? "inline" : "none";
-        eyeClosed.style.display = isHidden ? "none" : "inline";
+        eyeOpen.style.display = isHidden ? "block" : "none";
+        eyeClosed.style.display = isHidden ? "none" : "block";
         content.style.display = isHidden ? "" : "none";
         btn.setAttribute("aria-pressed", String(!isHidden));
     });
