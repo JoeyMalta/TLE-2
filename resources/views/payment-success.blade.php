@@ -10,7 +10,7 @@
 
 {{-- Nav komt hier (Shayenne bouwt de nav en footer). Als de layout klaar is: alles in <main> in de layout zetten. --}}
 
-<main class="max-w-md mx-auto">
+<main>
 
     {{-- Bovenkant: betaling gelukt --}}
     <section class="bg-gradient-to-b from-[#1f4a5c] to-[#3d6670] text-white text-center pt-8 pb-12">
@@ -24,7 +24,7 @@
     </section>
 
     {{-- Bonnetje --}}
-    <section class="px-5 pb-6">
+    <section class="max-w-md mx-auto px-4 pb-6">
 
         {{-- Plaatje van het diertje --}}
         <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-white overflow-hidden">
@@ -34,9 +34,9 @@
         <div class="-mt-12 border-2 border-gray-300 rounded-xl shadow-md overflow-hidden">
 
             {{-- Bovenste deel van de bon --}}
-            <div class="bg-white px-12 pt-20 pb-20">
+            <div class="bg-white px-6 pt-20 pb-20">
                 <h2 class="text-2xl font-semibold text-[#003755] text-center">{{ $animal }}</h2>
-                <div class="mt-4 flex justify-between text-gray-700">
+                <div class="mt-4 flex justify-between px-6 text-gray-700">
                     <span>Total Payment</span>
                     <span>€ {{ $amount }}</span>
                 </div>
