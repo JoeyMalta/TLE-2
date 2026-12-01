@@ -32,6 +32,7 @@
                 class="absolute inset-0 w-full h-[300px] opacity-0 cursor-ew-resize"
             >
         </div>
+        <div class="text-[#01CBE1] text-center">Slide to clean the ocean</div>
     </section>
 
     <section>
@@ -51,7 +52,7 @@
     <section>
         <h2 class="text-3xl text-[#01CBE1] m-4">Our progress:</h2>
 
-        <div class="bg-[#01CBE1] min-w-10 max-w-60 md:max-w-[450px] h-14 text-center text-bold text-xl">$4000</div>
+        <div class="bg-[#01CBE1] min-w-10 max-w-60 md:max-w-[450px] h-12 text-center text-bold text-xl">$4000</div>
     </section>
 
 </main>
