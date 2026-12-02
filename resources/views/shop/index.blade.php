@@ -1,121 +1,42 @@
-{{--Layout template is still pending--}}
-    <!doctype html>
-<html lang="en">
+<x-app-layout>
+    <x-slot name="title">Store</x-slot>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <header class="flex flex-col items-center px-4 pt-4">
+        <h1 class="text-6xl text-black">STORE</h1>
+        <p class="text-black">Adopt a fish, Support the cause!</p>
+    </header>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- zoeken en sorteren, gaat via de url (?search=...&sort=...) --}}
+    <form method="GET" action="{{ route('shop') }}"
+          class="max-w-3xl mx-4 md:mx-auto mt-4 flex bg-white rounded-md overflow-hidden">
+        <label for="search" class="sr-only">Search by name</label>
+        <input id="search" name="search" type="search" value="{{ request('search') }}" placeholder="Search by name..."
+               class="flex-1 min-w-0 border-0 focus:ring-[#01CBE1]">
 
-    <title>Document</title>
-</head>
+        <label for="sort" class="sr-only">Sort by</label>
+        <select id="sort" name="sort" onchange="this.form.submit()"
+                class="border-0 border-l border-gray-300 focus:ring-[#01CBE1] text-sm">
+            <option value="price_asc" @selected(request('sort') !== 'price_desc' && request('sort') !== 'name')>Price ↑</option>
+            <option value="price_desc" @selected(request('sort') === 'price_desc')>Price ↓</option>
+            <option value="name" @selected(request('sort') === 'name')>Name</option>
+        </select>
 
-<body>
+        <button type="submit" class="px-4 bg-[#01CBE1] hover:bg-[#00AEC1] text-white">Search</button>
+    </form>
 
-@include('partials.navbar')
+    <div class="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 p-4 pb-10">
+        {{-- doneren zonder diertje --}}
+        <x-shop-card :href="route('payment')" :image="asset('images/coin.png')" name="Donate" price="Name your price!"/>
 
-<header class="flex flex-col gap-y-4 p-4 mb-5">
-
-    <h1 class="text-3xl text-center">STORE</h1>
-
-    <article class="text-center text-gray-600">
-        By donating to us, you can help us clean up the ocean and return the ocean to its habitable state.
-        Whether you choose to buy an animal or donate directly, anything helps!
-    </article>
-
-</header>
-
-
-<div class="grid grid-cols-2 gap-4">
-
-    <div x-data="{ open: false }">
-        <x-shop-card>
-            <button x-on:click="open = true" class="flex flex-col gap-y-3">
-                <h2> Donation without Reward</h2>
-                <p> Name your price!</p>
-            </button>
-        </x-shop-card>
-
-        <div
-            x-cloak
-            x-show="open"
-            x-transition.opacity
-            x-on:click.self="open = false"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-            role="dialog"
-            aria-modal="true"
-        >
-
-            <div class="w-full max-w-md bg-white p-6 text-gray-800 shadow-2xl">
-
-                <h2 class="mb-4 text-xl font-semibold">Skip the creatures</h2>
-                <p class="mb-6 text-gray-600">Straight to donating for a good cause.</p>
-
-                <x-primary-button>
-                    <a href="{{ route('shop.purchase') }}">
-                        Donate
-                    </a>
-                </x-primary-button>
-
-                <x-secondary-button
-                    type="button"
-                    x-on:click="open = false"
-                >
-                    Close
-                </x-secondary-button>
-            </div>
-        </div>
+        @foreach ($items as $item)
+            <x-shop-card :href="route('adopt', $item)"
+                         :image="asset($item->image ?? 'images/jellyfish.png')"
+                         :name="$item->name"
+                         :price="'€' . number_format($item->price, 0)"/>
+        @endforeach
     </div>
 
-
-    @foreach ($products as $product)
-        <div x-data="{ open: false }">
-            <x-shop-card>
-                <button x-on:click="open = true" class="flex flex-col gap-y-3">
-                    <h2> {{$product['name']}}</h2>
-                    <p> ${{$product['price']}}</p>
-                </button>
-            </x-shop-card>
-
-            <div
-                x-cloak
-                x-show="open"
-                x-transition.opacity
-                x-on:click.self="open = false"
-                class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-                role="dialog"
-                aria-modal="true"
-            >
-
-                <div class="w-full max-w-md bg-white p-6 text-gray-800 shadow-2xl">
-
-                    <h2 class="mb-4 text-xl font-semibold">{{ $product['name'] }}</h2>
-                    <p class="mb-6 text-gray-600">${{ $product['price'] }}</p>
-
-                    <x-primary-button>
-                        <a href="{{ route('shop.purchase', ['product' => $product['name']]) }}">
-                            Purchase
-                        </a>
-                    </x-primary-button>
-
-                    <x-secondary-button
-                        type="button"
-                        x-on:click="open = false"
-                    >
-                        Close
-                    </x-secondary-button>
-                </div>
-            </div>
-        </div>
-    @endforeach
-
-</div>
-
-
-</body>
-</html>
-
-
+    @if ($items->isEmpty())
+        <p class="text-center pb-10">No animals found.</p>
+    @endif
+</x-app-layout>

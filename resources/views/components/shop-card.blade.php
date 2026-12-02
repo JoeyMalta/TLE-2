@@ -1,3 +1,11 @@
-<div class="flex flex-col gap-y-3 border">
-    {{$slot}}
-</div>
+{{-- Een kaartje in de store: plaatje, naam en prijs. Het hele kaartje is een link. --}}
+@props(['href', 'image', 'name', 'price'])
+
+<a href="{{ $href }}"
+   class="flex flex-col bg-white rounded-md p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition">
+    <div class="h-28 flex items-center justify-center">
+        <img src="{{ $image }}" alt="" class="max-h-24 max-w-full object-contain">
+    </div>
+    <h2 class="mt-3 text-xl font-bold text-black">{{ $name }}</h2>
+    <p class="text-black">{{ $price }}</p>
+</a>
