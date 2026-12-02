@@ -12,7 +12,7 @@
 <div class="w-full h-[75px] bg-[#01CBE1] flex items-center justify-center">
     <span class="text-gray-600">NAVBAR</span>
 </div>
-<main class="">
+<main>
     <section class="md:h-[300px] h-[300px] w-full mb-4">
         <div class="relative h-full w-full overflow-hidden" id="ba">
             <img
@@ -49,7 +49,7 @@
         <section class="md:w-1/2">
             <h1 class="text-4xl text-[#01CBE1] min-w-full m-2 mt-8 font-bold">Sea it for yourself</h1>
 
-            <p class=" text-[#01CBE1] m-3">The planet has given us everything we need. Now it needs our help;
+            <p class="text-[#01CBE1] m-3">The planet has given us everything we need. Now it needs our help;
                 your
                 help.
                 Our cause is to return the sea to it’s former glory.
