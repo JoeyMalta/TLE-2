@@ -1,4 +1,4 @@
-<x-app-layout class="min-h-screen bg-cover bg-bottom bg-no-repeat"
+<x-app-layout class="bg-cover bg-bottom bg-no-repeat"
               style="background-image: url('{{ asset('images/ocean-background.svg') }}')">
     <x-slot name="title">Edit profile</x-slot>
 

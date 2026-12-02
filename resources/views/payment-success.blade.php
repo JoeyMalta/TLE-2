@@ -1,4 +1,4 @@
-<x-app-layout class="min-h-screen bg-white">
+<x-app-layout class="bg-white">
     <x-slot name="title">Thank you!</x-slot>
 
     @php

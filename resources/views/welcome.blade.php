@@ -8,9 +8,9 @@
     <title>Donocean</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen">
+<body class="min-h-screen flex flex-col">
 @include('partials.navbar')
-<main>
+<main class="flex-1">
     <section class="md:h-[300px] h-[300px] w-full mb-4">
         <div class="relative h-full w-full overflow-hidden" id="ba">
             <img
@@ -45,28 +45,28 @@
 
     <div class="flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
 
-        <section class="md:w-1/2">
-            <h1 class="text-4xl text-[#01CBE1] min-w-full m-2 mt-8 font-bold">Sea it for yourself</h1>
+        <section class="md:w-1/2 text-center md:text-left">
+            <h1 class="text-4xl text-[#01CBE1] m-2 mt-8 font-bold">Sea it for yourself</h1>
 
             <p class="text-[#003755] m-3">The planet has given us everything we need. Now it needs our help;
                 your
                 help.
                 Our cause is to return the sea to it’s former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
-            <div class="p-3">
-                <a href="{{ route('adopt') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
+            <div class="p-3 flex justify-center md:justify-start gap-2">
+                <a href="{{ route('shop') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
                 <a href="#how-it-works" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</a>
             </div>
         </section>
 
-        <section class="flex md:w-1/2 md:justify-end md:items-center mt-4">
+        <section class="flex flex-col items-center md:flex-row md:w-1/2 md:justify-end mt-4">
             <img src="{{Vite::asset('resources/images/stingray.png')}}" alt="Stingray"
                  class="md:w-[200px] md:h-[200px]">
             <div class="relative z-10 pt-0">
-                <h2 class="text-3xl md:text-4xl text-[#01CBE1] mb-1 whitespace-nowrap">
+                <h2 class="text-3xl md:text-4xl text-[#01CBE1] mb-1 whitespace-nowrap text-center md:text-left">
                     Our progress:
                 </h2>
-                <div class="flex w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white">
+                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white">
                     <div class="bg-[#003755] flex items-center justify-center px-2 whitespace-nowrap">
                         {{-- echt opgehaald bedrag uit de donations tabel --}}
                         €{{ number_format($raised, 0, ',', '.') }}/
