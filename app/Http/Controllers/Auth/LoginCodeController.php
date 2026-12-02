@@ -20,6 +20,11 @@ class LoginCodeController extends Controller
 
     public function create()
     {
+        // Kom je van de betaalpagina? Dan ga je na het inloggen terug naar je donatie (met je diertje en naam).
+        if (str_starts_with(url()->previous(), route('payment'))) {
+            redirect()->setIntendedUrl(url()->previous());
+        }
+
         return view('auth.login');
     }
 

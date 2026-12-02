@@ -82,7 +82,8 @@
         @guest
             <p class="mt-4 text-center text-gray-600 print:hidden">
                 Want your own aquarium with sea animals?
-                <a href="{{ route('register') }}" class="font-semibold underline">Create an account</a>
+                {{-- je e-mail staat dan al ingevuld, zo komt deze donatie straks in je aquarium --}}
+                <a href="{{ route('register', ['email' => $donation->email]) }}" class="font-semibold underline">Create an account</a>
             </p>
         @endguest
     </section>
