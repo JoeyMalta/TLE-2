@@ -37,7 +37,7 @@ class AquariumTest extends TestCase
         $item = Item::factory()->create(['type' => 'dier']);
         $user->aquariumItems()->create(['item_id' => $item->id]);
 
-        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Special egg')->assertSee('Feed');
+        $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee('Special egg')->assertSee('Drop food');
     }
 
     public function test_vol_ei_komt_uit_na_een_donatie(): void

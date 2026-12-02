@@ -2,10 +2,10 @@
               style="background-image: url('{{ asset('images/ocean-background.svg') }}')">
     <x-slot name="title">Profile</x-slot>
 
-    {{-- tank(): het spelletje, zie het script onderaan --}}
-    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden"
-             x-data="tank({{ $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ $animals->count() }})"
-             x-on:gegeten="gegeten($event.detail)">
+    {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
+    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
+             x-data="tank({{ $user->coins }}, {{ \App\Models\User::EGG_COINS }})"
+             @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
         <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto" id="content">
             <div class="relative size-32">
@@ -66,36 +66,46 @@
 
         {{-- voer en munten in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
-            <div class="absolute z-0 size-3 rounded-full bg-[#8B5A2B] transition-all ease-linear duration-[2500ms] pointer-events-none"
+            <div class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
                  :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
         </template>
         <template x-for="munt in munten" :key="munt.id">
-            <button type="button" x-on:click="pak(munt)" aria-label="Pick up coin"
-                    class="absolute z-[5] transition-all ease-in duration-[4000ms]"
+            <button type="button" x-on:click.stop="pak(munt)" aria-label="Pick up coin"
+                    class="absolute z-[5] -ml-5 -mt-5 transition-all"
+                    :class="munt.naarEi ? 'duration-700 ease-in scale-50' : 'duration-[8000ms] ease-linear'"
                     :style="`left: ${munt.x}%; top: ${munt.y}%`">
-                <img src="{{ asset('images/coin.png') }}" alt="" class="w-10 h-10 object-contain">
+                <img src="{{ asset('images/coin.png') }}" alt="" class="w-10 h-10 object-contain animate-[munt_1.2s_ease-in-out_infinite]">
             </button>
         </template>
 
-        {{-- voeren en het ei --}}
+        {{-- uitleg en het ei --}}
         @if ($animals->isNotEmpty())
-            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-3 bg-white/90 rounded-md p-3 text-[#003755]">
-                <button type="button" x-on:click="voeren()"
-                        class="h-12 px-4 rounded-sm bg-[#003755] text-white font-semibold hover:bg-[#002133]">
-                    Feed
-                </button>
-
-                {{-- het ei loopt vol met munten --}}
-                <div class="relative w-10 h-12 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-2 border-[#003755] bg-white overflow-hidden"
+            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-4 bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
+                 x-on:click.stop>
+                {{-- het ei loopt langzaam vol met munten --}}
+                <div class="relative">
+                <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
+                      class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
+                <div x-ref="ei"
+                     class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
+                     :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
                      aria-hidden="true">
-                    <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-500"
+                    <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
                          :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
+                    {{-- stippen op het ei --}}
+                    <span class="absolute top-3 left-3 size-2 rounded-full bg-[#003755]/30"></span>
+                    <span class="absolute top-7 right-3 size-3 rounded-full bg-[#003755]/30"></span>
+                </div>
                 </div>
                 <div>
-                    <p class="text-sm font-semibold">Special egg</p>
-                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg"></span> coins</p>
+                    <p class="font-semibold">Special egg</p>
+                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
                     <a x-cloak x-show="coins >= egg" href="{{ route('payment', ['egg' => 1]) }}"
-                       class="text-sm font-semibold underline">Hatch it with a donation</a>
+                       class="inline-block mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
+                        Hatch it with a donation
+                    </a>
+                    <p class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
+                    <button type="button" x-on:click="voerKnop()" class="text-xs underline">Drop food</button>
                 </div>
             </div>
         @endif
@@ -104,55 +114,164 @@
     </section>
 </x-app-layout>
 <script>
-    // Het spelletje in je aquarium: voeren, munten opvangen en een ei vullen.
-    function tank(coins, egg, aantalDieren) {
+    // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
+    // na het eten laat hij een munt vallen en met munten vul je het ei.
+    function tank(coins, egg) {
         return {
             coins: coins,
             egg: egg,
             voer: [],
             munten: [],
             teller: 0,
+            tikken: 0,
+            loop: null,
+            wiebel: false,
 
-            // brokje voer laten vallen, een willekeurig diertje zwemt erheen
-            voeren() {
-                if (this.voer.length >= 3) return;
+            // klik in het water: voer op die plek
+            drop(event) {
+                if (event.target.closest('button, a, #content > *')) return;
 
-                const id = ++this.teller;
-                this.voer.push({ id: id, x: 10 + Math.random() * 75, y: 0 });
-
-                // heel even wachten, anders werkt de animatie (transition) niet
-                setTimeout(() => {
-                    const brokje = this.voer.find(b => b.id === id);
-                    if (brokje) brokje.y = 70;
-                }, 50);
-
-                window.dispatchEvent(new CustomEvent('voer', {
-                    detail: { id: id, x: this.voer.find(b => b.id === id).x, vis: Math.floor(Math.random() * aantalDieren) },
-                }));
+                const tank = this.$root.getBoundingClientRect();
+                this.nieuwVoer(
+                    (event.clientX - tank.left) / tank.width * 100,
+                    (event.clientY - tank.top) / tank.height * 100,
+                );
             },
 
-            // een diertje heeft het brokje op, soms poept hij daarna een munt
-            gegeten(info) {
-                this.voer = this.voer.filter(b => b.id !== info.id);
+            // knop "Drop food": ergens bovenin
+            voerKnop() {
+                this.nieuwVoer(10 + Math.random() * 80, 5);
+            },
 
-                if (Math.random() > 0.6) return;
+            nieuwVoer(x, y) {
+                if (this.voer.length >= 5) return;
 
+                this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
+
+                // de spel-loop draait alleen als er voer in de tank ligt
+                if (! this.loop) {
+                    this.loop = setInterval(() => this.tik(), 100);
+                }
+            },
+
+            // waar zitten de diertjes nu (in pixels binnen de tank)
+            dieren(tank) {
+                return [...this.$root.querySelectorAll('[data-vis]')].map(el => {
+                    const plaatje = el.querySelector('img').getBoundingClientRect();
+                    return {
+                        el: el,
+                        nr: Number(el.dataset.vis),
+                        x: plaatje.left - tank.left + plaatje.width / 2,
+                        y: plaatje.top - tank.top + plaatje.height / 2,
+                        breedte: plaatje.width,
+                        vrij: ! Alpine.$data(el).paused,
+                    };
+                });
+            },
+
+            // elke 100ms: voer zakt, diertjes jagen erop
+            tik() {
+                if (this.voer.length === 0) {
+                    clearInterval(this.loop);
+                    this.loop = null;
+                    return;
+                }
+
+                this.tikken++;
+                const tank = this.$root.getBoundingClientRect();
+                const dieren = this.dieren(tank);
+
+                for (const brokje of [...this.voer]) {
+                    // langzaam naar de bodem zakken, en na een tijdje op de bodem is het weg
+                    if (brokje.y < 88) {
+                        brokje.y += 0.3;
+                    } else if (++brokje.opBodem > 80) {
+                        this.voer = this.voer.filter(b => b.id !== brokje.id);
+                        continue;
+                    }
+
+                    const bx = brokje.x / 100 * tank.width;
+                    const by = brokje.y / 100 * tank.height;
+
+                    // nog geen jager? dan het dichtstbijzijnde diertje dat nog niks aan het jagen is
+                    const bezet = this.voer.map(b => b.vis);
+                    if (brokje.vis === null) {
+                        const kandidaten = dieren
+                            .filter(d => d.vrij && ! bezet.includes(d.nr))
+                            .sort((a, b) => Math.hypot(a.x - bx, a.y - by) - Math.hypot(b.x - bx, b.y - by));
+                        if (kandidaten.length === 0) continue;
+                        brokje.vis = kandidaten[0].nr;
+                    }
+
+                    const dier = dieren.find(d => d.nr === brokje.vis);
+                    if (! dier || ! dier.vrij) {
+                        brokje.vis = null;
+                        continue;
+                    }
+
+                    const afstand = Math.hypot(dier.x - bx, dier.y - by);
+
+                    // dichtbij genoeg: hap!
+                    if (afstand < dier.breedte * 0.3) {
+                        this.opgegeten(brokje, dier, tank);
+                        continue;
+                    }
+
+                    // elke 300ms een nieuw doel, zo blijft hij het zakkende brokje volgen
+                    if (this.tikken % 3 === 0) {
+                        const midX = dier.x - dier.el.offsetLeft;
+                        const midY = dier.y - dier.el.offsetTop;
+                        window.dispatchEvent(new CustomEvent('jaag', {
+                            detail: {
+                                vis: dier.nr,
+                                left: (bx - midX) / tank.width * 100,
+                                top: (by - midY) / tank.height * 100,
+                                // vaste snelheid: 220 pixels per seconde
+                                ms: Math.max(300, afstand / 0.22),
+                            },
+                        }));
+                    }
+                }
+            },
+
+            opgegeten(brokje, dier, tank) {
+                this.voer = this.voer.filter(b => b.id !== brokje.id);
+                window.dispatchEvent(new CustomEvent('klaar', { detail: { vis: dier.nr } }));
+
+                // even later laat hij een munt vallen
+                const x = dier.x / tank.width * 100;
+                const y = dier.y / tank.height * 100;
                 setTimeout(() => {
                     const id = ++this.teller;
-                    this.munten.push({ id: id, x: info.x, y: info.y });
+                    this.munten.push({ id: id, x: x, y: y, naarEi: false });
 
                     // munt zakt langzaam naar de bodem en verdwijnt na een tijdje
                     setTimeout(() => {
                         const munt = this.munten.find(m => m.id === id);
                         if (munt) munt.y = 85;
                     }, 50);
-                    setTimeout(() => this.munten = this.munten.filter(m => m.id !== id), 12000);
-                }, 1000 + Math.random() * 2000);
+                    setTimeout(() => {
+                        this.munten = this.munten.filter(m => m.id !== id || m.naarEi);
+                    }, 15000);
+                }, 600);
             },
 
-            // op een munt geklikt: opslaan in de database
+            // op een munt geklikt: hij vliegt naar het ei en wordt opgeslagen
             pak(munt) {
-                this.munten = this.munten.filter(m => m.id !== munt.id);
+                if (munt.naarEi) return;
+
+                const tank = this.$root.getBoundingClientRect();
+                const ei = this.$refs.ei.getBoundingClientRect();
+                munt.naarEi = true;
+                munt.x = (ei.left - tank.left + ei.width / 2) / tank.width * 100;
+                munt.y = (ei.top - tank.top + ei.height / 2) / tank.height * 100;
+
+                setTimeout(() => {
+                    this.munten = this.munten.filter(m => m.id !== munt.id);
+                    this.coins = Math.min(this.egg, this.coins + 1);
+                    this.wiebel = true;
+                    setTimeout(() => this.wiebel = false, 500);
+                }, 700);
 
                 fetch('{{ route('aquarium.coin') }}', {
                     method: 'POST',
@@ -162,7 +281,8 @@
                     },
                 })
                     .then(response => response.json())
-                    .then(data => this.coins = data.coins);
+                    // na het vliegen de echte stand uit de database laten zien
+                    .then(data => setTimeout(() => this.coins = data.coins, 800));
             },
         };
     }
