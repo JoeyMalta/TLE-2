@@ -24,7 +24,13 @@
                 alt="before image" id="ba-before" class="absolute inset-0 w-full h-[300px] object-cover"
                 style="clip-path: inset(0 50% 0 0)">
             <div id="ba-divider"
-                 class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-white pointer-events-none"></div>
+                 class="absolute top-0 bottom-0 left-1/2 w-1.5 bg-white pointer-events-none">
+                <div
+                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
+                    <span><></span>
+                </div>
+
+            </div>
 
             <input
                 type="range"
