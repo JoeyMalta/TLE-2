@@ -2,7 +2,7 @@
     <div class="min-h-screen bg-slate-100 px-4 py-10 text-[#0b3a53]">
         <div class="mx-auto max-w-md">
 
-            <h1 class="text-3xl font-bold">Your order</h1>
+            <h1 class="text-3xl font-bold flex justify-center gap-6">Your order</h1>
         </div>
 
         <div class="mb-3 rounded-lg bg-white p-5">

@@ -21,8 +21,8 @@ Route::get('/checkout', function () {
 })->name('checkout');
 
 // voor de demo: de pagina wordt redirected naar de payment page, er wordt nog niks opgeslagen
-Route::post('/checkout', fn () => redirect()->route('order.success'))->name('checkout.store');
-Route::view('/order/success', 'success')->name('order.success'); //success page van joey
+Route::post('/checkout', fn () => redirect()->route('#'))->name('checkout.store');
+//Route::view('/order/success', 'success')->name('order.success'); //success page van joey
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
