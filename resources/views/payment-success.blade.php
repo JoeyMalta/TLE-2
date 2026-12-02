@@ -27,8 +27,8 @@
     <section class="max-w-md mx-auto px-4 pb-6">
 
         {{-- diertje --}}
-        <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-white overflow-hidden">
-            <img src="{{ asset('images/jellyfish.png') }}" alt="{{ $animal }}" class="w-full h-full object-cover">
+        <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-[#E1EEF5] overflow-hidden">
+            <img src="{{ asset('images/jellyfish.png') }}" alt="{{ $animal }}" class="w-full h-full object-cover scale-125">
         </div>
 
         <div class="-mt-12 border-2 border-gray-300 rounded-xl shadow-md overflow-hidden">
