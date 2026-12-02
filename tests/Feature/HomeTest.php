@@ -42,6 +42,13 @@ class HomeTest extends TestCase
         $this->get('/')->assertSee('Home')->assertSee('Log in')->assertDontSee('Open menu');
     }
 
+    public function test_logo_staat_in_de_navbar(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('aria-label="Donocean home"', false)
+            ->assertSee('favicon.svg');
+    }
+
     public function test_adopt_gaat_alleen_via_de_store(): void
     {
         // je kiest eerst een diertje in de store, dus geen losse adopt link in navbar of footer

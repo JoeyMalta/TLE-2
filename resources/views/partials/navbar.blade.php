@@ -2,6 +2,12 @@
 <nav class="w-full bg-[#01CBE1] print:hidden" aria-label="Main">
 
     <div class="min-h-[75px] px-4 py-2 flex items-center justify-between gap-4">
+{{--        logo, op mobiel alleen de rog zodat de links er nog naast passen--}}
+        <a href="{{ route('home') }}" class="flex items-center gap-2 text-white shrink-0" aria-label="Donocean home">
+            <x-logo class="size-10"/>
+            <span class="hidden md:inline text-2xl font-bold">Donocean</span>
+        </a>
+
 {{--        links, op een klein scherm lopen ze door naar een nieuwe regel--}}
         <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-white text-lg font-semibold">
             <li><a href="{{ route('home') }}" class="hover:underline">Home</a></li>
