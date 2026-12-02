@@ -23,3 +23,15 @@ Route::middleware('auth')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+
+// payment success pagina, nog met nep data
+Route::get('/payment-success', function () {
+    return view('payment-success', [
+        'animal' => 'Sea Jellyfish (Gary The Third)',
+        'amount' => '10,00',
+        'paymentMethod' => 'Visa / Mastercard',
+        'status' => 'Successful',
+        'date' => '11/12/2019',
+        'time' => '10:00',
+    ]);
+})->name('payment.success');
