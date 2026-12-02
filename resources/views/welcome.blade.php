@@ -84,7 +84,7 @@
                 <h2 class="text-3xl md:text-4xl text-[#01CBE1] mb-1 whitespace-nowrap text-center md:text-left">
                     Our progress:
                 </h2>
-                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white">
+                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
                     <div class="bg-[#003755] flex items-center justify-center px-2 whitespace-nowrap">
                         {{-- echt opgehaald bedrag uit de donations tabel --}}
                         €{{ number_format($raised, 0, ',', '.') }}/
@@ -92,6 +92,21 @@
                     <div class="bg-[#01CBE1] flex items-center justify-center px-2 whitespace-nowrap">
                         €{{ number_format($goal, 0, ',', '.') }}
                     </div>
+                </div>
+
+                {{-- progress bar, hoort bij de slider: donkerblauw is al opgehaald,
+                     lichtblauw is het stuk dat je met de slider extra schoon schuift --}}
+                <div class="w-[290px] md:w-[450px] mx-auto md:mx-0 mt-2">
+                    <div class="relative h-4 bg-white border-2 border-[#003755] overflow-hidden"
+                         role="progressbar" aria-label="Donation goal" aria-valuemin="0" aria-valuemax="100"
+                         aria-valuenow="{{ round($schoon) }}">
+                        <div class="absolute inset-y-0 left-0 bg-[#003755]" style="width: {{ $schoon }}%"></div>
+                        <div id="progress-extra" class="absolute inset-y-0 bg-[#01CBE1]"
+                             style="left: {{ $schoon }}%; width: 0"></div>
+                    </div>
+                    <p id="progress-text" class="mt-1 text-[#003755] text-center md:text-left">
+                        {{ number_format($schoon, 0, ',', '.') }}% of the ocean is clean
+                    </p>
                 </div>
             </div>
         </section>
@@ -137,6 +152,10 @@
     const info = document.getElementById('ba-info');
     const donate = document.getElementById('ba-donate');
 
+    // de progress bar onder "Our progress" schuift mee met de slider
+    const progressExtra = document.getElementById('progress-extra');
+    const progressText = document.getElementById('progress-text');
+
     // waar de lijn nu staat door alle donaties, en het doel in euro's
     const start = Number(slider.dataset.start);
     const goal = Number(slider.dataset.goal);
@@ -154,6 +173,13 @@
 
         // het stuk dat je extra schoon schuift, omgerekend naar euro's
         const kosten = Math.ceil((start - pos) / 100 * goal);
+
+        // wat je extra wegschuift komt er in de progress bar lichtblauw bij
+        const schoon = 100 - start;
+        progressExtra.style.width = `${start - pos}%`;
+        progressText.textContent = kosten < 1
+            ? `${Math.round(schoon)}% of the ocean is clean`
+            : `${Math.round(schoon)}% clean, ${Math.round(100 - pos)}% with your donation`;
 
         if (kosten < 1) {
             info.textContent = 'Drag the line to the left to see what it costs to clean more.';
