@@ -19,7 +19,7 @@
     <img class="w-32 h-32 object-cover rounded-full border-2 border-black/50 bg-gradient-to-b from-[#A1C5FF] to-white"
          src="{{ asset('images/jellyfish.png') }}"
          alt="Pet Image">
-    <h1 class="text-[#003755] text-center w-32 text-lg">Scientific name of animal</h1>
+    <h1 class="text-[#003755] text-center w-36 text-xl">Scientific name of animal</h1>
 </header>
 
 <div class="container-sections flex flex-row gap-5 justify-center px-5">
@@ -38,7 +38,7 @@
 
 <div class="px-10">
     <section class="bg-[#01CBE1] border-2 border-black/50 rounded-md text-center flex-1">
-        <h3 class="text-xl font-bold text-white pt-1">Adoption Form</h3>
+        <h2 class="text-lg font-bold text-white pt-1">Adoption Form</h2>
 
         <form class="py-2 flex flex-col gap-2 justify-center items-center">
             <div class="flex flex-row gap-2 items-center py-4">
