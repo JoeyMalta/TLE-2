@@ -43,7 +43,7 @@
         </div>
 
         <div class="absolute bottom-6 right-6 z-20">
-            <button id="visibility-toggle" type="button" aria-pressed="false" aria-label="Verberg of toon inhoud">
+            <button id="visibility-toggle" type="button" aria-pressed="false" aria-label="Hide or show content">
 
                 <svg id="icon-eye" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white"
                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.5;">
