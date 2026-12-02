@@ -11,12 +11,16 @@
             left: Math.floor(Math.random() * 80),
             duration: 7000,
             paused: false,
+            // de plaatjes kijken naar links, zwemt hij naar rechts dan spiegelen we hem
+            naarRechts: false,
             swim() {
                 if (this.paused) return;
                 this.duration = 7000 + Math.floor(Math.random() * 5000);
                 const step = (Math.random() * 2 - 1) * 15;
                 this.top = Math.min(75, Math.max(0, this.top + step));
-                this.left = Math.floor(Math.random() * 80);
+                const nieuweLeft = Math.floor(Math.random() * 80);
+                this.naarRechts = nieuweLeft > this.left;
+                this.left = nieuweLeft;
             },
             stop() {
                 // blijf staan op de plek waar hij nu is
@@ -36,7 +40,7 @@
     >
         <button type="button" x-on:click="stop()" class="flex flex-col items-center"
                 aria-label="{{ $animal->pet_name ?? $animal->item->name }}">
-            <img class="w-24 md:w-32 h-auto" src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}"
+            <img class="w-24 md:w-32 h-auto transition-transform duration-500" :class="naarRechts && '-scale-x-100'" src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}"
                  alt="{{ $animal->item->name }}">
             <span x-cloak x-show="paused" x-transition
                   class="mt-1 px-2 py-1 rounded-sm bg-white/90 text-[#003755] text-sm whitespace-nowrap">
