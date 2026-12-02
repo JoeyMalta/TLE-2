@@ -23,6 +23,7 @@ Route::get('/adopt/{item?}', [DonationController::class, 'adopt'])->name('adopt'
 Route::get('/payment', [DonationController::class, 'create'])->name('payment');
 Route::post('/payment', [DonationController::class, 'store'])->middleware('throttle:10,1');
 Route::get('/payment-success', [DonationController::class, 'success'])->name('payment.success');
+Route::get('/payment-success/pdf', [DonationController::class, 'pdf'])->name('payment.pdf');
 Route::get('/payment-cancel', [DonationController::class, 'cancel'])->name('payment.cancel');
 
 Route::middleware('auth')->group(function () {

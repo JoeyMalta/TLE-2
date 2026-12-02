@@ -161,4 +161,21 @@ class LoginCodeTest extends TestCase
 
         $this->assertGuest();
     }
+
+    public function test_inloggen_vanaf_de_betaalpagina_brengt_je_terug(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get('/payment?item=1&pet_name=Gary');
+        $this->get('/login', ['referer' => url('/payment?item=1&pet_name=Gary')]);
+        $this->post('/login', ['email' => $user->email]);
+        $code = $user->loginCodes()->first()->code;
+
+        $this->post('/login/code', ['code' => $code])->assertRedirect('/payment?item=1&pet_name=Gary');
+    }
+
+    public function test_registreren_met_email_al_ingevuld(): void
+    {
+        $this->get('/register?email=gast@example.com')->assertSee('value="gast@example.com"', false);
+    }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Mail\LoginCodeMail;
+use App\Models\Donation;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -19,6 +20,11 @@ class LoginCodeController extends Controller
 
     public function create()
     {
+        // Kom je van de betaalpagina? Dan ga je na het inloggen terug naar je donatie (met je diertje en naam).
+        if (str_starts_with(url()->previous(), route('payment'))) {
+            redirect()->setIntendedUrl(url()->previous());
+        }
+
         return view('auth.login');
     }
 
@@ -113,6 +119,9 @@ class LoginCodeController extends Controller
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
+        // Eerder als gast gedoneerd met dit e-mailadres? Dan horen die donaties nu bij jou.
+        $this->koppelGastDonaties($user);
+
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->forget(['login_email', 'demo_code']);
@@ -131,6 +140,28 @@ class LoginCodeController extends Controller
         $this->sendCode($user);
 
         return redirect()->route('login.code')->with('status', 'We sent you a new code.');
+    }
+
+    // Donaties die je als gast met dit e-mailadres hebt gedaan aan je account hangen.
+    // Dit gebeurt pas na de code uit je mail, dus we weten zeker dat het jouw e-mailadres is.
+    private function koppelGastDonaties(User $user): void
+    {
+        $donaties = Donation::whereNull('user_id')
+            ->where('email', $user->email)
+            ->where('status', 'betaald')
+            ->get();
+
+        foreach ($donaties as $donatie) {
+            $donatie->update(['user_id' => $user->id]);
+
+            // Was het een diertje? Dan komt hij nu alsnog in je aquarium.
+            if ($donatie->item_id) {
+                $user->aquariumItems()->create([
+                    'item_id' => $donatie->item_id,
+                    'pet_name' => $donatie->pet_name,
+                ]);
+            }
+        }
     }
 
     public function destroy(Request $request)

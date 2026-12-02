@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Models\Item;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
@@ -72,8 +73,10 @@ class DonationController extends Controller
         $donation = Donation::create([
             'user_id' => $user?->id,
             'item_id' => $item?->id,
+            'pet_name' => $data['pet_name'] ?? null,
             'name' => $user ? $user->name : $data['name'],
-            'email' => $user ? $user->email : $data['email'],
+            // kleine letters, zodat we de donatie later aan je account kunnen koppelen
+            'email' => $user ? $user->email : strtolower($data['email']),
             // De prijs van een diertje komt uit de database, niet uit het formulier (anders kan je hem aanpassen).
             'amount' => $item ? $item->price : $data['amount'],
             'payment_method' => $data['payment_method'] ?? 'Stripe',
@@ -129,6 +132,24 @@ class DonationController extends Controller
             'donation' => $donation,
             'petName' => session('pet_name'),
         ]);
+    }
+
+    // Download knop op de bedankpagina: de bon als pdf.
+    public function pdf()
+    {
+        $donation = Donation::with('item')->find(session('donation_id'));
+
+        // Alleen je eigen bon, en alleen als er echt betaald is.
+        if (! $donation || $donation->status !== 'betaald') {
+            return redirect()->route('home');
+        }
+
+        $pdf = Pdf::loadView('pdf.bon', [
+            'donation' => $donation,
+            'petName' => $donation->pet_name,
+        ]);
+
+        return $pdf->download('donocean-bon-' . $donation->id . '.pdf');
     }
 
     // Op "terug" geklikt bij Stripe: de donatie is mislukt, terug naar de betaalpagina.
