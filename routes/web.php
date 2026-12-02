@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AquariumController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
@@ -33,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/purchase-history', [DonationController::class, 'index'])->name('donations.index');
+    // munt opvangen in je aquarium (throttle: niet eindeloos kunnen spammen)
+    Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1')->name('aquarium.coin');
 });
 
 require __DIR__ . '/auth.php';

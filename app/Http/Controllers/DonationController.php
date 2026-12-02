@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Donation;
 use App\Models\Item;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -36,6 +37,7 @@ class DonationController extends Controller
             'item' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')],
             'pet_name' => ['nullable', 'string', 'max:50'],
             'amount' => ['nullable', 'numeric', 'min:1', 'max:10000'],
+            'egg' => ['nullable', 'boolean'],
         ]);
 
         return view('payment', [
@@ -43,6 +45,8 @@ class DonationController extends Controller
             'petName' => $request->pet_name,
             'paymentMethods' => self::PAYMENT_METHODS,
             'stripe' => $this->stripeAan(),
+            // ei uitbroeden: alleen als je ingelogd bent en je ei vol is
+            'egg' => $request->boolean('egg') && $this->eiIsVol($request->user()),
         ]);
     }
 
@@ -70,6 +74,13 @@ class DonationController extends Controller
 
         $user = $request->user();
         $item = isset($data['item_id']) ? Item::find($data['item_id']) : null;
+
+        // Doneer je om je ei uit te broeden? Dat onthouden we tot de betaling gelukt is.
+        if ($request->boolean('egg') && $this->eiIsVol($user)) {
+            session(['egg' => true]);
+        } else {
+            session()->forget(['egg', 'hatched']);
+        }
 
         $donation = Donation::create([
             'user_id' => $user?->id,
@@ -102,6 +113,10 @@ class DonationController extends Controller
             ]);
         }
 
+        if ($user) {
+            $this->broedEiUit($user);
+        }
+
         // In de sessie, zodat alleen jij je eigen bon kan zien (ook als gast).
         session([
             'donation_id' => $donation->id,
@@ -132,6 +147,8 @@ class DonationController extends Controller
         return view('payment-success', [
             'donation' => $donation,
             'petName' => session('pet_name'),
+            // naam van het diertje dat uit je ei kwam (alleen één keer laten zien)
+            'hatched' => session()->pull('hatched'),
         ]);
     }
 
@@ -249,5 +266,35 @@ class DonationController extends Controller
                 'pet_name' => session('pet_name'),
             ]);
         }
+
+        if ($donation->user) {
+            $this->broedEiUit($donation->user);
+        }
+    }
+
+    // Is je ei vol genoeg om uit te komen?
+    private function eiIsVol(?User $user): bool
+    {
+        return $user && $user->coins >= User::EGG_COINS;
+    }
+
+    // Na een gelukte donatie komt je ei uit: de munten gaan eraf en je krijgt een verrassingsdiertje.
+    private function broedEiUit(User $user): void
+    {
+        if (! session()->pull('egg') || ! $this->eiIsVol($user)) {
+            return;
+        }
+
+        $dier = Item::where('type', 'dier')->inRandomOrder()->first();
+
+        if (! $dier) {
+            return;
+        }
+
+        $user->decrement('coins', User::EGG_COINS);
+        $user->aquariumItems()->create(['item_id' => $dier->id]);
+
+        // laten zien op de bedankpagina
+        session(['hatched' => $dier->name]);
     }
 }

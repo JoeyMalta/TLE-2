@@ -2,7 +2,10 @@
               style="background-image: url('{{ asset('images/ocean-background.svg') }}')">
     <x-slot name="title">Profile</x-slot>
 
-    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden">
+    {{-- tank(): het spelletje, zie het script onderaan --}}
+    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden"
+             x-data="tank({{ $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ $animals->count() }})"
+             x-on:gegeten="gegeten($event.detail)">
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
         <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto" id="content">
             <div class="relative size-32">
@@ -61,10 +64,109 @@
             </button>
         </div>
 
+        {{-- voer en munten in de tank --}}
+        <template x-for="brokje in voer" :key="brokje.id">
+            <div class="absolute z-0 size-3 rounded-full bg-[#8B5A2B] transition-all ease-linear duration-[2500ms] pointer-events-none"
+                 :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
+        </template>
+        <template x-for="munt in munten" :key="munt.id">
+            <button type="button" x-on:click="pak(munt)" aria-label="Pick up coin"
+                    class="absolute z-[5] transition-all ease-in duration-[4000ms]"
+                    :style="`left: ${munt.x}%; top: ${munt.y}%`">
+                <img src="{{ asset('images/coin.png') }}" alt="" class="w-10 h-10 object-contain">
+            </button>
+        </template>
+
+        {{-- voeren en het ei --}}
+        @if ($animals->isNotEmpty())
+            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-3 bg-white/90 rounded-md p-3 text-[#003755]">
+                <button type="button" x-on:click="voeren()"
+                        class="h-12 px-4 rounded-sm bg-[#003755] text-white font-semibold hover:bg-[#002133]">
+                    Feed
+                </button>
+
+                {{-- het ei loopt vol met munten --}}
+                <div class="relative w-10 h-12 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-2 border-[#003755] bg-white overflow-hidden"
+                     aria-hidden="true">
+                    <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-500"
+                         :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold">Special egg</p>
+                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg"></span> coins</p>
+                    <a x-cloak x-show="coins >= egg" href="{{ route('payment', ['egg' => 1]) }}"
+                       class="text-sm font-semibold underline">Hatch it with a donation</a>
+                </div>
+            </div>
+        @endif
+
         <x-aquarium :animals="$animals"/>
     </section>
 </x-app-layout>
 <script>
+    // Het spelletje in je aquarium: voeren, munten opvangen en een ei vullen.
+    function tank(coins, egg, aantalDieren) {
+        return {
+            coins: coins,
+            egg: egg,
+            voer: [],
+            munten: [],
+            teller: 0,
+
+            // brokje voer laten vallen, een willekeurig diertje zwemt erheen
+            voeren() {
+                if (this.voer.length >= 3) return;
+
+                const id = ++this.teller;
+                this.voer.push({ id: id, x: 10 + Math.random() * 75, y: 0 });
+
+                // heel even wachten, anders werkt de animatie (transition) niet
+                setTimeout(() => {
+                    const brokje = this.voer.find(b => b.id === id);
+                    if (brokje) brokje.y = 70;
+                }, 50);
+
+                window.dispatchEvent(new CustomEvent('voer', {
+                    detail: { id: id, x: this.voer.find(b => b.id === id).x, vis: Math.floor(Math.random() * aantalDieren) },
+                }));
+            },
+
+            // een diertje heeft het brokje op, soms poept hij daarna een munt
+            gegeten(info) {
+                this.voer = this.voer.filter(b => b.id !== info.id);
+
+                if (Math.random() > 0.6) return;
+
+                setTimeout(() => {
+                    const id = ++this.teller;
+                    this.munten.push({ id: id, x: info.x, y: info.y });
+
+                    // munt zakt langzaam naar de bodem en verdwijnt na een tijdje
+                    setTimeout(() => {
+                        const munt = this.munten.find(m => m.id === id);
+                        if (munt) munt.y = 85;
+                    }, 50);
+                    setTimeout(() => this.munten = this.munten.filter(m => m.id !== id), 12000);
+                }, 1000 + Math.random() * 2000);
+            },
+
+            // op een munt geklikt: opslaan in de database
+            pak(munt) {
+                this.munten = this.munten.filter(m => m.id !== munt.id);
+
+                fetch('{{ route('aquarium.coin') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        'Accept': 'application/json',
+                    },
+                })
+                    .then(response => response.json())
+                    .then(data => this.coins = data.coins);
+            },
+        };
+    }
+
     const btn = document.getElementById("visibility-toggle");
     const eyeOpen = document.getElementById("icon-eye");
     const eyeClosed = document.getElementById("icon-eye-off");
