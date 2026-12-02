@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
 
 require __DIR__.'/auth.php';
 
-// Payment success pagina (nog zonder echte data, voorbeeldwaarden uit de wireframe)
+// payment success pagina, nog met nep data
 Route::get('/payment-success', function () {
     return view('payment-success', [
         'animal' => 'Sea Jellyfish (Gary The Third)',

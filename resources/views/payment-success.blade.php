@@ -8,11 +8,11 @@
 </head>
 <body class="bg-white font-sans antialiased">
 
-{{-- Nav komt hier (Shayenne bouwt de nav en footer). Als de layout klaar is: alles in <main> in de layout zetten. --}}
+{{-- nav komt hier (Shayenne) --}}
 
 <main>
 
-    {{-- Bovenkant: betaling gelukt --}}
+    {{-- header --}}
     <section class="bg-gradient-to-b from-[#1f4a5c] to-[#3d6670] text-white text-center pt-8 pb-12">
         <div class="w-12 h-12 mx-auto rounded-full bg-[#01CBE1] flex items-center justify-center">
             <svg class="w-7 h-7" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24">
@@ -23,17 +23,16 @@
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
     </section>
 
-    {{-- Bonnetje --}}
+    {{-- bon --}}
     <section class="max-w-md mx-auto px-4 pb-6">
 
-        {{-- Plaatje van het diertje --}}
+        {{-- diertje --}}
         <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-white overflow-hidden">
             <img src="{{ asset('images/jellyfish.png') }}" alt="{{ $animal }}" class="w-full h-full object-cover">
         </div>
 
         <div class="-mt-12 border-2 border-gray-300 rounded-xl shadow-md overflow-hidden">
 
-            {{-- Bovenste deel van de bon --}}
             <div class="bg-white px-6 pt-20 pb-20">
                 <h2 class="text-2xl font-semibold text-[#003755] text-center">{{ $animal }}</h2>
                 <div class="mt-4 flex justify-between px-6 text-gray-700">
@@ -42,40 +41,40 @@
                 </div>
             </div>
 
-            {{-- Stippellijn met de halve rondjes aan de zijkant --}}
+            {{-- stippellijn met halve rondjes --}}
             <div class="relative">
                 <div class="mx-4 border-t-2 border-dashed border-gray-400"></div>
                 <div class="absolute -left-5 -top-5 w-10 h-10 rounded-full bg-white border-2 border-gray-300"></div>
                 <div class="absolute -right-5 -top-5 w-10 h-10 rounded-full bg-white border-2 border-gray-300"></div>
             </div>
 
-            {{-- Onderste deel: transactiegegevens --}}
+            {{-- transactie gegevens --}}
             <div class="bg-[#ececec] px-9 pt-12 pb-8">
                 <h3 class="text-2xl font-semibold text-[#003755]">Transaction Details</h3>
-                <dl class="mt-4 space-y-2 text-gray-700">
+                <div class="mt-4 space-y-2 text-gray-700">
                     <div class="flex justify-between px-2">
-                        <dt>Payment Method</dt>
-                        <dd>{{ $paymentMethod }}</dd>
+                        <span>Payment Method</span>
+                        <span>{{ $paymentMethod }}</span>
                     </div>
                     <div class="flex justify-between px-2">
-                        <dt>Status</dt>
-                        <dd>{{ $status }}</dd>
+                        <span>Status</span>
+                        <span>{{ $status }}</span>
                     </div>
                     <div class="flex justify-between px-2">
-                        <dt>Date</dt>
-                        <dd>{{ $date }}</dd>
+                        <span>Date</span>
+                        <span>{{ $date }}</span>
                     </div>
                     <div class="flex justify-between px-2">
-                        <dt>Time</dt>
-                        <dd>{{ $time }}</dd>
+                        <span>Time</span>
+                        <span>{{ $time }}</span>
                     </div>
-                </dl>
+                </div>
             </div>
         </div>
 
-        {{-- Knoppen --}}
+        {{-- knoppen --}}
         <div class="mt-5 grid grid-cols-2 gap-4">
-            {{-- Download doet nog niks, de bon als PDF komt later --}}
+            {{-- download werkt nog niet --}}
             <a href="#" class="block py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</a>
             <a href="{{ url('/') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
         </div>
@@ -83,7 +82,7 @@
 
 </main>
 
-{{-- Footer komt hier (Shayenne) --}}
+{{-- footer komt hier (Shayenne) --}}
 
 </body>
 </html>
