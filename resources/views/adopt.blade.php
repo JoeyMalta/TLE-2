@@ -10,10 +10,7 @@
 </head>
 
 <body>
-{{--placeholder nav--}}
-<div class="w-full h-[75px] bg-[#01CBE1] flex items-center justify-center">
-    <span class="text-gray-600">NAVBAR</span>
-</div>
+@include('partials.navbar')
 
 <header class="flex flex-col items-center py-10 bg-white">
     <img class="w-32 h-32 object-cover rounded-full border-2 border-black/50 bg-gradient-to-b from-[#A1C5FF] to-white"
@@ -40,7 +37,7 @@
     <section class="bg-[#01CBE1] border-2 border-black/50 rounded-md text-center flex-1">
         <h2 class="text-lg font-bold text-white pt-1">Adoption Form</h2>
 
-        <form class="py-2 flex flex-col gap-2 justify-center items-center">
+        <form action="{{ route('payment.success') }}" method="GET" class="py-2 flex flex-col gap-2 justify-center items-center">
             <div class="flex flex-row gap-2 items-center py-4">
                 <label for="pet-name">Pet name:</label>
                 <input class="text-base border-2 border-black/50 rounded-sm text-[#003755] h-3 w-40 m-0" type="text"

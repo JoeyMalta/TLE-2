@@ -15,6 +15,8 @@
 
 <body>
 
+@include('partials.navbar')
+
 <header class="flex flex-col gap-y-4 p-4 mb-5">
 
     <h1 class="text-3xl text-center">STORE</h1>
