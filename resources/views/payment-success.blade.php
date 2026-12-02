@@ -1,5 +1,5 @@
 <x-app-layout class="min-h-screen bg-white">
-    <x-slot name="title">Payment Successful</x-slot>
+    <x-slot name="title">Thank you!</x-slot>
 
     @php
         // Naam op de bon, bijv. "Jellyfish (Gary)" of gewoon "Donation"
@@ -14,7 +14,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <h1 class="mt-4 text-3xl">Payment Successful</h1>
+        <h1 class="mt-4 text-3xl">Thank you for your donation!</h1>
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
     </section>
 
@@ -31,7 +31,7 @@
             <div class="bg-white px-6 pt-20 pb-20">
                 <h2 class="text-2xl font-semibold text-[#003755] text-center">{{ $receiptTitle }}</h2>
                 <div class="mt-4 flex justify-between px-6 text-gray-700">
-                    <span>Total Payment</span>
+                    <span>Your donation</span>
                     <span>€ {{ $amount }}</span>
                 </div>
             </div>
@@ -45,10 +45,10 @@
 
             {{-- transactie gegevens --}}
             <div class="bg-[#ececec] px-9 pt-12 pb-8">
-                <h3 class="text-2xl font-semibold text-[#003755]">Transaction Details</h3>
+                <h3 class="text-2xl font-semibold text-[#003755]">Donation details</h3>
                 <div class="mt-4 space-y-2 text-gray-700">
                     <div class="flex justify-between px-2">
-                        <span>Order number</span>
+                        <span>Donation number</span>
                         <span>{{ $donation->id }}</span>
                     </div>
                     <div class="flex justify-between px-2">

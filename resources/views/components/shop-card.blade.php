@@ -1,4 +1,4 @@
-{{-- Een kaartje in de store: plaatje, naam en prijs. Het hele kaartje is een link. --}}
+{{-- Een kaartje op de doneerpagina: plaatje, naam en bedrag. Het hele kaartje is een link. --}}
 @props(['href', 'image', 'name', 'price'])
 
 <a href="{{ $href }}"

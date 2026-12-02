@@ -47,7 +47,7 @@
 
             <a href="{{ route('donations.index') }}"
                class="mt-8 block py-3 text-center bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-semibold rounded-sm">
-                See purchase history
+                See my donations
             </a>
 
             {{-- account verwijderen, met een pop-up van de browser als bevestiging --}}
