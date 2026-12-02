@@ -181,4 +181,71 @@ class DonationTest extends TestCase
         $this->get('/payment-cancel')->assertRedirect();
         $this->assertEquals('mislukt', Donation::first()->status);
     }
+
+    public function test_download_knop_geeft_een_pdf(): void
+    {
+        $item = Item::factory()->dier()->create(['name' => 'Jellyfish', 'price' => 10]);
+
+        $this->post('/payment', [
+            'item_id' => $item->id,
+            'pet_name' => 'Gary',
+            'name' => 'Gast',
+            'email' => 'gast@example.com',
+            'payment_method' => 'iDEAL',
+        ]);
+
+        $this->get('/payment-success')->assertSee(route('payment.pdf'), false);
+
+        $response = $this->get('/payment-success/pdf');
+        $response->assertOk();
+        $response->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('donocean-bon-', $response->headers->get('content-disposition'));
+    }
+
+    public function test_pdf_zonder_donatie_gaat_naar_home(): void
+    {
+        $this->get('/payment-success/pdf')->assertRedirect('/');
+    }
+
+    public function test_gast_donatie_komt_bij_je_account_als_je_later_inlogt(): void
+    {
+        $item = Item::factory()->dier()->create(['name' => 'Jellyfish', 'price' => 10]);
+
+        // eerst als gast doneren
+        $this->post('/payment', [
+            'item_id' => $item->id,
+            'pet_name' => 'Gary',
+            'name' => 'Gast',
+            'email' => 'Gast@Example.com',
+            'payment_method' => 'iDEAL',
+        ]);
+
+        // later een account maken met hetzelfde e-mailadres en inloggen met de code
+        $this->post('/register', ['name' => 'Gast', 'email' => 'gast@example.com']);
+        $user = User::where('email', 'gast@example.com')->first();
+        $code = $user->loginCodes()->first()->code;
+        $this->post('/login/code', ['code' => $code]);
+
+        $this->assertEquals($user->id, Donation::first()->user_id);
+        $this->assertDatabaseHas('aquarium_items', ['user_id' => $user->id, 'item_id' => $item->id, 'pet_name' => 'Gary']);
+    }
+
+    public function test_gast_donatie_van_iemand_anders_komt_niet_bij_jou(): void
+    {
+        $item = Item::factory()->dier()->create();
+
+        $this->post('/payment', [
+            'item_id' => $item->id,
+            'name' => 'Iemand',
+            'email' => 'iemand@example.com',
+            'payment_method' => 'iDEAL',
+        ]);
+
+        $user = User::factory()->create(['email' => 'ik@example.com']);
+        $this->post('/login', ['email' => $user->email]);
+        $this->post('/login/code', ['code' => $user->loginCodes()->first()->code]);
+
+        $this->assertNull(Donation::first()->user_id);
+        $this->assertDatabaseCount('aquarium_items', 0);
+    }
 }

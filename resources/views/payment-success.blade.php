@@ -73,8 +73,8 @@
 
         {{-- knoppen (niet op de print) --}}
         <div class="mt-5 grid grid-cols-2 gap-4 print:hidden">
-            {{-- download = de printfunctie van de browser, daar kan je "Opslaan als PDF" kiezen --}}
-            <button type="button" onclick="window.print()" class="py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</button>
+            {{-- download = je bon als pdf bestand --}}
+            <a href="{{ route('payment.pdf') }}" class="block py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</a>
             {{-- ingelogd: naar je profiel met je diertjes, gast: terug naar home --}}
             <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
         </div>
