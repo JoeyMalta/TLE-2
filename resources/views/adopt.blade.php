@@ -40,7 +40,7 @@
     <section class="bg-[#01CBE1] border-2 border-black/50 rounded-md text-center flex-1">
         <h2 class="text-lg font-bold text-white pt-1">Adoption Form</h2>
 
-        <form class="py-2 flex flex-col gap-2 justify-center items-center">
+        <form action="{{ route('payment.success') }}" method="GET" class="py-2 flex flex-col gap-2 justify-center items-center">
             <div class="flex flex-row gap-2 items-center py-4">
                 <label for="pet-name">Pet name:</label>
                 <input class="text-base border-2 border-black/50 rounded-sm text-[#003755] h-3 w-40 m-0" type="text"

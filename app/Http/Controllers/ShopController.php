@@ -25,6 +25,7 @@ class ShopController extends Controller
 
     public function purchase()
     {
-        return view('shop.purchase');
+        // tijdelijk: de betaalpagina is er nog niet, dus meteen door naar payment success
+        return redirect()->route('payment.success');
     }
 }
