@@ -55,7 +55,7 @@
                 Our cause is to return the sea to it’s former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
             <div class="p-3">
-                <button class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</button>
+                <a href="{{ route('adopt') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
                 <button class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</button>
             </div>
         </section>

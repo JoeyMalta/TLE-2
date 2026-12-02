@@ -7,7 +7,7 @@
         </button>
 
 {{--        profile icon--}}
-        <a href="#" class="profile-icon">
+        <a href="{{ route('dashboard') }}" class="profile-icon">
             <img src="{{ asset('images/profile.png') }}" alt="Profile">
         </a>
 
@@ -16,9 +16,9 @@
 {{--    uitklapbare menu--}}
     <div id="navMenu" class="nav-menu">
 
-        <a href="#">Homepage</a>
-        <a href="#">Profile</a>
-        <a href="#">Store</a>
+        <a href="{{ route('home') }}">Homepage</a>
+        <a href="{{ route('dashboard') }}">Profile</a>
+        <a href="{{ route('shop') }}">Store</a>
     </div>
 
 
