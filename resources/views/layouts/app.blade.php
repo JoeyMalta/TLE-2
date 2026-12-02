@@ -14,9 +14,10 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-[#003755]">
+    <body class="font-sans antialiased text-[#003755] min-h-screen flex flex-col">
     {{-- achtergrond Whitesmoke uit de stijlgids, een pagina kan dit overschrijven met class --}}
-    <div {{ $attributes->merge(['class' => 'min-h-screen bg-[#f2f5f6]']) }}>
+    {{-- flex-1 vult het scherm, zo staat de footer ook op een korte pagina onderaan in beeld --}}
+    <div {{ $attributes->merge(['class' => 'flex-1 bg-[#f2f5f6]']) }}>
         @include('partials.navbar')
 
             <!-- Page Heading -->
