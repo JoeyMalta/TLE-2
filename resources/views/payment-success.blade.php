@@ -8,7 +8,7 @@
 </head>
 <body class="bg-white font-sans antialiased">
 
-{{-- nav komt hier (Shayenne) --}}
+@include('partials.navbar')
 
 <main>
 

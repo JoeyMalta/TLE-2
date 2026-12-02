@@ -9,9 +9,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen">
-<div class="w-full h-[75px] bg-[#01CBE1] flex items-center justify-center">
-    <span class="text-gray-600">NAVBAR</span>
-</div>
+@include('partials.navbar')
 <main>
     <section class="md:h-[300px] h-[300px] w-full mb-4">
         <div class="relative h-full w-full overflow-hidden" id="ba">

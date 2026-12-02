@@ -10,10 +10,7 @@
 </head>
 
 <body>
-{{--placeholder nav--}}
-<div class="w-full h-[75px] bg-[#01CBE1] flex items-center justify-center">
-    <span class="text-gray-600">NAVBAR</span>
-</div>
+@include('partials.navbar')
 
 <header class="flex flex-col items-center py-10 bg-white">
     <img class="w-32 h-32 object-cover rounded-full border-2 border-black/50 bg-gradient-to-b from-[#A1C5FF] to-white"

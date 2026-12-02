@@ -16,7 +16,7 @@
     </head>
     <body class="font-sans antialiased">
     <div {{ $attributes->merge(['class' => 'min-h-screen bg-gray-100']) }}>
-        @include('layouts.navigation')
+        @include('partials.navbar')
 
             <!-- Page Heading -->
             @isset($header)
