@@ -6,6 +6,7 @@ use App\Models\Donation;
 use App\Models\Item;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 // Doneren met een gesimuleerde betaling.
@@ -122,5 +123,62 @@ class DonationTest extends TestCase
         Donation::factory()->create(['amount' => 99]);
 
         $this->actingAs($user)->get('/purchase-history')->assertOk()->assertSee('12,00')->assertDontSee('99,00');
+    }
+
+    // Stripe test mode: we doen alsof Stripe antwoordt met Http::fake, zo gaat er in de test niks naar Stripe.
+    public function test_met_stripe_ga_je_naar_de_betaalpagina_van_stripe(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_nep']);
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1']),
+        ]);
+
+        $this->post('/payment', ['amount' => 7, 'name' => 'Gast', 'email' => 'gast@example.com'])
+            ->assertRedirect('https://checkout.stripe.com/c/pay/cs_test_1');
+
+        // nog niet betaald, dus ook nog geen bon
+        $this->assertEquals('open', Donation::first()->status);
+        $this->get('/payment-success')->assertRedirect('/payment');
+    }
+
+    public function test_terug_van_stripe_na_betalen_is_de_donatie_betaald(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_nep']);
+        $user = User::factory()->create();
+        $item = Item::factory()->dier()->create(['name' => 'Jellyfish', 'price' => 10]);
+
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions/cs_test_1*' => Http::response([
+                'payment_status' => 'paid',
+                'metadata' => ['donation_id' => '1'],
+                'payment_intent' => ['payment_method' => ['type' => 'ideal']],
+            ]),
+            'api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1']),
+        ]);
+
+        $this->actingAs($user)->post('/payment', ['item_id' => $item->id, 'pet_name' => 'Gary']);
+        $this->assertDatabaseCount('aquarium_items', 0);
+
+        $this->get('/payment-success?session_id=cs_test_1')->assertOk()->assertSee('Jellyfish (Gary)')->assertSee('iDEAL');
+
+        $this->assertEquals('betaald', Donation::first()->status);
+        $this->assertDatabaseHas('aquarium_items', ['user_id' => $user->id, 'pet_name' => 'Gary']);
+
+        // pagina verversen geeft geen tweede diertje
+        $this->get('/payment-success?session_id=cs_test_1')->assertOk();
+        $this->assertDatabaseCount('aquarium_items', 1);
+    }
+
+    public function test_annuleren_bij_stripe(): void
+    {
+        config(['services.stripe.secret' => 'sk_test_nep']);
+        Http::fake([
+            'api.stripe.com/v1/checkout/sessions' => Http::response(['id' => 'cs_test_1', 'url' => 'https://checkout.stripe.com/c/pay/cs_test_1']),
+        ]);
+
+        $this->post('/payment', ['amount' => 7, 'name' => 'Gast', 'email' => 'gast@example.com']);
+
+        $this->get('/payment-cancel')->assertRedirect();
+        $this->assertEquals('mislukt', Donation::first()->status);
     }
 }

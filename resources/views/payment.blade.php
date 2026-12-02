@@ -85,6 +85,18 @@
                 </p>
             </div>
 
+            @if (session('error'))
+                <p class="bg-white rounded-md p-4 font-semibold text-[#C0504D]" role="alert">{{ session('error') }}</p>
+            @endif
+
+            @if ($stripe)
+                {{-- met Stripe kies je de betaalmethode op de pagina van Stripe --}}
+                <div class="bg-white rounded-md p-5">
+                    <p class="text-xl font-semibold">Payment method</p>
+                    <p class="mt-2">You will pay safely with <strong>Stripe</strong> (card, iDEAL and more).</p>
+                    <p class="mt-3 text-sm text-gray-500">Test mode: no real money is charged. Use card number 4242 4242 4242 4242, any future date and any CVC.</p>
+                </div>
+            @else
             {{-- betaalmethode (nep, er wordt niks echt betaald) --}}
             <fieldset class="bg-white rounded-md p-5">
                 <legend class="sr-only">Payment method</legend>
@@ -105,6 +117,7 @@
 
                 <p class="mt-3 text-sm text-gray-500">Test mode: no real money is charged.</p>
             </fieldset>
+            @endif
 
             <button type="submit"
                     class="w-full py-4 bg-[#01CBE1] hover:bg-[#00AEC1] text-white text-2xl font-bold uppercase rounded-sm">
