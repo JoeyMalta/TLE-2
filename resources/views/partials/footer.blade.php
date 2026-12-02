@@ -5,7 +5,7 @@
 
         <nav aria-label="Footer" class="flex gap-6">
             <a href="{{ route('home') }}" class="hover:underline">Home</a>
-            <a href="{{ route('shop') }}" class="hover:underline">Store</a>
+            <a href="{{ route('shop') }}" class="hover:underline">Donate</a>
             @auth
                 <a href="{{ route('dashboard') }}" class="hover:underline">My aquarium</a>
             @else

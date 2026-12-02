@@ -87,7 +87,7 @@
             <li class="bg-[#f2f5f6] rounded-md p-5 text-center">
                 <img src="{{ asset('images/fishy.png') }}" alt="" class="h-16 mx-auto object-contain">
                 <h3 class="mt-3 text-xl font-semibold text-[#003755]">1. Pick an animal</h3>
-                <p class="mt-1 text-gray-700">Choose a sea animal in the store and give it a name.</p>
+                <p class="mt-1 text-gray-700">Choose a sea animal to adopt and give it a name.</p>
             </li>
             <li class="bg-[#f2f5f6] rounded-md p-5 text-center">
                 <img src="{{ asset('images/coin.png') }}" alt="" class="h-16 mx-auto object-contain">
@@ -103,7 +103,7 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('shop') }}" class="inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-bold uppercase py-3 px-8 rounded-sm">
-                Go to the store
+                Adopt an animal
             </a>
         </div>
     </section>

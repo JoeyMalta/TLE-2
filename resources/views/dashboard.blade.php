@@ -38,7 +38,7 @@
 
             <a href="{{ route('donations.index') }}"
                class="mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base inline-flex items-center justify-center text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
-                See purchase history
+                See my donations
             </a>
         </div>
 

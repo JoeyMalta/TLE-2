@@ -19,7 +19,7 @@
             <dl class="text-white mt-1">
                 <div><dt class="inline">Species:</dt> <dd class="inline">{{ $item->name }}</dd></div>
                 <div><dt class="inline">Tier:</dt> <dd class="inline">{{ $item->tier }}</dd></div>
-                <div><dt class="inline">Price:</dt> <dd class="inline">€ {{ number_format($item->price, 2, ',', '.') }}</dd></div>
+                <div><dt class="inline">Donation:</dt> <dd class="inline">€ {{ number_format($item->price, 2, ',', '.') }}</dd></div>
             </dl>
         </section>
     </div>
@@ -45,7 +45,7 @@
         </section>
 
         <p class="mt-4 text-center">
-            Want another animal? <a href="{{ route('shop') }}" class="font-semibold underline">Go to the store</a>
+            Want another animal? <a href="{{ route('shop') }}" class="font-semibold underline">See all animals</a>
         </p>
     </div>
 </x-app-layout>

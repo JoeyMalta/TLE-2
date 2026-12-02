@@ -18,7 +18,7 @@ class DonationTest extends TestCase
     {
         Item::factory()->dier()->create(['name' => 'Jellyfish']);
 
-        $this->get('/shop')->assertOk()->assertSee('Jellyfish')->assertSee('Name your price!');
+        $this->get('/shop')->assertOk()->assertSee('Jellyfish')->assertSee('Choose an amount');
     }
 
     public function test_adopteer_en_betaalpagina_werken(): void
@@ -28,7 +28,7 @@ class DonationTest extends TestCase
         $this->get('/adopt')->assertOk()->assertSee('Jellyfish');
         $this->get('/adopt/' . $item->id)->assertOk();
         $this->get('/payment?item=' . $item->id . '&pet_name=Gary')->assertOk()->assertSee('Gary');
-        $this->get('/payment')->assertOk()->assertSee('Name your price!');
+        $this->get('/payment')->assertOk()->assertSee('Choose an amount');
     }
 
     public function test_gast_kan_een_diertje_adopteren(): void
