@@ -66,4 +66,25 @@ class AquariumTest extends TestCase
         $this->assertSame(10, $user->fresh()->coins);
         $this->assertDatabaseCount('aquarium_items', 0);
     }
+
+    public function test_uit_het_ei_komt_het_speciale_diertje(): void
+    {
+        $user = User::factory()->create(['coins' => User::EGG_COINS]);
+        Item::factory()->create(['type' => 'dier', 'name' => 'Hammerhead']);
+        $goud = Item::factory()->create(['type' => 'dier', 'name' => 'Golden Fishy', 'is_limited' => true]);
+
+        $this->actingAs($user)->post('/payment', ['amount' => 5, 'payment_method' => 'iDEAL', 'egg' => 1]);
+
+        $this->assertDatabaseHas('aquarium_items', ['user_id' => $user->id, 'item_id' => $goud->id]);
+    }
+
+    public function test_speciaal_diertje_is_niet_te_koop(): void
+    {
+        $goud = Item::factory()->create(['type' => 'dier', 'name' => 'Golden Fishy', 'is_limited' => true]);
+
+        $this->get('/shop')->assertOk()->assertDontSee('Golden Fishy');
+        $this->get('/adopt/' . $goud->id)->assertNotFound();
+        $this->post('/payment', ['item_id' => $goud->id, 'name' => 'Jan', 'email' => 'jan@example.com', 'payment_method' => 'iDEAL'])
+            ->assertSessionHasErrors('item_id');
+    }
 }

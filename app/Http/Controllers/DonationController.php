@@ -25,7 +25,8 @@ class DonationController extends Controller
                 ?? Item::where('type', 'dier')->firstOrFail();
         }
 
-        abort_if($item->type !== 'dier', 404);
+        // speciale diertjes (is_limited) kan je niet kopen, die komen alleen uit het ei
+        abort_if($item->type !== 'dier' || $item->is_limited, 404);
 
         return view('adopt', ['item' => $item]);
     }
@@ -34,7 +35,7 @@ class DonationController extends Controller
     public function create(Request $request)
     {
         $request->validate([
-            'item' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')],
+            'item' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')->where('is_limited', false)],
             'pet_name' => ['nullable', 'string', 'max:50'],
             'amount' => ['nullable', 'numeric', 'min:1', 'max:10000'],
             'egg' => ['nullable', 'boolean'],
@@ -53,7 +54,7 @@ class DonationController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'item_id' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')],
+            'item_id' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')->where('is_limited', false)],
             'pet_name' => ['nullable', 'string', 'max:50'],
             'amount' => ['required_without:item_id', 'nullable', 'numeric', 'min:1', 'max:10000'],
             'payment_method' => ['required', Rule::in(self::PAYMENT_METHODS)],
@@ -285,7 +286,9 @@ class DonationController extends Controller
             return;
         }
 
-        $dier = Item::where('type', 'dier')->inRandomOrder()->first();
+        // uit het ei komt het speciale diertje, dat kan je niet in de store kopen
+        $dier = Item::where('type', 'dier')->where('is_limited', true)->inRandomOrder()->first()
+            ?? Item::where('type', 'dier')->inRandomOrder()->first();
 
         if (! $dier) {
             return;
@@ -295,6 +298,6 @@ class DonationController extends Controller
         $user->aquariumItems()->create(['item_id' => $dier->id]);
 
         // laten zien op de bedankpagina
-        session(['hatched' => $dier->name]);
+        session(['hatched' => ['name' => $dier->name, 'image' => $dier->image]]);
     }
 }
