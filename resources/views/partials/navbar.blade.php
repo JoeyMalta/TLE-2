@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="relative w-full bg-[#01CBE1]">
+<nav x-data="{ open: false }" class="relative w-full bg-[#01CBE1] print:hidden">
 
     <div class="h-[75px] px-4 flex items-center justify-between">
 {{--        hamburger knop--}}

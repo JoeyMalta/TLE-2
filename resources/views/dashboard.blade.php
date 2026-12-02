@@ -1,41 +1,48 @@
-<x-app-layout class="bg-cover bg-bottom bg-no-repeat"
+<x-app-layout class="min-h-screen bg-cover bg-bottom bg-no-repeat"
               style="background-image: url('{{ asset('images/ocean-background.svg') }}')">
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+    <x-slot name="title">Profile</x-slot>
 
-    <section
-        x-data="{ count: 1 }"
-        class="relative w-full h-screen overflow-hidden"
-    >
-        <div class="relative flex flex-col gap-72 py-6 z-10" id="content">
-            <div class="flex items-center justify-center">
-                <div class="relative size-32">
-                    <div
-                        class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white outline outline-1 outline-black">
-                        <img src="" alt="Profile picture" class="size-16 object-contain">
-                    </div>
-
-                    <a href="{{ route('profile.edit') }}" aria-label="Edit profile picture"
-                       class="absolute -bottom-1 -right-1 text-[#1f2937] transition-colors hover:text-[#00AEC1]">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                             stroke="currentColor" class="size-8">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                  d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/>
+    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden">
+        {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
+        <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto" id="content">
+            <div class="relative size-32">
+                <div class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white outline outline-1 outline-black">
+                    {{-- profielplaatje: je eerste diertje, of een icoontje als je er nog geen hebt --}}
+                    @if ($animals->isNotEmpty())
+                        <img src="{{ asset($animals->first()->item->image) }}" alt="Profile picture" class="size-20 object-contain">
+                    @else
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-24 text-[#003755]" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" clip-rule="evenodd"/>
                         </svg>
-                    </a>
+                    @endif
                 </div>
 
+                <a href="{{ route('profile.edit') }}" aria-label="Edit profile"
+                   class="absolute -bottom-1 -right-1 text-[#1f2937] transition-colors hover:text-[#00AEC1]">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                         stroke="currentColor" class="size-8">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/>
+                    </svg>
+                </a>
             </div>
-            <div class="flex items-center justify-center">
-                <a href=""
-                   class="h-14 w-72 rounded bg-[#01CBE1] px-6 text-base inline-flex items-center justify-center text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">See
-                    purchase history</a>
-            </div>
+
+            <h1 class="text-2xl font-semibold text-white drop-shadow">{{ $user->name }}</h1>
+
+            @if ($animals->isEmpty())
+                <p class="mx-6 px-4 py-3 bg-white/90 rounded-md text-center">
+                    Your aquarium is still empty.
+                    <a href="{{ route('shop') }}" class="font-semibold underline">Adopt your first animal</a>
+                </p>
+            @endif
+
+            <a href="{{ route('donations.index') }}"
+               class="mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base inline-flex items-center justify-center text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
+                See purchase history
+            </a>
         </div>
-        <div class="absolute bottom-6 right-6">
+
+        <div class="absolute bottom-6 right-6 z-20">
             <button id="visibility-toggle" type="button" aria-pressed="false" aria-label="Verberg of toon inhoud">
 
                 <svg id="icon-eye" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white"
@@ -54,29 +61,7 @@
             </button>
         </div>
 
-        <template x-for="i in count" :key="i">
-            <div
-                x-data="{
-                    top: Math.floor(Math.random() * 85),
-                    left: Math.floor(Math.random() * 85),
-                    duration: 7000,
-                    maxStep: 15,
-                    swim() {
-                    this.duration = 7000 + Math.floor(Math.random() * 5000);
-                    const step = (Math.random() * 2 - 1) * this.maxStep;
-                    this.top = Math.min(85, Math.max(0, this.top + step));
-                    this.left = Math.floor(Math.random() * 85);
-                    }
-                }"
-                x-init="
-                setTimeout(() => swim(), 100);
-                setInterval(() => swim(), 8000 + 3000 * Math.random());"
-                :style="`top: ${top}%; left: ${left}%; transition-duration: ${duration}ms; z-index: 0;`"
-                class="absolute pointer-events-none"
-            >
-                <img class="w-20 h-20 -z-10" src="{{ asset('images/jellyfish.png') }}" alt="jellyfish">
-            </div>
-        </template>
+        <x-aquarium :animals="$animals"/>
     </section>
 </x-app-layout>
 <script>
