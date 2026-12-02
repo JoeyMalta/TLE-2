@@ -1,8 +1,8 @@
 <x-app-layout>
-    <x-slot name="title">Purchase history</x-slot>
+    <x-slot name="title">Donation history</x-slot>
 
     <section class="max-w-md mx-auto px-4 py-8">
-        <h1 class="text-3xl font-semibold text-center">Purchase history</h1>
+        <h1 class="text-3xl font-semibold text-center">Donation history</h1>
 
         @forelse ($donations as $donation)
             <div class="mt-4 bg-white rounded-md p-4 flex items-center gap-4">
@@ -18,7 +18,7 @@
         @empty
             <p class="mt-6 text-center text-gray-600">
                 You have not donated yet.
-                <a href="{{ route('shop') }}" class="font-semibold underline">Go to the store</a>
+                <a href="{{ route('shop') }}" class="font-semibold underline">Adopt an animal</a>
             </p>
         @endforelse
 

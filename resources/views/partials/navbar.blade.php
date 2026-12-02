@@ -20,7 +20,7 @@
 
         <a href="{{ route('home') }}" class="px-6 py-3 hover:bg-[#002133]">Homepage</a>
         <a href="{{ route('adopt') }}" class="px-6 py-3 hover:bg-[#002133]">Adopt</a>
-        <a href="{{ route('shop') }}" class="px-6 py-3 hover:bg-[#002133]">Store</a>
+        <a href="{{ route('shop') }}" class="px-6 py-3 hover:bg-[#002133]">Donate</a>
         <a href="{{ route('dashboard') }}" class="px-6 py-3 hover:bg-[#002133]">Profile</a>
 
         @auth

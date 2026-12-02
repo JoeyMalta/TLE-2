@@ -1,9 +1,9 @@
 <x-app-layout>
-    <x-slot name="title">Store</x-slot>
+    <x-slot name="title">Donate</x-slot>
 
     <header class="flex flex-col items-center px-4 pt-4">
-        <h1 class="text-6xl text-black">STORE</h1>
-        <p class="text-black">Adopt a fish, Support the cause!</p>
+        <h1 class="text-6xl text-black">DONATE</h1>
+        <p class="text-black">Adopt a sea animal, support the cause!</p>
     </header>
 
     {{-- zoeken en sorteren, gaat via de url (?search=...&sort=...) --}}
@@ -16,8 +16,8 @@
         <label for="sort" class="sr-only">Sort by</label>
         <select id="sort" name="sort" onchange="this.form.submit()"
                 class="border-0 border-l border-gray-300 focus:ring-[#01CBE1] text-sm">
-            <option value="price_asc" @selected(request('sort') !== 'price_desc' && request('sort') !== 'name')>Price ↑</option>
-            <option value="price_desc" @selected(request('sort') === 'price_desc')>Price ↓</option>
+            <option value="price_asc" @selected(request('sort') !== 'price_desc' && request('sort') !== 'name')>Amount ↑</option>
+            <option value="price_desc" @selected(request('sort') === 'price_desc')>Amount ↓</option>
             <option value="name" @selected(request('sort') === 'name')>Name</option>
         </select>
 
@@ -26,7 +26,7 @@
 
     <div class="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 p-4 pb-10">
         {{-- doneren zonder diertje --}}
-        <x-shop-card :href="route('payment')" :image="asset('images/coin.png')" name="Donate" price="Name your price!"/>
+        <x-shop-card :href="route('payment')" :image="asset('images/coin.png')" name="Donate" price="Choose an amount"/>
 
         @foreach ($items as $item)
             <x-shop-card :href="route('adopt', $item)"
