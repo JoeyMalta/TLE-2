@@ -22,7 +22,7 @@
     <h1 class="text-[#003755] text-center w-32 text-lg">Scientific name of animal</h1>
 </header>
 
-<div class="container-sections flex flex-row gap-3 justify-center px-5">
+<div class="container-sections flex flex-row gap-5 justify-center px-5">
     <section class="bg-[#003755] border-2 border-black/50 rounded-md text-center flex-1">
         <h2 class="text-lg font-bold text-[#01CBE1] p-1">Did you know?</h2>
         <p class="text-white p-1">Small fact about animal...</p>
@@ -50,7 +50,7 @@
 
             <button
                 class="bg-[#003755] text-white py-2 px-4 rounded-sm hover:bg-[#002133] w-20"
-                type="submit">Adopt
+                type="submit">Adopt ♡
             </button>
         </form>
     </section>
