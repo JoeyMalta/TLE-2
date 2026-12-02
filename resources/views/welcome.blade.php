@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+          content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Donocean</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -15,17 +15,17 @@
         <div class="relative h-full w-full overflow-hidden" id="ba">
             <img
                 src="{{Vite::asset('resources/images/after.png')}}"
-                alt="after image" class="absolute inset-0 w-full h-[300px] object-cover">
+                alt="Clean ocean" class="absolute inset-0 w-full h-[300px] object-cover">
 
             <img
                 src="{{Vite::asset('resources/images/before.png')}}"
-                alt="before image" id="ba-before" class="absolute inset-0 w-full h-[300px] object-cover"
+                alt="Ocean full of plastic" id="ba-before" class="absolute inset-0 w-full h-[300px] object-cover"
                 style="clip-path: inset(0 50% 0 0)">
             <div id="ba-divider"
                  class="absolute top-0 bottom-0 left-1/2 w-1.5 bg-white pointer-events-none">
                 <div
                     class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
-                    <span><></span>
+                    <span aria-hidden="true">&lt;&gt;</span>
                 </div>
 
             </div>
@@ -36,6 +36,7 @@
                 max="100"
                 value="50"
                 id="ba-slider"
+                aria-label="Slide to clean the ocean"
                 class="absolute inset-0 w-full h-[300px] opacity-0 cursor-ew-resize"
             >
         </div>
@@ -47,14 +48,14 @@
         <section class="md:w-1/2">
             <h1 class="text-4xl text-[#01CBE1] min-w-full m-2 mt-8 font-bold">Sea it for yourself</h1>
 
-            <p class="text-[#01CBE1] m-3">The planet has given us everything we need. Now it needs our help;
+            <p class="text-[#003755] m-3">The planet has given us everything we need. Now it needs our help;
                 your
                 help.
                 Our cause is to return the sea to it’s former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
             <div class="p-3">
                 <a href="{{ route('adopt') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
-                <button class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</button>
+                <a href="#how-it-works" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</a>
             </div>
         </section>
 
@@ -67,7 +68,8 @@
                 </h2>
                 <div class="flex w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white">
                     <div class="bg-[#003755] flex items-center justify-center px-2 whitespace-nowrap">
-                        €400.001/
+                        {{-- echt opgehaald bedrag uit de donations tabel --}}
+                        €{{ number_format($raised, 0, ',', '.') }}/
                     </div>
                     <div class="bg-[#01CBE1] flex items-center justify-center px-2 whitespace-nowrap">
                         €1.000.000
@@ -76,11 +78,38 @@
             </div>
         </section>
     </div>
+
+    {{-- Learn More springt hierheen: in 3 stappen uitgelegd hoe het werkt --}}
+    <section id="how-it-works" class="max-w-4xl mx-auto px-4 py-12 scroll-mt-4">
+        <h2 class="text-3xl font-bold text-[#003755] text-center">How it works</h2>
+
+        <ol class="mt-8 grid gap-6 md:grid-cols-3">
+            <li class="bg-[#f2f5f6] rounded-md p-5 text-center">
+                <img src="{{ asset('images/fishy.png') }}" alt="" class="h-16 mx-auto object-contain">
+                <h3 class="mt-3 text-xl font-semibold text-[#003755]">1. Pick an animal</h3>
+                <p class="mt-1 text-gray-700">Choose a sea animal in the store and give it a name.</p>
+            </li>
+            <li class="bg-[#f2f5f6] rounded-md p-5 text-center">
+                <img src="{{ asset('images/coin.png') }}" alt="" class="h-16 mx-auto object-contain">
+                <h3 class="mt-3 text-xl font-semibold text-[#003755]">2. Donate</h3>
+                <p class="mt-1 text-gray-700">Your donation goes to cleaning up the ocean. No account needed.</p>
+            </li>
+            <li class="bg-[#f2f5f6] rounded-md p-5 text-center">
+                <img src="{{ asset('images/jellyfish.png') }}" alt="" class="h-16 mx-auto object-contain">
+                <h3 class="mt-3 text-xl font-semibold text-[#003755]">3. Watch it swim</h3>
+                <p class="mt-1 text-gray-700">With an account your animals swim in your own aquarium.</p>
+            </li>
+        </ol>
+
+        <div class="mt-8 text-center">
+            <a href="{{ route('shop') }}" class="inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-bold uppercase py-3 px-8 rounded-sm">
+                Go to the store
+            </a>
+        </div>
+    </section>
 </main>
 
-<div class="w-full h-[65px] bg-[#01CBE1] flex items-center justify-center text-white">
-    FOOTER
-</div>
+@include('partials.footer')
 
 <script>
     const slider = document.getElementById('ba-slider');

@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    // de homepage haalt nu het totaal van de donaties op, dus database nodig
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */

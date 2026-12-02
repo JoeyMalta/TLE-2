@@ -3,10 +3,14 @@
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
+use App\Models\Donation;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    // totaal van alle betaalde donaties voor "Our progress" op de homepage
+    return view('welcome', [
+        'raised' => Donation::where('status', 'betaald')->sum('amount'),
+    ]);
 })->name('home');
 
 Route::get('/dashboard', [ProfileController::class, 'show'])->middleware('auth')->name('dashboard');
