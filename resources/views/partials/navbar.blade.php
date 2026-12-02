@@ -5,7 +5,6 @@
 {{--        links, op een klein scherm lopen ze door naar een nieuwe regel--}}
         <ul class="flex flex-wrap items-center gap-x-5 gap-y-1 text-white text-lg font-semibold">
             <li><a href="{{ route('home') }}" class="hover:underline">Home</a></li>
-            <li><a href="{{ route('adopt') }}" class="hover:underline">Adopt</a></li>
             <li><a href="{{ route('shop') }}" class="hover:underline">Donate</a></li>
             @auth
                 <li>

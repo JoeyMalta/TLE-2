@@ -23,7 +23,6 @@ class HomeTest extends TestCase
     {
         $this->get('/')->assertOk()
             ->assertSee('aria-label="Footer"', false)
-            ->assertSee('Adopt an animal')
             ->assertSee('Donate now');
     }
 
@@ -40,6 +39,33 @@ class HomeTest extends TestCase
 
     public function test_navbar_links_staan_altijd_in_beeld(): void
     {
-        $this->get('/')->assertSee('Home')->assertSee('Adopt')->assertSee('Log in')->assertDontSee('Open menu');
+        $this->get('/')->assertSee('Home')->assertSee('Log in')->assertDontSee('Open menu');
+    }
+
+    public function test_adopt_gaat_alleen_via_de_store(): void
+    {
+        // je kiest eerst een diertje in de store, dus geen losse adopt link in navbar of footer
+        $this->get('/')->assertDontSee('href="' . route('adopt') . '"', false);
+    }
+
+    public function test_slider_begint_bij_het_opgehaalde_deel_van_het_doel(): void
+    {
+        // 250.000 van 1.000.000 is 25% schoon, dus de lijn staat op 75%
+        Donation::factory()->create(['amount' => 250000, 'status' => 'betaald']);
+
+        $this->get('/')->assertOk()
+            ->assertSee('data-start="75"', false)
+            ->assertSee('data-goal="1000000"', false)
+            ->assertSee('€1.000.000');
+    }
+
+    public function test_bedrag_van_de_slider_staat_al_ingevuld_op_de_betaalpagina(): void
+    {
+        $this->get('/payment?amount=25')->assertOk()->assertSee('amount: 25', false);
+    }
+
+    public function test_te_hoog_bedrag_via_de_link_mag_niet(): void
+    {
+        $this->get('/payment?amount=50000')->assertSessionHasErrors('amount');
     }
 }

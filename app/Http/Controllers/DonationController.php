@@ -35,6 +35,7 @@ class DonationController extends Controller
         $request->validate([
             'item' => ['nullable', Rule::exists('items', 'id')->where('type', 'dier')],
             'pet_name' => ['nullable', 'string', 'max:50'],
+            'amount' => ['nullable', 'numeric', 'min:1', 'max:10000'],
         ]);
 
         return view('payment', [

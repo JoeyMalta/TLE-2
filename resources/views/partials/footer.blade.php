@@ -29,7 +29,6 @@
             <nav aria-label="Footer">
                 <ul class="flex flex-col items-center md:items-start text-lg">
                     <li><a href="{{ route('home') }}" class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Home</a></li>
-                    <li><a href="{{ route('adopt') }}" class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Adopt an animal</a></li>
                     <li><a href="{{ route('shop') }}" class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Donate</a></li>
                     @auth
                         <li><a href="{{ route('dashboard') }}" class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">My aquarium</a></li>
