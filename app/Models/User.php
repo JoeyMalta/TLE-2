@@ -19,6 +19,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // zoveel munten heb je nodig voordat je ei kan uitkomen
+    const EGG_COINS = 25;
+
     /**
      * Get the attributes that should be cast.
      *

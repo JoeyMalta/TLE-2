@@ -16,6 +16,13 @@
         </div>
         <h1 class="mt-4 text-3xl">Thank you for your donation!</h1>
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
+
+        @if ($hatched)
+            <p class="mt-4 px-4 py-3 bg-[#01CBE1] text-white rounded-md text-lg font-semibold">
+                Your egg hatched! A {{ $hatched }} is now swimming in
+                <a href="{{ route('dashboard') }}" class="underline">your aquarium</a>.
+            </p>
+        @endif
     </section>
 
     {{-- bon --}}

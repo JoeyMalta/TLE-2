@@ -13,6 +13,14 @@
               x-data="{ amount: {{ (float) ($item ? $item->price : old('amount', request('amount', 10))) }} }">
             @csrf
 
+            @if ($egg)
+                {{-- doneren om je ei uit te broeden, elk bedrag is goed --}}
+                <input type="hidden" name="egg" value="1">
+                <p class="bg-[#01CBE1] text-white rounded-md p-4 font-semibold">
+                    Your egg is ready! Donate any amount and it hatches into a surprise animal.
+                </p>
+            @endif
+
             {{-- wie betaalt er --}}
             <div class="bg-white rounded-md p-5">
                 @auth

@@ -1,5 +1,6 @@
 {{--
     De diertjes die door de tank zwemmen. Klik op een diertje: hij stopt even en je ziet zijn naam.
+    Op het dashboard kan je ze voeren: dan krijgt één diertje het event "voer" en zwemt hij naar het brokje.
     $animals = aquarium_items van de gebruiker (met item erbij).
 --}}
 @props(['animals'])
@@ -13,14 +14,33 @@
             paused: false,
             // de plaatjes kijken naar links, zwemt hij naar rechts dan spiegelen we hem
             naarRechts: false,
+            // aan het zwemmen naar een brokje voer
+            eet: false,
             swim() {
-                if (this.paused) return;
+                if (this.paused || this.eet) return;
                 this.duration = 7000 + Math.floor(Math.random() * 5000);
                 const step = (Math.random() * 2 - 1) * 15;
                 this.top = Math.min(75, Math.max(0, this.top + step));
                 const nieuweLeft = Math.floor(Math.random() * 80);
                 this.naarRechts = nieuweLeft > this.left;
                 this.left = nieuweLeft;
+            },
+            eten(brokje) {
+                // alleen het diertje dat gekozen is gaat eten
+                if (brokje.vis !== {{ $loop->index }} || this.paused || this.eet) return;
+
+                this.eet = true;
+                const nieuweLeft = Math.max(0, brokje.x - 5);
+                this.naarRechts = nieuweLeft > this.left;
+                this.left = nieuweLeft;
+                this.top = 60;
+                this.duration = 2500;
+
+                // aangekomen: brokje is op, de tank (dashboard) bepaalt of er een munt komt
+                setTimeout(() => {
+                    this.eet = false;
+                    this.$dispatch('gegeten', { id: brokje.id, x: this.left + 4, y: this.top + 4 });
+                }, 2600);
             },
             stop() {
                 // blijf staan op de plek waar hij nu is
@@ -35,6 +55,7 @@
         x-init="
             setTimeout(() => swim(), 100);
             setInterval(() => swim(), 8000 + 3000 * Math.random());"
+        x-on:voer.window="eten($event.detail)"
         :style="`top: ${top}%; left: ${left}%; transition-duration: ${duration}ms;`"
         class="absolute z-0 transition-all ease-in-out"
     >
