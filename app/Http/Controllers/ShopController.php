@@ -9,7 +9,8 @@ class ShopController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Item::where('type', 'dier');
+        // speciale diertjes (is_limited) staan niet in de store, die krijg je uit het ei
+        $query = Item::where('type', 'dier')->where('is_limited', false);
 
         // zoeken op naam
         if ($request->filled('search')) {

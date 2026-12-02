@@ -27,6 +27,17 @@ class ItemSeeder extends Seeder
             Item::create($dier + ['type' => 'dier', 'tier' => $tier + 1]);
         }
 
+        // Speciaal diertje: niet te koop, komt alleen uit het ei in je aquarium.
+        Item::create([
+            'name' => 'Golden Fishy',
+            'type' => 'dier',
+            'tier' => 6,
+            'price' => 0,
+            'is_limited' => true,
+            'image' => 'images/golden-fishy.png',
+            'description' => 'A very rare golden fish. You can only get it by hatching a special egg.',
+        ]);
+
         // Nepdata voor decoratie en achtergronden, die zijn er nog niet echt.
         Item::factory()->count(4)->create(['type' => 'decoratie']);
         Item::factory()->count(2)->create(['type' => 'achtergrond']);

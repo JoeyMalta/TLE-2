@@ -72,7 +72,9 @@
         <button type="button" x-on:click="stop()" class="flex flex-col items-center"
                 aria-label="{{ $animal->pet_name ?? $animal->item->name }}">
             <span class="block transition-transform duration-300" :class="smul && 'scale-125'">
-                <img class="w-24 md:w-32 h-auto transition-transform duration-500" :class="naarRechts && '-scale-x-100'"
+                {{-- speciaal diertje uit het ei krijgt een gouden gloed --}}
+                <img class="w-24 md:w-32 h-auto transition-transform duration-500 {{ $animal->item->is_limited ? 'drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]' : '' }}"
+                     :class="naarRechts && '-scale-x-100'"
                      src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}" alt="{{ $animal->item->name }}">
             </span>
             <span x-cloak x-show="paused" x-transition

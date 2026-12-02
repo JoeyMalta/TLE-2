@@ -17,7 +17,7 @@
                 {{-- doneren om je ei uit te broeden, elk bedrag is goed --}}
                 <input type="hidden" name="egg" value="1">
                 <p class="bg-[#01CBE1] text-white rounded-md p-4 font-semibold">
-                    Your egg is ready! Donate any amount and it hatches into a surprise animal.
+                    Your egg is ready! Donate any amount and it hatches into a rare animal you can't buy in the store.
                 </p>
             @endif
 

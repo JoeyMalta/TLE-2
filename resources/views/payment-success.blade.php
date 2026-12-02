@@ -18,10 +18,15 @@
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
 
         @if ($hatched)
-            <p class="mt-4 px-4 py-3 bg-[#01CBE1] text-white rounded-md text-lg font-semibold">
-                Your egg hatched! A {{ $hatched }} is now swimming in
-                <a href="{{ route('dashboard') }}" class="underline">your aquarium</a>.
-            </p>
+            <div class="mt-4 px-4 py-3 bg-[#01CBE1] text-white rounded-md text-lg font-semibold">
+                @if ($hatched['image'])
+                    <img src="{{ asset($hatched['image']) }}" alt="" class="h-20 mx-auto drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]">
+                @endif
+                <p class="mt-2">
+                    Your egg hatched! A {{ $hatched['name'] }} is now swimming in
+                    <a href="{{ route('dashboard') }}" class="underline">your aquarium</a>.
+                </p>
+            </div>
         @endif
     </section>
 
