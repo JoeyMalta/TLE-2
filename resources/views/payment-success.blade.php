@@ -76,7 +76,8 @@
         <div class="mt-5 grid grid-cols-2 gap-4">
             {{-- download werkt nog niet --}}
             <a href="#" class="block py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</a>
-            <a href="{{ url('/') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
+            {{-- ingelogd: naar je profiel met je diertjes, gast: terug naar home --}}
+            <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
         </div>
     </section>
 
