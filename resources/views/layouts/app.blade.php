@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ isset($title) ? $title . ' - ' : '' }}Donocean</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -14,8 +14,9 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-    <div {{ $attributes->merge(['class' => 'min-h-screen bg-gray-100']) }}>
+    <body class="font-sans antialiased text-[#003755]">
+    {{-- achtergrond Whitesmoke uit de stijlgids, een pagina kan dit overschrijven met class --}}
+    <div {{ $attributes->merge(['class' => 'min-h-screen bg-[#f2f5f6]']) }}>
         @include('partials.navbar')
 
             <!-- Page Heading -->
