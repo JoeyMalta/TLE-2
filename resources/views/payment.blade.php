@@ -10,7 +10,7 @@
         </div>
 
         <form method="POST" action="{{ route('payment') }}" class="mt-8 space-y-3"
-              x-data="{ amount: {{ (float) ($item ? $item->price : old('amount', 10)) }} }">
+              x-data="{ amount: {{ (float) ($item ? $item->price : old('amount', request('amount', 10))) }} }">
             @csrf
 
             {{-- wie betaalt er --}}

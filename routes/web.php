@@ -10,6 +10,8 @@ Route::get('/', function () {
     // totaal van alle betaalde donaties voor "Our progress" op de homepage
     return view('welcome', [
         'raised' => Donation::where('status', 'betaald')->sum('amount'),
+        // het doel, ook gebruikt voor de slider: hoe meer er binnen is, hoe meer oceaan schoon
+        'goal' => 1000000,
     ]);
 })->name('home');
 

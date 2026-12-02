@@ -6,13 +6,20 @@
           content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Donocean</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col">
 @include('partials.navbar')
 <main class="flex-1">
-    <section class="md:h-[300px] h-[300px] w-full mb-4">
-        <div class="relative h-full w-full overflow-hidden" id="ba">
+    @php
+        // Hoeveel procent van de oceaan al schoon is, op basis van het opgehaalde geld.
+        // De vieze oceaan staat links, de lijn begint dus op (100 - schoon).
+        $schoon = min(100, $raised / $goal * 100);
+        $lijn = round(100 - $schoon, 2);
+    @endphp
+    <section class="w-full mb-4">
+        <div class="relative h-[300px] w-full overflow-hidden" id="ba">
             <img
                 src="{{Vite::asset('resources/images/after.png')}}"
                 alt="Clean ocean" class="absolute inset-0 w-full h-[300px] object-cover">
@@ -20,9 +27,10 @@
             <img
                 src="{{Vite::asset('resources/images/before.png')}}"
                 alt="Ocean full of plastic" id="ba-before" class="absolute inset-0 w-full h-[300px] object-cover"
-                style="clip-path: inset(0 50% 0 0)">
+                style="clip-path: inset(0 {{ 100 - $lijn }}% 0 0)">
             <div id="ba-divider"
-                 class="absolute top-0 bottom-0 left-1/2 w-1.5 bg-white pointer-events-none">
+                 style="left: {{ $lijn }}%"
+                 class="absolute top-0 bottom-0 w-1.5 bg-white pointer-events-none">
                 <div
                     class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
                     <span aria-hidden="true">&lt;&gt;</span>
@@ -34,13 +42,23 @@
                 type="range"
                 min="0"
                 max="100"
-                value="50"
+                step="0.01"
+                value="{{ $lijn }}"
+                data-start="{{ $lijn }}"
+                data-goal="{{ $goal }}"
                 id="ba-slider"
                 aria-label="Slide to clean the ocean"
                 class="absolute inset-0 w-full h-[300px] opacity-0 cursor-ew-resize"
             >
         </div>
         <div class="text-[#01CBE1] text-center">Slide to clean the ocean</div>
+
+        {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
+        <div class="mt-2 px-4 text-center text-[#003755]" aria-live="polite">
+            <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line to the left to see what it costs to clean more.</p>
+            <a id="ba-donate" href="{{ route('payment') }}"
+               class="hidden mt-2 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this amount</a>
+        </div>
     </section>
 
     <div class="flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
@@ -66,14 +84,29 @@
                 <h2 class="text-3xl md:text-4xl text-[#01CBE1] mb-1 whitespace-nowrap text-center md:text-left">
                     Our progress:
                 </h2>
-                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white">
+                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
                     <div class="bg-[#003755] flex items-center justify-center px-2 whitespace-nowrap">
                         {{-- echt opgehaald bedrag uit de donations tabel --}}
                         €{{ number_format($raised, 0, ',', '.') }}/
                     </div>
                     <div class="bg-[#01CBE1] flex items-center justify-center px-2 whitespace-nowrap">
-                        €1.000.000
+                        €{{ number_format($goal, 0, ',', '.') }}
                     </div>
+                </div>
+
+                {{-- progress bar, hoort bij de slider: donkerblauw is al opgehaald,
+                     lichtblauw is het stuk dat je met de slider extra schoon schuift --}}
+                <div class="w-[290px] md:w-[450px] mx-auto md:mx-0 mt-2">
+                    <div class="relative h-4 bg-white border-2 border-[#003755] overflow-hidden"
+                         role="progressbar" aria-label="Donation goal" aria-valuemin="0" aria-valuemax="100"
+                         aria-valuenow="{{ round($schoon) }}">
+                        <div class="absolute inset-y-0 left-0 bg-[#003755]" style="width: {{ $schoon }}%"></div>
+                        <div id="progress-extra" class="absolute inset-y-0 bg-[#01CBE1]"
+                             style="left: {{ $schoon }}%; width: 0"></div>
+                    </div>
+                    <p id="progress-text" class="mt-1 text-[#003755] text-center md:text-left">
+                        {{ number_format($schoon, 0, ',', '.') }}% of the ocean is clean
+                    </p>
                 </div>
             </div>
         </section>
@@ -116,11 +149,51 @@
     const before = document.getElementById('ba-before');
     const divider = document.getElementById('ba-divider');
 
+    const info = document.getElementById('ba-info');
+    const donate = document.getElementById('ba-donate');
+
+    // de progress bar onder "Our progress" schuift mee met de slider
+    const progressExtra = document.getElementById('progress-extra');
+    const progressText = document.getElementById('progress-text');
+
+    // waar de lijn nu staat door alle donaties, en het doel in euro's
+    const start = Number(slider.dataset.start);
+    const goal = Number(slider.dataset.goal);
+
     slider.addEventListener('input', (e) => {
+        // naar rechts kan niet, wat al schoon is blijft schoon
+        if (Number(e.target.value) > start) {
+            e.target.value = start;
+        }
+
         const pos = e.target.value;
 
         before.style.clipPath = `inset(0 ${100 - pos}% 0 0)`;
         divider.style.left = `${pos}%`;
+
+        // het stuk dat je extra schoon schuift, omgerekend naar euro's
+        const kosten = Math.ceil((start - pos) / 100 * goal);
+
+        // wat je extra wegschuift komt er in de progress bar lichtblauw bij
+        const schoon = 100 - start;
+        progressExtra.style.width = `${start - pos}%`;
+        progressText.textContent = kosten < 1
+            ? `${Math.round(schoon)}% of the ocean is clean`
+            : `${Math.round(schoon)}% clean, ${Math.round(100 - pos)}% with your donation`;
+
+        if (kosten < 1) {
+            info.textContent = 'Drag the line to the left to see what it costs to clean more.';
+            donate.classList.add('hidden');
+            return;
+        }
+
+        info.textContent = `Cleaning this part of the ocean costs €${kosten.toLocaleString('nl-NL')}.`;
+
+        // je kan maximaal €10.000 per keer doneren
+        const bedrag = Math.min(kosten, 10000);
+        donate.href = `{{ route('payment') }}?amount=${bedrag}`;
+        donate.textContent = kosten > 10000 ? 'Donate €10.000 (max per donation)' : `Donate €${bedrag.toLocaleString('nl-NL')}`;
+        donate.classList.remove('hidden');
     });</script>
 </body>
 </html>
