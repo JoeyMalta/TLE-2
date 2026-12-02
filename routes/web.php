@@ -22,7 +22,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+Route::view('/adopt', 'adopt')->name('adopt');
+
+require __DIR__ . '/auth.php';
 
 // payment success pagina, nog met nep data
 Route::get('/payment-success', function () {
