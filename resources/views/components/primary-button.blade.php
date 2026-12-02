@@ -1,4 +1,4 @@
 @props(['width' => 'w-44'])
-<button class="h-14 {{ $width }} rounded bg-[#01CBE1] px-6 text-base text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
+<button {{ $attributes->merge(['type' => 'button', 'class' => "h-14 $width rounded bg-[#01CBE1] px-6 text-base text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]"])}}>
     {{ $slot }}
 </button>
