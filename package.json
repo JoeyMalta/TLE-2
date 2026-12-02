@@ -1,5 +1,6 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
+    "name": "tle-2",
     "private": true,
     "type": "module",
     "scripts": {
