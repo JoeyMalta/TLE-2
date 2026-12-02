@@ -52,19 +52,18 @@
                 <h2 class="mb-4 text-xl font-semibold">Skip the creatures</h2>
                 <p class="mb-6 text-gray-600">Straight to donating for a good cause.</p>
 
-                <button>
-                    <a href="{{ route('shop.purchase') }}" class="rounded-sm  px-8 py-2 font-medium text-black">
+                <x-primary-button>
+                    <a href="{{ route('shop.purchase') }}">
                         Donate
                     </a>
-                </button>
+                </x-primary-button>
 
-                <button
+                <x-secondary-button
                     type="button"
                     x-on:click="open = false"
-                    class="rounded-sm bg-gray-800 px-8 py-2 font-medium text-white hover:bg-gray-700"
                 >
                     Close
-                </button>
+                </x-secondary-button>
             </div>
         </div>
     </div>
@@ -94,19 +93,18 @@
                     <h2 class="mb-4 text-xl font-semibold">{{ $product['name'] }}</h2>
                     <p class="mb-6 text-gray-600">${{ $product['price'] }}</p>
 
-                    <button>
-                        <a href="{{ route('shop.purchase', ['product' => $product['name']]) }}" class="rounded-sm  px-8 py-2 font-medium text-black">
+                    <x-primary-button>
+                        <a href="{{ route('shop.purchase', ['product' => $product['name']]) }}">
                             Purchase
                         </a>
-                    </button>
+                    </x-primary-button>
 
-                    <button
+                    <x-secondary-button
                         type="button"
                         x-on:click="open = false"
-                        class="rounded-sm bg-gray-800 px-8 py-2 font-medium text-white hover:bg-gray-700"
                     >
                         Close
-                    </button>
+                    </x-secondary-button>
                 </div>
             </div>
         </div>
