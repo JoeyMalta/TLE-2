@@ -14,7 +14,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <h1 class="mt-4 text-3xl">Thank you for your donation!</h1>
+        <h1 class="mt-4 px-4 text-3xl">Thank you for your donation!</h1>
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
 
         @if ($hatched)
