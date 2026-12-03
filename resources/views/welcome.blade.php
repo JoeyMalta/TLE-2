@@ -18,98 +18,101 @@
         $schoon = min(100, $raised / $goal * 100);
         $lijn = round(100 - $schoon, 2);
     @endphp
-    <section class="w-full mb-4">
-        <div class="relative h-[300px] w-full overflow-hidden" id="ba">
-            <img
-                src="{{Vite::asset('resources/images/after.png')}}"
-                alt="Clean ocean" class="absolute inset-0 w-full h-[300px] object-cover">
-
-            <img
-                src="{{Vite::asset('resources/images/before.png')}}"
-                alt="Ocean full of plastic" id="ba-before" class="absolute inset-0 w-full h-[300px] object-cover"
-                style="clip-path: inset(0 {{ 100 - $lijn }}% 0 0)">
-            <div id="ba-divider"
-                 style="left: {{ $lijn }}%"
-                 class="absolute top-0 bottom-0 w-1.5 bg-white pointer-events-none">
-                <div
-                    class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
-                    <span aria-hidden="true">&lt;&gt;</span>
+    {{-- Our progress staat bovenaan, samen met Dave's voor/na slider in één blok --}}
+    <section class="w-full pt-6 pb-8">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col items-center text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#01CBE1] mb-2">Our progress</h2>
+            <div class="inline-flex h-[48px] md:h-[54px] text-xl md:text-2xl font-bold text-white">
+                <div class="bg-[#003755] flex items-center justify-center px-3 whitespace-nowrap">
+                    {{-- echt opgehaald bedrag uit de donations tabel --}}
+                    €{{ number_format($raised, 0, ',', '.') }}/
                 </div>
-
+                <div class="bg-[#01CBE1] flex items-center justify-center px-3 whitespace-nowrap">
+                    €{{ number_format($goal, 0, ',', '.') }}
+                </div>
             </div>
 
-            <input
-                type="range"
-                min="0"
-                max="100"
-                step="0.01"
-                value="{{ $lijn }}"
-                data-start="{{ $lijn }}"
-                data-goal="{{ $goal }}"
-                id="ba-slider"
-                aria-label="Slide to clean the ocean"
-                class="absolute inset-0 w-full h-[300px] opacity-0 cursor-ew-resize"
-            >
-        </div>
-        <div class="text-[#01CBE1] text-center">Slide to clean the ocean</div>
+            <div class="relative mt-5 h-[220px] sm:h-[300px] w-full overflow-hidden rounded-md shadow-md" id="ba">
+                <img
+                    src="{{Vite::asset('resources/images/after.png')}}"
+                    alt="Clean ocean" class="absolute inset-0 w-full h-full object-cover">
 
-        {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
-        <div class="mt-2 px-4 text-center text-[#003755]" aria-live="polite">
-            <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line to the left to see what it costs to clean more.</p>
-            <a id="ba-donate" href="{{ route('payment') }}"
-               class="hidden mt-2 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this amount</a>
+                <img
+                    src="{{Vite::asset('resources/images/before.png')}}"
+                    alt="Ocean full of plastic" id="ba-before" class="absolute inset-0 w-full h-full object-cover"
+                    style="clip-path: inset(0 {{ 100 - $lijn }}% 0 0)">
+                <div id="ba-divider"
+                     style="left: {{ $lijn }}%"
+                     class="absolute top-0 bottom-0 w-1.5 -ml-[3px] bg-white pointer-events-none">
+                    <div
+                        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center">
+                        <span aria-hidden="true">&lt;&gt;</span>
+                    </div>
+                </div>
+
+                <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="{{ $lijn }}"
+                    data-start="{{ $lijn }}"
+                    data-goal="{{ $goal }}"
+                    id="ba-slider"
+                    aria-label="Slide to clean the ocean"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
+                >
+            </div>
+
+            {{-- progress bar, hoort bij de slider: donkerblauw is al opgehaald,
+                 lichtblauw is het stuk dat je met de slider extra schoon schuift --}}
+            <div class="w-full mt-3">
+                <div class="relative h-4 bg-white border-2 border-[#003755] overflow-hidden"
+                     role="progressbar" aria-label="Donation goal" aria-valuemin="0" aria-valuemax="100"
+                     aria-valuenow="{{ round($schoon) }}">
+                    <div class="absolute inset-y-0 left-0 bg-[#003755]" style="width: {{ $schoon }}%"></div>
+                    <div id="progress-extra" class="absolute inset-y-0 bg-[#01CBE1]"
+                         style="left: {{ $schoon }}%; width: 0"></div>
+                </div>
+                <p id="progress-text" class="mt-1 font-semibold text-[#003755]">
+                    {{ number_format($schoon, 0, ',', '.') }}% of the ocean is clean
+                </p>
+            </div>
+
+            {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
+            <div class="mt-2 text-[#003755]" aria-live="polite">
+                <p class="text-[#01CBE1]">Slide to clean the ocean</p>
+                <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line to the left to see what it costs to clean more.</p>
+                <a id="ba-donate" href="{{ route('payment') }}"
+                   class="hidden mt-3 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this amount</a>
+            </div>
         </div>
     </section>
 
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
-
-        <section class="md:w-1/2 text-center md:text-left">
-            <h1 class="text-4xl text-[#01CBE1] m-2 mt-8 font-bold">Sea it for yourself</h1>
+    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
+        <section class="md:w-2/3 text-center md:text-left">
+            <h1 class="text-4xl text-[#01CBE1] m-2 font-bold">Sea it for yourself</h1>
 
             <p class="text-[#003755] m-3">The planet has given us everything we need. Now it needs our help;
                 your
                 help.
                 Our cause is to return the sea to it’s former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
-            <div class="p-3 flex justify-center md:justify-start gap-2">
-                <a href="{{ route('shop') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
-                <a href="#how-it-works" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</a>
+            {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
+            <div class="p-3 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
+                <a href="{{ route('shop') }}"
+                   class="inline-block text-center min-w-[170px] bg-[#003755] hover:bg-[#002133] text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                    Donate
+                </a>
+                <a href="#how-it-works"
+                   class="inline-block text-center min-w-[170px] bg-[#E6FAFC] hover:bg-[#C9F3F8] text-[#003755] border-2 border-[#01CBE1] text-lg font-bold py-3 px-8 rounded-md transition-colors">
+                    Learn More
+                </a>
             </div>
         </section>
 
-        <section class="flex flex-col items-center md:flex-row md:w-1/2 md:justify-end mt-4">
-            <img src="{{Vite::asset('resources/images/stingray.png')}}" alt="Stingray"
-                 class="md:w-[200px] md:h-[200px]">
-            <div class="relative z-10 pt-0">
-                <h2 class="text-3xl md:text-4xl text-[#01CBE1] mb-1 whitespace-nowrap text-center md:text-left">
-                    Our progress:
-                </h2>
-                <div class="flex justify-center md:justify-start w-[290px] md:w-[450px] h-[54px] text-xl md:text-2xl font-bold text-white mx-auto md:mx-0">
-                    <div class="bg-[#003755] flex items-center justify-center px-2 whitespace-nowrap">
-                        {{-- echt opgehaald bedrag uit de donations tabel --}}
-                        €{{ number_format($raised, 0, ',', '.') }}/
-                    </div>
-                    <div class="bg-[#01CBE1] flex items-center justify-center px-2 whitespace-nowrap">
-                        €{{ number_format($goal, 0, ',', '.') }}
-                    </div>
-                </div>
-
-                {{-- progress bar, hoort bij de slider: donkerblauw is al opgehaald,
-                     lichtblauw is het stuk dat je met de slider extra schoon schuift --}}
-                <div class="w-[290px] md:w-[450px] mx-auto md:mx-0 mt-2">
-                    <div class="relative h-4 bg-white border-2 border-[#003755] overflow-hidden"
-                         role="progressbar" aria-label="Donation goal" aria-valuemin="0" aria-valuemax="100"
-                         aria-valuenow="{{ round($schoon) }}">
-                        <div class="absolute inset-y-0 left-0 bg-[#003755]" style="width: {{ $schoon }}%"></div>
-                        <div id="progress-extra" class="absolute inset-y-0 bg-[#01CBE1]"
-                             style="left: {{ $schoon }}%; width: 0"></div>
-                    </div>
-                    <p id="progress-text" class="mt-1 text-[#003755] text-center md:text-left">
-                        {{ number_format($schoon, 0, ',', '.') }}% of the ocean is clean
-                    </p>
-                </div>
-            </div>
-        </section>
+        <img src="{{Vite::asset('resources/images/stingray.png')}}" alt="Stingray"
+             class="mx-auto md:mx-0 w-[200px] h-auto mt-4 md:mt-0">
     </div>
 
     {{-- Learn More springt hierheen: in 3 stappen uitgelegd hoe het werkt --}}
