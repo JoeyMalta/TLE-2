@@ -98,9 +98,16 @@
                 help.
                 Our cause is to return the sea to it’s former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
-            <div class="p-3 flex justify-center md:justify-start gap-2">
-                <a href="{{ route('shop') }}" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate</a>
-                <a href="#how-it-works" class="bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Learn More</a>
+            {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
+            <div class="p-3 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
+                <a href="{{ route('shop') }}"
+                   class="inline-block text-center min-w-[170px] bg-[#003755] hover:bg-[#002133] text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                    Donate
+                </a>
+                <a href="#how-it-works"
+                   class="inline-block text-center min-w-[170px] bg-[#E6FAFC] hover:bg-[#C9F3F8] text-[#003755] border-2 border-[#01CBE1] text-lg font-bold py-3 px-8 rounded-md transition-colors">
+                    Learn More
+                </a>
             </div>
         </section>
 
