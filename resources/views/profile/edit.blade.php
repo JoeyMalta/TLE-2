@@ -34,8 +34,8 @@
                     <x-input-error :messages="$errors->get('email')" class="mt-2"/>
                 </div>
 
-                <div class="flex items-center gap-4">
-                    <button type="submit" class="py-3 px-12 bg-[#003755] hover:bg-[#00243a] text-white font-semibold rounded-sm">
+                <div class="flex flex-col items-center gap-2">
+                    <button type="submit" class="w-full py-3 px-12 bg-[#003755] hover:bg-[#00243a] text-white font-semibold rounded-sm">
                         Save
                     </button>
 
