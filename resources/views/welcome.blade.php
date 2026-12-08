@@ -21,24 +21,14 @@
     {{-- Our progress staat bovenaan, samen met Dave's voor/na slider in één blok --}}
     <section class="w-full pt-6 pb-8">
         <div class="max-w-4xl mx-auto px-4 flex flex-col items-center text-center">
-            <h2 class="text-3xl md:text-4xl font-bold text-[#01CBE1] mb-2">Our progress</h2>
-            <div class="inline-flex h-[48px] md:h-[54px] text-xl md:text-2xl font-bold text-white">
-                <div class="bg-[#003755] flex items-center justify-center px-3 whitespace-nowrap">
-                    {{-- echt opgehaald bedrag uit de donations tabel --}}
-                    €{{ number_format($raised, 0, ',', '.') }}/
-                </div>
-                <div class="bg-[#01CBE1] flex items-center justify-center px-3 whitespace-nowrap">
-                    €{{ number_format($goal, 0, ',', '.') }}
-                </div>
-            </div>
 
             <div class="relative mt-5 h-[220px] sm:h-[300px] w-full overflow-hidden rounded-md shadow-md" id="ba">
                 <img
-                    src="{{Vite::asset('resources/images/after.png')}}"
+                    src="{{asset('images/after.png')}}"
                     alt="Clean ocean" class="absolute inset-0 w-full h-full object-cover">
 
                 <img
-                    src="{{Vite::asset('resources/images/before.png')}}"
+                    src="{{asset('images/before.png')}}"
                     alt="Ocean full of plastic" id="ba-before" class="absolute inset-0 w-full h-full object-cover"
                     style="clip-path: inset(0 {{ 100 - $lijn }}% 0 0)">
                 <div id="ba-divider"
@@ -82,9 +72,22 @@
             {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
             <div class="mt-2 text-[#003755]" aria-live="polite">
                 <p class="text-[#01CBE1]">Slide to clean the ocean</p>
-                <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line to the left to see what it costs to clean more.</p>
+                <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line
+                    to the left to see what it costs to clean more.</p>
                 <a id="ba-donate" href="{{ route('payment') }}"
-                   class="hidden mt-3 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this amount</a>
+                   class="hidden mt-3 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this
+                    amount</a>
+            </div>
+
+            <h2 class="text-3xl md:text-4xl font-bold text-[#01CBE1] mb-2">Our progress</h2>
+            <div class="inline-flex h-[48px] md:h-[54px] text-xl md:text-2xl font-bold text-white">
+                <div class="bg-[#003755] flex items-center justify-center px-3 whitespace-nowrap">
+                    {{-- echt opgehaald bedrag uit de donations tabel --}}
+                    €{{ number_format($raised, 0, ',', '.') }}/
+                </div>
+                <div class="bg-[#01CBE1] flex items-center justify-center px-3 whitespace-nowrap">
+                    €{{ number_format($goal, 0, ',', '.') }}
+                </div>
             </div>
         </div>
     </section>
@@ -111,7 +114,7 @@
             </div>
         </section>
 
-        <img src="{{Vite::asset('resources/images/stingray.png')}}" alt="Stingray"
+        <img src="{{asset('images/stingray.png')}}" alt="Stingray"
              class="mx-auto md:mx-0 w-[200px] h-auto mt-4 md:mt-0">
     </div>
 
@@ -138,7 +141,8 @@
         </ol>
 
         <div class="mt-8 text-center">
-            <a href="{{ route('shop') }}" class="inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-bold uppercase py-3 px-8 rounded-sm">
+            <a href="{{ route('shop') }}"
+               class="inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-bold uppercase py-3 px-8 rounded-sm">
                 Adopt an animal
             </a>
         </div>
