@@ -5,18 +5,21 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ isset($title) ? $title . ' - ' : '' }}Donocean</title>
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-    <div {{ $attributes->merge(['class' => 'min-h-screen bg-gray-100']) }}>
-        @include('layouts.navigation')
+    <body class="font-sans antialiased text-[#003755] min-h-screen flex flex-col">
+    {{-- achtergrond Whitesmoke uit de stijlgids, een pagina kan dit overschrijven met class --}}
+    {{-- flex-1 vult het scherm, zo staat de footer ook op een korte pagina onderaan in beeld --}}
+    <div {{ $attributes->merge(['class' => 'flex-1 bg-[#f2f5f6]']) }}>
+        @include('partials.navbar')
 
             <!-- Page Heading -->
             @isset($header)
@@ -32,5 +35,7 @@
                 {{ $slot }}
             </main>
         </div>
+
+        @include('partials.footer')
     </body>
 </html>

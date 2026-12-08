@@ -1,42 +1,49 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Payment Successful - Donocean</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-white font-sans antialiased">
+<x-app-layout class="bg-white">
+    <x-slot name="title">Thank you!</x-slot>
 
-{{-- nav komt hier (Shayenne) --}}
-
-<main>
+    @php
+        // Naam op de bon, bijv. "Jellyfish (Gary)" of gewoon "Donation"
+        $receiptTitle = $donation->item ? $donation->item->name . ($petName ? " ($petName)" : '') : 'Donation';
+        $amount = number_format($donation->amount, 2, ',', '.');
+    @endphp
 
     {{-- header --}}
     <section class="bg-gradient-to-b from-[#1f4a5c] to-[#3d6670] text-white text-center pt-8 pb-12">
         <div class="w-12 h-12 mx-auto rounded-full bg-[#01CBE1] flex items-center justify-center">
-            <svg class="w-7 h-7" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24">
+            <svg class="w-7 h-7" fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
         </div>
-        <h1 class="mt-4 text-3xl">Payment Successful</h1>
+        <h1 class="mt-4 px-4 text-3xl">Thank you for your donation!</h1>
         <p class="mt-3 text-3xl">€ {{ $amount }}</p>
+
+        @if ($hatched)
+            <div class="mt-4 px-4 py-3 bg-[#01CBE1] text-white rounded-md text-lg font-semibold">
+                @if ($hatched['image'])
+                    <img src="{{ asset($hatched['image']) }}" alt="" class="h-20 mx-auto drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]">
+                @endif
+                <p class="mt-2">
+                    Your egg hatched! A {{ $hatched['name'] }} is now swimming in
+                    <a href="{{ route('dashboard') }}" class="underline">your aquarium</a>.
+                </p>
+            </div>
+        @endif
     </section>
 
     {{-- bon --}}
     <section class="max-w-md mx-auto px-4 pb-6">
 
         {{-- diertje --}}
-        <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-[#E1EEF5] overflow-hidden">
-            <img src="{{ asset('images/jellyfish.png') }}" alt="{{ $animal }}" class="w-full h-full object-cover scale-125">
+        <div class="relative z-10 w-28 h-28 mx-auto mt-5 rounded-full border-2 border-gray-700 bg-[#E1EEF5] flex items-center justify-center overflow-hidden">
+            <img src="{{ asset($donation->item->image ?? 'images/coin.png') }}" alt="{{ $receiptTitle }}" class="w-20 h-20 object-contain">
         </div>
 
         <div class="-mt-12 border-2 border-gray-300 rounded-xl shadow-md overflow-hidden">
 
             <div class="bg-white px-6 pt-20 pb-20">
-                <h2 class="text-2xl font-semibold text-[#003755] text-center">{{ $animal }}</h2>
+                <h2 class="text-2xl font-semibold text-[#003755] text-center">{{ $receiptTitle }}</h2>
                 <div class="mt-4 flex justify-between px-6 text-gray-700">
-                    <span>Total Payment</span>
+                    <span>Your donation</span>
                     <span>€ {{ $amount }}</span>
                 </div>
             </div>
@@ -50,39 +57,46 @@
 
             {{-- transactie gegevens --}}
             <div class="bg-[#ececec] px-9 pt-12 pb-8">
-                <h3 class="text-2xl font-semibold text-[#003755]">Transaction Details</h3>
+                <h3 class="text-2xl font-semibold text-[#003755]">Donation details</h3>
                 <div class="mt-4 space-y-2 text-gray-700">
                     <div class="flex justify-between px-2">
+                        <span>Donation number</span>
+                        <span>{{ $donation->id }}</span>
+                    </div>
+                    <div class="flex justify-between px-2">
                         <span>Payment Method</span>
-                        <span>{{ $paymentMethod }}</span>
+                        <span>{{ $donation->payment_method }}</span>
                     </div>
                     <div class="flex justify-between px-2">
                         <span>Status</span>
-                        <span>{{ $status }}</span>
+                        <span>{{ $donation->status === 'betaald' ? 'Successful' : 'Failed' }}</span>
                     </div>
                     <div class="flex justify-between px-2">
                         <span>Date</span>
-                        <span>{{ $date }}</span>
+                        <span>{{ $donation->created_at->format('d/m/Y') }}</span>
                     </div>
                     <div class="flex justify-between px-2">
                         <span>Time</span>
-                        <span>{{ $time }}</span>
+                        <span>{{ $donation->created_at->format('H:i') }}</span>
                     </div>
                 </div>
             </div>
         </div>
 
-        {{-- knoppen --}}
-        <div class="mt-5 grid grid-cols-2 gap-4">
-            {{-- download werkt nog niet --}}
-            <a href="#" class="block py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</a>
-            <a href="{{ url('/') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
+        {{-- knoppen (niet op de print) --}}
+        <div class="mt-5 grid grid-cols-2 gap-4 print:hidden">
+            {{-- download = je bon als pdf bestand --}}
+            <a href="{{ route('payment.pdf') }}" class="block py-4 text-center text-3xl text-white bg-[#00243a] hover:bg-[#003755] rounded-sm">Download</a>
+            {{-- ingelogd: naar je profiel met je diertjes, gast: terug naar home --}}
+            <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
         </div>
+
+        @guest
+            <p class="mt-4 text-center text-gray-600 print:hidden">
+                Want your own aquarium with sea animals?
+                {{-- je e-mail staat dan al ingevuld, zo komt deze donatie straks in je aquarium --}}
+                <a href="{{ route('register', ['email' => $donation->email]) }}" class="font-semibold underline">Create an account</a>
+            </p>
+        @endguest
     </section>
-
-</main>
-
-{{-- footer komt hier (Shayenne) --}}
-
-</body>
-</html>
+</x-app-layout>

@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password', 'avatar', 'wants_news'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'avatar', 'wants_news'])]
+#[Hidden(['remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    // zoveel munten heb je nodig voordat je ei kan uitkomen
+    const EGG_COINS = 25;
 
     /**
      * Get the attributes that should be cast.
@@ -28,7 +31,6 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
             'is_blocked' => 'boolean',
             'wants_news' => 'boolean',
         ];

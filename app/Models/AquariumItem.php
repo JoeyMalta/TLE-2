@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'item_id', 'in_tank'])]
+#[Fillable(['user_id', 'item_id', 'pet_name', 'in_tank'])]
 class AquariumItem extends Model
 {
     use HasFactory;

@@ -59,5 +59,13 @@ class DonationSeeder extends Seeder
 
         // Een paar gasten die zonder account hebben gedoneerd.
         Donation::factory()->count(3)->guest()->create(['project_id' => $project->id]);
+
+        // Dummy data voor de demo: 45 grote donaties van €10.000 = €450.000,
+        // zodat de slider en de progress bar op de homepage al een stuk gevuld zijn.
+        Donation::factory()->count(45)->guest()->create([
+            'project_id' => $project->id,
+            'amount' => 10000,
+            'status' => 'betaald',
+        ]);
     }
 }

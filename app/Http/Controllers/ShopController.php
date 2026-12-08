@@ -2,29 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Item;
 use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
     public function index(Request $request)
     {
-        $products = [
-            ['id' => 1, 'name' => 'Product 1', 'price' => 10.99],
-            ['id' => 2, 'name' => 'Product 2', 'price' => 19.99],
-            ['id' => 3, 'name' => 'Product 3', 'price' => 5.99],
-            ['id' => 4, 'name' => 'Product 4', 'price' => 10.99],
-            ['id' => 5, 'name' => 'Product 5', 'price' => 19.99],
-            ['id' => 6, 'name' => 'Product 6', 'price' => 5.99],
-            ['id' => 7, 'name' => 'Product 7', 'price' => 10.99],
-            ['id' => 8, 'name' => 'Product 8', 'price' => 19.99],
-            ['id' => 9, 'name' => 'Product 9', 'price' => 5.99]
-        ];
+        // speciale diertjes (is_limited) staan niet in de store, die krijg je uit het ei
+        $query = Item::where('type', 'dier')->where('is_limited', false);
 
-        return view('shop.index', compact('products'));
-    }
+        // zoeken op naam
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
 
-    public function purchase()
-    {
-        return view('shop.purchase');
+        // sorteren, standaard goedkoopste eerst
+        if ($request->sort === 'price_desc') {
+            $query->orderByDesc('price');
+        } elseif ($request->sort === 'name') {
+            $query->orderBy('name');
+        } else {
+            $query->orderBy('price');
+        }
+
+        $items = $query->get();
+
+        return view('shop.index', compact('items'));
     }
 }

@@ -12,12 +12,24 @@ use Illuminate\View\View;
 class ProfileController extends Controller
 {
     /**
+     * Profielpagina met je aquarium.
+     */
+    public function show(Request $request): View
+    {
+        return view('dashboard', [
+            'user' => $request->user(),
+            'animals' => $this->animals($request),
+        ]);
+    }
+
+    /**
      * Display the user's profile form.
      */
     public function edit(Request $request): View
     {
         return view('profile.edit', [
             'user' => $request->user(),
+            'animals' => $this->animals($request),
         ]);
     }
 
@@ -39,13 +51,10 @@ class ProfileController extends Controller
 
     /**
      * Delete the user's account.
+     * Er is geen wachtwoord meer, dus de bevestiging gaat met een pop-up in de browser.
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $request->validateWithBag('userDeletion', [
-            'password' => ['required', 'current_password'],
-        ]);
-
         $user = $request->user();
 
         Auth::logout();
@@ -56,5 +65,11 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return Redirect::to('/');
+    }
+
+    // De diertjes die in je tank zwemmen.
+    private function animals(Request $request)
+    {
+        return $request->user()->aquariumItems()->with('item')->where('in_tank', true)->get();
     }
 }
