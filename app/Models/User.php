@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'avatar', 'wants_news'])]
+#[Fillable(['name', 'email', 'avatar', 'street', 'postal_code', 'city', 'wants_news'])]
 #[Hidden(['remember_token'])]
 class User extends Authenticatable
 {
@@ -39,6 +39,33 @@ class User extends Authenticatable
     public function isBeheerder(): bool
     {
         return $this->role === 'beheerder';
+    }
+
+    public function isSupport(): bool
+    {
+        return $this->role === 'support';
+    }
+
+    // Support-medewerker of beheerder: mag supporters opzoeken en helpen.
+    public function isMedewerker(): bool
+    {
+        return $this->isSupport() || $this->isBeheerder();
+    }
+
+    // Adres is nodig voor de jaarbon, we vragen het pas als het nodig is.
+    public function heeftAdres(): bool
+    {
+        return filled($this->street) && filled($this->postal_code) && filled($this->city);
+    }
+
+    public function cancellations(): HasMany
+    {
+        return $this->hasMany(Cancellation::class);
+    }
+
+    public function actionLogs(): HasMany
+    {
+        return $this->hasMany(ActionLog::class);
     }
 
     public function donations(): HasMany

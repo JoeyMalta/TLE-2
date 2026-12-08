@@ -39,6 +39,13 @@ class UserFactory extends Factory
         ]);
     }
 
+    public function support(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'support',
+        ]);
+    }
+
     public function beheerder(): static
     {
         return $this->state(fn (array $attributes) => [
