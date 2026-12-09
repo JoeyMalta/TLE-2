@@ -113,7 +113,7 @@
             {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
             <div class="p-3 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
                 <a href="{{ route('shop') }}"
-                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-black text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
                     Donate
                 </a>
                 <a href="#how-it-works"
@@ -152,7 +152,7 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('shop') }}"
-               class="inline-block bg-[#ff9603] hover:bg-[#e37d00] text-black font-bold uppercase py-3 px-8 rounded-sm">
+               class="inline-block bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white font-bold uppercase py-3 px-8 rounded-sm">
                 Adopt an animal
             </a>
         </div>
