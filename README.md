@@ -7,6 +7,7 @@ Donocean (Donation + Ocean) is a website for a charity that cleans up oceans and
 - ERD: [docs/ERD.png](docs/ERD.png), the draw.io file is [docs/ERD.drawio](docs/ERD.drawio)
 - Testing (unit/feature tests and Lighthouse, in Dutch): [docs/testen.md](docs/testen.md)
 - OWASP top 10 checklist (in Dutch): [docs/owasp-checklist.md](docs/owasp-checklist.md)
+- FAQ, helpdesk, share buttons and the egg without luck (in Dutch): [docs/faq-delen-ei.md](docs/faq-delen-ei.md)
 - Backlog: the [issues](https://github.com/JoeyMalta/TLE-2/issues) and our GitHub Projects board
 
 ## Tech stack
