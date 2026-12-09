@@ -8,12 +8,21 @@ use App\Models\Donation;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    // Dave's bedankje: één keer, voor de donatie die je net gedaan hebt (die staat in je sessie)
+    $bedankt = auth()->check() && session('donation_id') != session('bedankt_voor')
+        && Donation::where('id', session('donation_id'))->where('user_id', auth()->id())->where('status', 'betaald')->exists();
+
+    if ($bedankt) {
+        // onthouden, zodat het bedankje de volgende keer weg is
+        session(['bedankt_voor' => session('donation_id')]);
+    }
+
     // totaal van alle betaalde donaties voor "Our progress" op de homepage
     return view('welcome', [
         'raised' => Donation::where('status', 'betaald')->sum('amount'),
         // het doel, ook gebruikt voor de slider: hoe meer er binnen is, hoe meer oceaan schoon
         'goal' => 1000000,
-        'latestDonation' => auth()->check() ? Donation::where('user_id', auth()->id())->where('status', 'betaald')->latest('created_at')->first() : null
+        'bedankt' => $bedankt,
     ]);
 })->name('home');
 

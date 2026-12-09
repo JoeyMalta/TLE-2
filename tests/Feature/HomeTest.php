@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Donation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -74,5 +75,46 @@ class HomeTest extends TestCase
     public function test_te_hoog_bedrag_via_de_link_mag_niet(): void
     {
         $this->get('/payment?amount=50000')->assertSessionHasErrors('amount');
+    }
+
+    public function test_bedankje_een_keer_direct_na_je_donatie_met_je_eigen_naam(): void
+    {
+        $user = User::factory()->create(['name' => 'Dave']);
+
+        $this->actingAs($user)->post('/payment', ['amount' => 5, 'payment_method' => 'iDEAL'])
+            ->assertRedirect('/payment-success');
+        $this->get('/payment-success')->assertOk();
+
+        $this->get('/')->assertOk()->assertSee('Thank you for your donation Dave!');
+        // daarna is het bedankje weg
+        $this->get('/')->assertOk()->assertDontSee('Thank you for your donation');
+    }
+
+    public function test_geen_bedankje_voor_een_oude_donatie(): void
+    {
+        // oude donatie met een andere naam erop, bijvoorbeeld als gast gedaan en later gekoppeld
+        $user = User::factory()->create(['name' => 'Dave']);
+        Donation::factory()->create(['user_id' => $user->id, 'name' => 'Iemand Anders', 'status' => 'betaald']);
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertDontSee('Thank you for your donation')
+            ->assertDontSee('Iemand Anders');
+    }
+
+    public function test_gast_krijgt_geen_bedankje_op_de_homepage(): void
+    {
+        $this->post('/payment', ['amount' => 5, 'name' => 'Gast', 'email' => 'gast@example.com', 'payment_method' => 'iDEAL']);
+        $this->get('/payment-success')->assertOk();
+
+        $this->get('/')->assertOk()->assertDontSee('Thank you for your donation');
+    }
+
+    public function test_geen_bedankje_voor_de_donatie_van_iemand_anders(): void
+    {
+        // als gast gedoneerd met een ander e-mailadres, daarna met een ander account op dezelfde computer
+        $this->post('/payment', ['amount' => 5, 'name' => 'Gast', 'email' => 'gast@example.com', 'payment_method' => 'iDEAL']);
+
+        $this->actingAs(User::factory()->create())->get('/')->assertOk()
+            ->assertDontSee('Thank you for your donation');
     }
 }

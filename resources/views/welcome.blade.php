@@ -20,10 +20,10 @@
     @endphp
     {{-- Our progress staat bovenaan, samen met Dave's voor/na slider in één blok --}}
     <section class="w-full pt-6 pb-6">
-        @if($latestDonation)
+        @if($bedankt)
             <div class="p-4 rounded-md text-center">
                 <p class="text-2xl font-semibold text-[#003755]">
-                    Thank you for your donation {{$latestDonation->name}}!
+                    Thank you for your donation {{ auth()->user()->name }}!
                 </p>
             </div>
         @endif
