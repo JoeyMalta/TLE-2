@@ -13,6 +13,7 @@ Route::get('/', function () {
         'raised' => Donation::where('status', 'betaald')->sum('amount'),
         // het doel, ook gebruikt voor de slider: hoe meer er binnen is, hoe meer oceaan schoon
         'goal' => 1000000,
+        'latestDonation' => auth()->check() ? Donation::where('user_id', auth()->id())->where('status', 'betaald')->latest('created_at')->first() : null
     ]);
 })->name('home');
 
