@@ -36,6 +36,8 @@ class DatabaseSeeder extends Seeder
             ItemSeeder::class,
             ProjectSeeder::class,
             DonationSeeder::class,
+            SettingSeeder::class,
+            HelpdeskSeeder::class,
         ]);
     }
 }
