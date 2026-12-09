@@ -5,23 +5,92 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-// Het spelletje in je aquarium: munten opvangen die je diertjes laten vallen na het eten.
+// Het spelletje in je aquarium, zonder gokken (feedback iO 08-12):
+// 1. elke dag haal je voer op,
+// 2. je geeft voer, het diertje eet het op en laat een munt vallen,
+// 3. met genoeg munten open je het ei. Je ziet vooraf welk diertje erin zit en het kost geen geld.
+// Voer en munten geven json terug, zo hoeft de pagina niet te herladen.
 class AquariumController extends Controller
 {
+    // Je voer van vandaag ophalen. Dat kan één keer per dag.
+    public function dailyFood(Request $request)
+    {
+        $user = $request->user();
+
+        if (! $user->voerOpgehaald()) {
+            $user->food += User::DAILY_FOOD;
+            $user->food_claimed_on = today();
+            $user->save();
+        }
+
+        return response()->json(['food' => $user->food]);
+    }
+
+    // Je laat een brokje voer in de tank vallen: één voer eraf, en straks mag je één munt opvangen.
+    public function feed(Request $request)
+    {
+        $user = $request->user();
+
+        if ($user->food < 1) {
+            return response()->json([
+                'message' => 'No food left. Come back tomorrow!',
+                'food' => 0,
+            ], 422);
+        }
+
+        $user->decrement('food');
+        $user->increment('coins_waiting');
+
+        return response()->json(['food' => $user->food]);
+    }
+
     // Je klikt op een munt in je aquarium: één munt erbij.
-    // Geeft json terug, zo hoeft de pagina niet te herladen.
+    // Alleen voor voer dat je echt gegeven hebt, zo kan je niet eindeloos munten pakken.
     public function coin(Request $request)
     {
         $user = $request->user();
 
-        // het ei is vol, dan heb je niet meer munten nodig
-        if ($user->coins < User::EGG_COINS) {
-            $user->increment('coins');
+        if ($user->coins_waiting > 0) {
+            $user->decrement('coins_waiting');
+
+            // het ei is vol, dan heb je niet meer munten nodig
+            if ($user->coins < User::EGG_COINS) {
+                $user->increment('coins');
+            }
         }
 
         return response()->json([
             'coins' => $user->coins,
             'egg' => User::EGG_COINS,
+        ]);
+    }
+
+    // Het ei openen als het vol is. Gratis, en je wist al welk diertje erin zat.
+    public function hatch(Request $request)
+    {
+        $user = $request->user();
+        $dier = $user->dierInHetEi();
+
+        if (! $dier) {
+            return redirect()->route('dashboard');
+        }
+
+        // Munten eraf, maar alleen als het ei echt vol is.
+        // Zo krijg je bij twee keer snel klikken toch maar één diertje.
+        $eraf = User::where('id', $user->id)
+            ->where('coins', '>=', User::EGG_COINS)
+            ->decrement('coins', User::EGG_COINS);
+
+        if (! $eraf) {
+            return redirect()->route('dashboard');
+        }
+
+        $user->aquariumItems()->create(['item_id' => $dier->id]);
+
+        // laten zien op je profiel
+        return redirect()->route('dashboard')->with('hatched_animal', [
+            'name' => $dier->name,
+            'image' => $dier->image,
         ]);
     }
 }

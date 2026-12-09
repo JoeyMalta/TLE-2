@@ -46,6 +46,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/purchase-history', [DonationController::class, 'index'])->name('donations.index');
     // munt opvangen in je aquarium (throttle: niet eindeloos kunnen spammen)
     Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1')->name('aquarium.coin');
+    // dagelijks voer ophalen, voer geven en het ei openen (zonder gokken, zie AquariumController)
+    Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1')->name('aquarium.daily-food');
+    Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1')->name('aquarium.feed');
+    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1')->name('aquarium.hatch');
 });
 
 require __DIR__ . '/auth.php';

@@ -19,7 +19,7 @@ class DatabaseSeeder extends Seeder
         User::factory()->create([
             'name' => 'Test User',
             'email' => 'test@example.com',
-            // bijna vol ei, handig voor de demo: nog 3 munten en hij kan uitkomen
+            // bijna vol ei, handig voor de demo: haal je voer van vandaag op, voer 3 keer en je kan het ei openen
             'coins' => 22,
         ]);
 

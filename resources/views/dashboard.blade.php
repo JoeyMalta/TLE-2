@@ -4,7 +4,7 @@
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
     <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
-             x-data="tank({{ $user->coins }}, {{ \App\Models\User::EGG_COINS }})"
+             x-data="tank({{ (int) $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()))"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
         <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto" id="content">
@@ -32,6 +32,15 @@
 
             <h1 class="text-2xl font-semibold text-white drop-shadow">{{ $user->name }}</h1>
 
+            {{-- net een ei geopend --}}
+            @if (session('hatched_animal'))
+                <p role="status" class="mx-6 flex items-center gap-3 px-4 py-3 bg-white/90 rounded-md font-semibold">
+                    <img src="{{ asset(session('hatched_animal')['image'] ?? 'images/golden-fishy.png') }}" alt=""
+                         class="h-12 w-auto drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]">
+                    Your egg hatched! {{ session('hatched_animal')['name'] }} is swimming in your aquarium now.
+                </p>
+            @endif
+
             @if ($animals->isEmpty())
                 <p class="mx-6 px-4 py-3 bg-white/90 rounded-md text-center">
                     Your aquarium is still empty.
@@ -40,7 +49,7 @@
             @endif
 
             <a href="{{ route('donations.index') }}"
-               class="mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base inline-flex items-center justify-center text-white transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
+               class="mt-16 sm:mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base font-semibold inline-flex items-center justify-center text-[#003755] transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
                 See my donations
             </a>
         </div>
@@ -78,35 +87,57 @@
             </button>
         </template>
 
-        {{-- uitleg en het ei --}}
+        {{-- het spelletje: dagelijks voer, voeren en het ei. Geen gokken: je ziet wat er in het ei zit. --}}
         @if ($animals->isNotEmpty())
-            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-4 bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
+            <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
                  x-on:click.stop>
-                {{-- het ei loopt langzaam vol met munten --}}
-                <div class="relative">
-                <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
-                      class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
-                <div x-ref="ei"
-                     class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
-                     :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
-                     aria-hidden="true">
-                    <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
-                         :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
-                    {{-- stippen op het ei --}}
-                    <span class="absolute top-3 left-3 size-2 rounded-full bg-[#003755]/30"></span>
-                    <span class="absolute top-7 right-3 size-3 rounded-full bg-[#003755]/30"></span>
+                {{-- voer: elke dag nieuw --}}
+                <div class="flex items-center justify-between gap-2">
+                    <p class="font-semibold">
+                        <span class="inline-block size-3 rounded-full bg-[#8B5A2B] border border-[#5C3A1A]" aria-hidden="true"></span>
+                        Food: <span x-text="food">{{ (int) $user->food }}</span>
+                    </p>
+                    <button type="button" x-on:click="voerKnop()" class="text-sm font-semibold underline">Drop food</button>
                 </div>
-                </div>
-                <div>
-                    <p class="font-semibold">Special egg</p>
-                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
-                    <a x-cloak x-show="coins >= egg" href="{{ route('payment', ['egg' => 1]) }}"
-                       class="inline-block mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
-                        Hatch it with a donation
-                    </a>
-                    <p class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
-                    <button type="button" x-on:click="voerKnop()" class="text-xs underline">Drop food</button>
-                </div>
+                <button type="button" x-show="! opgehaald" x-on:click="voerOphalen()"
+                        class="mt-2 w-full px-3 py-2 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
+                    Collect today's food (+{{ \App\Models\User::DAILY_FOOD }})
+                </button>
+                <p x-cloak x-show="opgehaald" class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
+                {{-- melding, bijvoorbeeld als je voer op is (wordt ook voorgelezen) --}}
+                <p x-text="melding" role="status" class="text-xs font-semibold mt-1"></p>
+
+                {{-- het ei: je ziet van tevoren welk diertje erin zit, en openen is gratis --}}
+                @if ($eiDier)
+                    <div class="mt-3 pt-3 border-t border-[#003755]/20 flex items-center gap-4">
+                        {{-- het ei loopt langzaam vol met munten --}}
+                        <div class="relative shrink-0">
+                            <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
+                                  class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
+                            <div x-ref="ei"
+                                 class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
+                                 :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
+                                 aria-hidden="true">
+                                <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
+                                     :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
+                                {{-- doorzichtig ei: het diertje zit erin --}}
+                                <img src="{{ asset($eiDier->image ?? 'images/golden-fishy.png') }}" alt=""
+                                     class="absolute inset-0 m-auto w-10 h-auto">
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-semibold">{{ $eiDier->name }} egg</p>
+                            <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
+                            <form x-cloak x-show="coins >= egg" method="POST" action="{{ route('aquarium.hatch') }}">
+                                @csrf
+                                <button type="submit" class="mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
+                                    Open egg
+                                </button>
+                            </form>
+                            <p class="text-xs text-gray-600 mt-1">Free, no luck involved</p>
+                        </div>
+                    </div>
+                @endif
             </div>
         @endif
 
@@ -116,10 +147,14 @@
 <script>
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
     // na het eten laat hij een munt vallen en met munten vul je het ei.
-    function tank(coins, egg) {
+    // Voer haal je elke dag op. De server houdt bij hoeveel voer en munten je hebt (AquariumController).
+    function tank(coins, egg, food, opgehaald) {
         return {
             coins: coins,
             egg: egg,
+            food: food,
+            opgehaald: opgehaald,
+            melding: '',
             voer: [],
             munten: [],
             teller: 0,
@@ -143,15 +178,54 @@
                 this.nieuwVoer(10 + Math.random() * 80, 5);
             },
 
+            // je voer van vandaag ophalen
+            voerOphalen() {
+                this.post('{{ route('aquarium.daily-food') }}').then(data => {
+                    this.food = data.food;
+                    this.opgehaald = true;
+                    this.melding = '';
+                });
+            },
+
             nieuwVoer(x, y) {
                 if (this.voer.length >= 5) return;
 
-                this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
-
-                // de spel-loop draait alleen als er voer in de tank ligt
-                if (! this.loop) {
-                    this.loop = setInterval(() => this.tik(), 100);
+                // geen voer meer: eerst je voer van vandaag ophalen, of morgen terugkomen
+                if (this.food < 1) {
+                    this.melding = this.opgehaald ? 'No food left. Come back tomorrow!' : "Collect today's food first.";
+                    return;
                 }
+
+                // alvast eraf, zo kan je niet vaker klikken dan je voer hebt
+                this.food--;
+                this.melding = '';
+
+                this.post('{{ route('aquarium.feed') }}').then(data => {
+                    // de server zegt nee (bijvoorbeeld in een ander tabblad al gevoerd)
+                    if (data.message) {
+                        this.food = data.food;
+                        this.melding = data.message;
+                        return;
+                    }
+
+                    this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
+
+                    // de spel-loop draait alleen als er voer in de tank ligt
+                    if (! this.loop) {
+                        this.loop = setInterval(() => this.tik(), 100);
+                    }
+                });
+            },
+
+            // POST naar de server (met het csrf-token), geeft de json terug
+            post(url) {
+                return fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                        'Accept': 'application/json',
+                    },
+                }).then(response => response.json());
             },
 
             // waar zitten de diertjes nu (in pixels binnen de tank)
@@ -260,11 +334,15 @@
             pak(munt) {
                 if (munt.naarEi) return;
 
-                const tank = this.$root.getBoundingClientRect();
-                const ei = this.$refs.ei.getBoundingClientRect();
                 munt.naarEi = true;
-                munt.x = (ei.left - tank.left + ei.width / 2) / tank.width * 100;
-                munt.y = (ei.top - tank.top + ei.height / 2) / tank.height * 100;
+
+                // naar het ei vliegen (is er geen ei, dan verdwijnt hij gewoon)
+                if (this.$refs.ei) {
+                    const tank = this.$root.getBoundingClientRect();
+                    const ei = this.$refs.ei.getBoundingClientRect();
+                    munt.x = (ei.left - tank.left + ei.width / 2) / tank.width * 100;
+                    munt.y = (ei.top - tank.top + ei.height / 2) / tank.height * 100;
+                }
 
                 setTimeout(() => {
                     this.munten = this.munten.filter(m => m.id !== munt.id);
@@ -273,16 +351,8 @@
                     setTimeout(() => this.wiebel = false, 500);
                 }, 700);
 
-                fetch('{{ route('aquarium.coin') }}', {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                        'Accept': 'application/json',
-                    },
-                })
-                    .then(response => response.json())
-                    // na het vliegen de echte stand uit de database laten zien
-                    .then(data => setTimeout(() => this.coins = data.coins, 800));
+                // na het vliegen de echte stand uit de database laten zien
+                this.post('{{ route('aquarium.coin') }}').then(data => setTimeout(() => this.coins = data.coins, 800));
             },
         };
     }
