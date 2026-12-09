@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\AquariumItem;
 use Illuminate\Http\Request;
 
 // Het spelletje in je aquarium: munten opvangen die je diertjes laten vallen na het eten.
+// Als je klikt op een dier: ga naar de detail pagina van het specifieke dier. Hier kan je ook de naam aanpassen.
 class AquariumController extends Controller
 {
     // Je klikt op een munt in je aquarium: één munt erbij.
@@ -23,5 +25,32 @@ class AquariumController extends Controller
             'coins' => $user->coins,
             'egg' => User::EGG_COINS,
         ]);
+    }
+
+    public function show(AquariumItem $aquariumItem)
+    {
+        // Make sure the animal belongs to the logged-in user.
+        abort_if($aquariumItem->user_id !== auth()->id(), 403);
+
+        return view('detail', [
+            'aquariumItem' => $aquariumItem
+        ]);
+    }
+
+    public function update(Request $request, AquariumItem $aquariumItem)
+    {
+        // Make sure the user can only change their own animals their names.
+        abort_if($aquariumItem->user_id !== auth()->id(), 403);
+
+        $data = $request->validate([
+            'pet_name' => ['required', 'string', 'max:50'],
+        ]);
+
+        $aquariumItem->update([
+            'pet_name' => $data['pet_name']
+        ]);
+
+        return redirect()->route('profile.edit')
+            ->with('success', 'Pet name updated!');
     }
 }

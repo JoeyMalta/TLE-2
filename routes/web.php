@@ -35,8 +35,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/purchase-history', [DonationController::class, 'index'])->name('donations.index');
+
+    // Aquarium
     // munt opvangen in je aquarium (throttle: niet eindeloos kunnen spammen)
     Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1')->name('aquarium.coin');
+    Route::get('/aquarium/{aquariumItem}', [AquariumController::class, 'show'])->name('aquarium.show');
+    Route::put('/aquarium/{aquariumItem}', [AquariumController::class, 'update'])->name('aquarium.update');
+
 });
 
 require __DIR__ . '/auth.php';
