@@ -91,6 +91,23 @@
             <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="block py-4 text-center text-3xl text-white bg-[#003755] hover:bg-[#00243a] rounded-sm">Done</a>
         </div>
 
+        {{-- delen op Instagram of X (#68), zonder bedrag: het gaat om wat je doet, niet om het geld --}}
+        @php
+            if ($donation->item) {
+                $shareText = 'I just adopted a ' . $donation->item->name . ($petName ? ' named ' . $petName : '') . ' on Donocean to help clean the ocean! Join me';
+                $shareSubtitle = $petName ? $petName . ' the ' . $donation->item->name : $donation->item->name;
+            } else {
+                $shareText = 'I just donated on Donocean to help clean the ocean! Join me';
+                $shareSubtitle = null;
+            }
+        @endphp
+        <div class="mt-8 text-center print:hidden">
+            <h2 class="text-2xl font-semibold text-[#003755]">Spread the word</h2>
+            <p class="mt-1 text-gray-700">Share it and get your friends to help clean the ocean too.</p>
+            <x-share-buttons class="mt-4" :text="$shareText" title="I'm helping to clean the ocean"
+                             :image="$donation->item->image ?? 'images/coin.png'" :subtitle="$shareSubtitle"/>
+        </div>
+
         @guest
             <p class="mt-4 text-center text-gray-600 print:hidden">
                 Want your own aquarium with sea animals?

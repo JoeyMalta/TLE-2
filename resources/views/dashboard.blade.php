@@ -41,6 +41,19 @@
                 </p>
             @endif
 
+            {{-- je aquarium delen op Instagram of X (#68) --}}
+            @if ($animals->isNotEmpty())
+                @php
+                    $aantal = $animals->count();
+                    $dieren = $aantal . ' ' . \Illuminate\Support\Str::plural('sea animal', $aantal);
+                @endphp
+                <x-share-buttons compact
+                                 :text="'My aquarium on Donocean has ' . $dieren . ', and every one of them helps to clean the ocean! Join me'"
+                                 title="Meet my ocean friends"
+                                 :image="$animals->first()->item->image ?? 'images/jellyfish.png'"
+                                 :subtitle="$dieren . ' and counting'"/>
+            @endif
+
             @if ($animals->isEmpty())
                 <p class="mx-6 px-4 py-3 bg-white/90 rounded-md text-center">
                     Your aquarium is still empty.
