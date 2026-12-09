@@ -21,7 +21,7 @@
             <option value="name" @selected(request('sort') === 'name')>Name</option>
         </select>
 
-        <button type="submit" class="px-4 bg-[#01CBE1] hover:bg-[#00AEC1] text-white">Search</button>
+        <button type="submit" class="px-4 bg-[#003755] hover:bg-[#002133] text-white">Search</button>
     </form>
 
     <div class="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 p-4 pb-10">
