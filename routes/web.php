@@ -46,16 +46,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/purchase-history', [DonationController::class, 'index'])->name('donations.index');
     // munt opvangen in je aquarium (throttle: niet eindeloos kunnen spammen)
-    Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1')->name('aquarium.coin');
+    // throttle:max,minuten,naam: met een eigen naam telt elke route apart. Zonder naam delen alle routes één teller.
+    Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1,coin')->name('aquarium.coin');
     // dagelijks voer ophalen, voer geven en het ei openen (zonder gokken, zie AquariumController)
-    Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1')->name('aquarium.daily-food');
-    Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1')->name('aquarium.feed');
-    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1')->name('aquarium.hatch');
+    Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
+    Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
+    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
 });
 
 // Veelgestelde vragen en contact met de helpdesk (#32, #33), ook zonder in te loggen
 Route::view('/faq', 'faq')->name('faq');
 Route::get('/contact', [ContactController::class, 'create'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1,contact');
 
 require __DIR__ . '/auth.php';

@@ -25,6 +25,7 @@ Na het pullen: `php artisan migrate` (drie nieuwe kolommen in `users`). Voor een
 - Bij `User::EGG_COINS` (25) munten is het ei vol. Openen is gratis.
 - Op het ei zie je vooraf welk dier erin zit. `User::dierInHetEi()` geeft het eerste speciale dier (`is_limited`, laagste tier) dat je nog niet hebt. Heb je ze allemaal, dan het eerste speciale dier.
 - Routes (allemaal POST met throttle): `aquarium.daily-food`, `aquarium.feed`, `aquarium.coin` en `aquarium.hatch`. De logica staat in `AquariumController`.
+- Elke throttle heeft een eigen naam, bijvoorbeeld `throttle:10,1,hatch`. Zonder naam delen alle routes één teller per gebruiker. Dan gaf het ei na 5 keer voeren en 5 munten al een 429 (Too Many Requests).
 
 **Contrast.** Geen witte tekst meer op cyaan. Op cyaan gebruiken we `#003755`, cyaan tekst op wit is `#0E7490`. Aangepast: het uitklapmenu en "See my donations" in het aquarium.
 
@@ -50,4 +51,5 @@ Na het pullen: `php artisan migrate` (drie nieuwe kolommen in `users`). Voor een
 - ERD bijwerken: `users.food`, `users.food_claimed_on` en `users.coins_waiting`.
 - Een vraag over het jaaroverzicht in de FAQ zetten als dat af is.
 - `HELPDESK_EMAIL` in de `.env` op de VPS zetten.
+- `/payment` en de routes in `routes/auth.php` hebben nog een throttle zonder naam en delen dus één teller. Geef ze ook een eigen naam, net als hierboven.
 - #78 (een openbare link naar je aquarium) is nog niet gedaan. De deelknop in het aquarium linkt naar de homepage.

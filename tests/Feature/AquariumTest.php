@@ -94,6 +94,22 @@ class AquariumTest extends TestCase
         $this->actingAs($user)->get('/dashboard')->assertSee('Your egg hatched! Golden Fishy');
     }
 
+    public function test_demo_binnen_een_minuut_geeft_geen_too_many_requests(): void
+    {
+        // elke route heeft een eigen teller: veel voeren en munten vangen blokkeert het ei niet
+        $user = User::factory()->create(['coins' => 20]);
+        $goud = Item::factory()->create(['type' => 'dier', 'name' => 'Golden Fishy', 'is_limited' => true]);
+
+        $this->actingAs($user)->postJson('/aquarium/daily-food')->assertOk();
+        for ($i = 0; $i < User::DAILY_FOOD; $i++) {
+            $this->actingAs($user)->postJson('/aquarium/feed')->assertOk();
+            $this->actingAs($user)->postJson('/aquarium/coin')->assertOk();
+        }
+
+        $this->actingAs($user)->post('/aquarium/hatch')->assertRedirect(route('dashboard'));
+        $this->assertDatabaseHas('aquarium_items', ['user_id' => $user->id, 'item_id' => $goud->id]);
+    }
+
     public function test_ei_dat_nog_niet_vol_is_gaat_niet_open(): void
     {
         $user = User::factory()->create(['coins' => 10]);
