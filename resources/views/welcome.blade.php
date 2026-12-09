@@ -86,15 +86,16 @@
                     amount</a>
             </div>
         </div>
+
         <div class="max-w-4xl mx-auto px-4 mt-2 flex flex-col items-center text-center">
             <h2 class="text-3xl md:text-4xl font-bold text-[#01CBE1] mb-2">Our progress</h2>
             <div class="inline-flex h-[48px] md:h-[54px] text-xl md:text-2xl font-bold text-white">
                 <div class="bg-[#003755] flex items-center justify-center px-3 whitespace-nowrap">
                     {{-- echt opgehaald bedrag uit de donations tabel --}}
-                    €{{ number_format($raised, 0, ',', '.') }}/
+                    {{ number_format($raised, 0, ',', '.') }} bottles/
                 </div>
                 <div class="bg-[#01CBE1] flex items-center justify-center px-3 whitespace-nowrap">
-                    €{{ number_format($goal, 0, ',', '.') }}
+                    {{ number_format($goal, 0, ',', '.') }} bottles
                 </div>
             </div>
         </div>
