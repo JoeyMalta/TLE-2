@@ -31,10 +31,11 @@
 
     {{-- Uitgeklapt menu --}}
     <div id="nav-menu" x-show="open" x-cloak x-transition
-         class="absolute inset-x-0 top-full divide-y divide-white/40 bg-cyan-500 text-center text-2xl font-semibold text-white shadow-md sm:text-3xl">
+         class="absolute inset-x-0 top-full divide-y divide-[#003755]/20 bg-cyan-500 text-center text-2xl font-semibold text-[#003755] shadow-md sm:text-3xl">
         <a href="{{ route('home') }}" class="block py-3 hover:bg-cyan-600">Home</a>
         <a href="{{ route('dashboard') }}" class="block py-3 hover:bg-cyan-600">Profile</a>
         <a href="{{ route('shop') }}" class="block py-3 hover:bg-cyan-600">Store</a>
+        <a href="{{ route('faq') }}" class="block py-3 hover:bg-cyan-600">Help &amp; FAQ</a>
         @auth
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AquariumController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
@@ -51,5 +52,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1')->name('aquarium.feed');
     Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1')->name('aquarium.hatch');
 });
+
+// Veelgestelde vragen en contact met de helpdesk (#32, #33), ook zonder in te loggen
+Route::view('/faq', 'faq')->name('faq');
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
 
 require __DIR__ . '/auth.php';

@@ -34,6 +34,9 @@
                     <li><a href="{{ route('shop') }}"
                            class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Donate</a>
                     </li>
+                    <li><a href="{{ route('faq') }}"
+                           class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Help &amp; FAQ</a>
+                    </li>
                     @auth
                         <li><a href="{{ route('dashboard') }}"
                                class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">My

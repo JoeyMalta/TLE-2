@@ -115,4 +115,8 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Hier komen de vragen van het contactformulier binnen (FAQ > helpdesk).
+    // Staat ook op de FAQ-pagina, zodat je de helpdesk zelf kan mailen.
+    'helpdesk' => env('HELPDESK_EMAIL', 'support@example.com'),
+
 ];
