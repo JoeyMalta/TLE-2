@@ -188,8 +188,12 @@ class DonationController extends Controller
     public function index(Request $request)
     {
         $donations = $request->user()->donations()->with('item')->latest('id')->get();
+        $yearlyDonations = $request->user()->donations()
+            ->where('created_at', '>=', now()->subYear())
+            ->selectRaw('COUNT(*) as total_count, SUM(amount) as total_amount')
+            ->first();
 
-        return view('donations.index', ['donations' => $donations]);
+        return view('donations.index', ['donations' => $donations, 'yearlyDonations' => $yearlyDonations]);
     }
 
     // Staat Stripe aan? Alleen als er een secret key in de .env staat.
