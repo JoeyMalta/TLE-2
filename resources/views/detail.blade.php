@@ -15,7 +15,7 @@
     <div class="max-w-xl mx-auto grid grid-cols-2 gap-5 px-5">
         <section class="bg-[#003755] border-2 border-black/50 rounded-md text-center p-3">
             <h2 class="text-lg font-bold text-[#01CBE1]">Did you know?</h2>
-            <p class="text-white mt-1">{{ $aquariumItem->description }}</p>
+            <p class="text-white mt-1">{{ $aquariumItem->item->description }}</p>
         </section>
 
         <section class="bg-[#003755] border-2 border-black/50 rounded-md text-center p-3">
@@ -23,15 +23,15 @@
             <dl class="text-white mt-1">
                 <div>
                     <dt class="inline">Species:</dt>
-                    <dd class="inline">{{ $aquariumItem->name }}</dd>
+                    <dd class="inline">{{ $aquariumItem->item->name }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Tier:</dt>
-                    <dd class="inline">{{ $aquariumItem->tier }}</dd>
+                    <dd class="inline">{{ $aquariumItem->item->tier }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Donation:</dt>
-                    <dd class="inline">€ {{ number_format($aquariumItem->price, 2, ',', '.') }}</dd>
+                    <dd class="inline">€ {{ number_format($aquariumItem->item->price, 2, ',', '.') }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Adopted on:</dt>
@@ -73,7 +73,7 @@
         </section>
 
         <p class="mt-4 text-center">
-            <a href="{{ route('shop') }}" class="font-semibold underline">Go back to profile</a>
+            <a href="{{ route('profile.edit') }}" class="font-semibold underline">Go back to profile</a>
         </p>
     </div>
 </x-app-layout>
