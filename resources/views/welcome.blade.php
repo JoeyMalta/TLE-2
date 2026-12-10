@@ -78,7 +78,7 @@
 
             {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
             <div class="mt-2 text-[#003755]" aria-live="polite">
-                <p class="text-[#01CBE1]">Slide to clean the ocean</p>
+                <p class="text-[#003755]">Slide to clean the ocean</p>
                 <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line
                     to the left to see what it costs to clean more.</p>
                 <a id="ba-donate" href="{{ route('payment') }}"
@@ -88,7 +88,7 @@
         </div>
 
         <div class="max-w-4xl mx-auto px-4 mt-2 flex flex-col items-center text-center">
-            <h2 class="text-3xl md:text-4xl font-bold text-[#01CBE1] mb-2">Our progress</h2>
+            <h2 class="text-3xl md:text-4xl font-bold text-[#003755] mb-2">Our progress</h2>
             <div class="inline-flex h-[48px] md:h-[54px] text-xl md:text-2xl font-bold text-white">
                 <div class="bg-[#003755] flex items-center justify-center px-3 whitespace-nowrap">
                     {{-- echt opgehaald bedrag uit de donations tabel --}}
@@ -103,7 +103,7 @@
 
     <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
         <section class="md:w-2/3 text-center md:text-left">
-            <h1 class="text-4xl text-[#01CBE1] m-2 font-bold">Sea it for yourself</h1>
+            <h1 class="text-4xl text-[#003755] m-2 font-bold">Sea it for yourself</h1>
 
             <p class="text-[#003755] m-3">The planet has given us everything we need. Now it needs our help;
                 your
@@ -113,7 +113,7 @@
             {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
             <div class="p-3 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
                 <a href="{{ route('shop') }}"
-                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
                     Donate
                 </a>
                 <a href="#how-it-works"
@@ -152,7 +152,7 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('shop') }}"
-               class="inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-white font-bold uppercase py-3 px-8 rounded-sm">
+               class="inline-block bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white font-bold uppercase py-3 px-8 rounded-sm">
                 Adopt an animal
             </a>
         </div>
