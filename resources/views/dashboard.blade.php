@@ -7,15 +7,21 @@
              x-data="tank({{ $user->coins }}, {{ \App\Models\User::EGG_COINS }})"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
-        <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto" id="content">
+        <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto"
+             id="content">
             <div class="relative size-32">
-                <div class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white outline outline-1 outline-black">
+                <div
+                    class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white outline outline-1 outline-black">
                     {{-- profielplaatje: je eerste diertje, of een icoontje als je er nog geen hebt --}}
                     @if ($animals->isNotEmpty())
-                        <img src="{{ asset($animals->first()->item->image) }}" alt="Profile picture" class="size-20 object-contain">
+                        <img src="{{ asset($animals->first()->item->image) }}" alt="Profile picture"
+                             class="size-20 object-contain">
                     @else
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-24 text-[#003755]" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" clip-rule="evenodd"/>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
+                             class="size-24 text-[#003755]" aria-hidden="true">
+                            <path fill-rule="evenodd"
+                                  d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
+                                  clip-rule="evenodd"/>
                         </svg>
                     @endif
                 </div>
@@ -49,7 +55,8 @@
             <button id="visibility-toggle" type="button" aria-pressed="false" aria-label="Hide or show content">
 
                 <svg id="icon-eye" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.5;">
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                     style="opacity: 0.5;">
                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                     <circle cx="12" cy="12" r="3"></circle>
                 </svg>
@@ -66,40 +73,44 @@
 
         {{-- voer en munten in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
-            <div class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
-                 :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
+            <div
+                class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
+                :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
         </template>
         <template x-for="munt in munten" :key="munt.id">
             <button type="button" x-on:click.stop="pak(munt)" aria-label="Pick up coin"
                     class="absolute z-[5] -ml-5 -mt-5 transition-all"
                     :class="munt.naarEi ? 'duration-700 ease-in scale-50' : 'duration-[8000ms] ease-linear'"
                     :style="`left: ${munt.x}%; top: ${munt.y}%`">
-                <img src="{{ asset('images/coin.png') }}" alt="" class="w-10 h-10 object-contain animate-[munt_1.2s_ease-in-out_infinite]">
+                <img src="{{ asset('images/coin.png') }}" alt=""
+                     class="w-10 h-10 object-contain animate-[munt_1.2s_ease-in-out_infinite]">
             </button>
         </template>
 
         {{-- uitleg en het ei --}}
         @if ($animals->isNotEmpty())
-            <div class="absolute bottom-6 left-6 z-20 flex items-center gap-4 bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
-                 x-on:click.stop>
+            <div
+                class="absolute bottom-6 left-6 z-20 flex items-center gap-4 bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
+                x-on:click.stop>
                 {{-- het ei loopt langzaam vol met munten --}}
                 <div class="relative">
                 <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
                       class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
-                <div x-ref="ei"
-                     class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
-                     :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
-                     aria-hidden="true">
-                    <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
-                         :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
-                    {{-- stippen op het ei --}}
-                    <span class="absolute top-3 left-3 size-2 rounded-full bg-[#003755]/30"></span>
-                    <span class="absolute top-7 right-3 size-3 rounded-full bg-[#003755]/30"></span>
-                </div>
+                    <div x-ref="ei"
+                         class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
+                         :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
+                         aria-hidden="true">
+                        <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
+                             :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
+                        {{-- stippen op het ei --}}
+                        <span class="absolute top-3 left-3 size-2 rounded-full bg-[#003755]/30"></span>
+                        <span class="absolute top-7 right-3 size-3 rounded-full bg-[#003755]/30"></span>
+                    </div>
                 </div>
                 <div>
                     <p class="font-semibold">Special egg</p>
-                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
+                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span
+                            x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
                     <a x-cloak x-show="coins >= egg" href="{{ route('payment', ['egg' => 1]) }}"
                        class="inline-block mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
                         Hatch it with a donation
@@ -146,10 +157,10 @@
             nieuwVoer(x, y) {
                 if (this.voer.length >= 5) return;
 
-                this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
+                this.voer.push({id: ++this.teller, x: x, y: y, vis: null, opBodem: 0});
 
                 // de spel-loop draait alleen als er voer in de tank ligt
-                if (! this.loop) {
+                if (!this.loop) {
                     this.loop = setInterval(() => this.tik(), 100);
                 }
             },
@@ -161,10 +172,11 @@
                     return {
                         el: el,
                         nr: Number(el.dataset.vis),
+                        aquariumItemId: Number(el.dataset.aquariumItemId),
                         x: plaatje.left - tank.left + plaatje.width / 2,
                         y: plaatje.top - tank.top + plaatje.height / 2,
                         breedte: plaatje.width,
-                        vrij: ! Alpine.$data(el).paused,
+                        vrij: !Alpine.$data(el).paused,
                     };
                 });
             },
@@ -197,14 +209,14 @@
                     const bezet = this.voer.map(b => b.vis);
                     if (brokje.vis === null) {
                         const kandidaten = dieren
-                            .filter(d => d.vrij && ! bezet.includes(d.nr))
+                            .filter(d => d.vrij && !bezet.includes(d.nr))
                             .sort((a, b) => Math.hypot(a.x - bx, a.y - by) - Math.hypot(b.x - bx, b.y - by));
                         if (kandidaten.length === 0) continue;
                         brokje.vis = kandidaten[0].nr;
                     }
 
                     const dier = dieren.find(d => d.nr === brokje.vis);
-                    if (! dier || ! dier.vrij) {
+                    if (!dier || !dier.vrij) {
                         brokje.vis = null;
                         continue;
                     }
@@ -236,14 +248,38 @@
 
             opgegeten(brokje, dier, tank) {
                 this.voer = this.voer.filter(b => b.id !== brokje.id);
-                window.dispatchEvent(new CustomEvent('klaar', { detail: { vis: dier.nr } }));
+                window.dispatchEvent(new CustomEvent('klaar', {detail: {vis: dier.nr}}));
+
+                // Verhoog het aantal keer dat dit diertje gevoerd is
+                const url = `/aquarium-items/${dier.aquariumItemId}/feed`;
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': @json(csrf_token()),
+                        'Accept': 'application/json',
+                    },
+                })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Feeding counter could not be updated.');
+                        }
+
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Amount fed:', data.amount_fed);
+                    })
+                    .catch(error => {
+                        console.error(error);
+                    });
 
                 // even later laat hij een munt vallen
                 const x = dier.x / tank.width * 100;
                 const y = dier.y / tank.height * 100;
                 setTimeout(() => {
                     const id = ++this.teller;
-                    this.munten.push({ id: id, x: x, y: y, naarEi: false });
+                    this.munten.push({id: id, x: x, y: y, naarEi: false});
 
                     // munt zakt langzaam naar de bodem en verdwijnt na een tijdje
                     setTimeout(() => {

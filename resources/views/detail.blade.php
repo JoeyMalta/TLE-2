@@ -35,11 +35,11 @@
                 </div>
                 <div>
                     <dt class="inline">Adopted on:</dt>
-                    <dd class="inline">date of adoption...</dd>
+                    <dd class="inline">{{ $aquariumItem->adoption_date }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Times fed:</dt>
-                    <dd class="inline">amount the pet has been fed</dd>
+                    <dd class="inline">{{ $aquariumItem->amount_fed }}</dd>
                 </div>
             </dl>
         </section>
@@ -73,7 +73,7 @@
         </section>
 
         <p class="mt-4 text-center">
-            <a href="{{ route('profile.edit') }}" class="font-semibold underline">Go back to profile</a>
+            <a href="{{ route('dashboard') }}" class="font-semibold underline">Go back to dashboard</a>
         </p>
     </div>
 </x-app-layout>

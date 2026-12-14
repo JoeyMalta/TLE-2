@@ -9,6 +9,7 @@
 @foreach ($animals as $animal)
     <div
         data-vis="{{ $loop->index }}"
+        data-aquarium-item-id="{{ $animal->id }}"
         x-data="{
             top: Math.floor(Math.random() * 75),
             left: Math.floor(Math.random() * 80),

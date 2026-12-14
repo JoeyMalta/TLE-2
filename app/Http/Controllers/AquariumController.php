@@ -54,4 +54,17 @@ class AquariumController extends Controller
         return redirect()->route('profile.edit')
             ->with('success', 'Pet name updated!');
     }
+
+    public function feed($id)
+    {
+        // Zoek het diertje in het aquarium van de ingelogde gebruiker.
+        $aquariumItem = auth()->user()->aquariumItems()->findOrFail($id);
+
+        // Verhoog het aantal keer dat het diertje gevoerd is.
+        $aquariumItem->increment('amount_fed');
+
+        return response()->json([
+            'amount_fed' => $aquariumItem->amount_fed
+        ]);
+    }
 }
