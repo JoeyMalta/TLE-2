@@ -4,6 +4,7 @@ use App\Http\Controllers\AquariumController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ShopController;
 use App\Models\Donation;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
     Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
 });
+
+// Overzicht van projecten voor impact
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
+Route::get('/projects/{project?}', [ProjectController::class, 'show'])->name('projects.show');
 
 // Veelgestelde vragen en contact met de helpdesk (#32, #33), ook zonder in te loggen
 Route::view('/faq', 'faq')->name('faq');
