@@ -19,6 +19,8 @@ class ProfileController extends Controller
         return view('dashboard', [
             'user' => $request->user(),
             'animals' => $this->animals($request),
+            // welk diertje er in je ei zit, dat zie je van tevoren
+            'eiDier' => $request->user()->dierInHetEi(),
         ]);
     }
 

@@ -22,6 +22,9 @@ class User extends Authenticatable
     // zoveel munten heb je nodig voordat je ei kan uitkomen
     const EGG_COINS = 25;
 
+    // zoveel voer krijg je elke dag in je aquarium
+    const DAILY_FOOD = 5;
+
     /**
      * Get the attributes that should be cast.
      *
@@ -33,7 +36,28 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'is_blocked' => 'boolean',
             'wants_news' => 'boolean',
+            'food_claimed_on' => 'date',
         ];
+    }
+
+    // Heb je je voer van vandaag al opgehaald?
+    public function voerOpgehaald(): bool
+    {
+        return $this->food_claimed_on !== null && $this->food_claimed_on->isToday();
+    }
+
+    // Het diertje dat in je ei zit. Je ziet het van tevoren, er wordt dus niet gegokt.
+    // Eerst een speciaal diertje dat je nog niet hebt. Heb je ze allemaal, dan het eerste.
+    public function dierInHetEi(): ?Item
+    {
+        $alGehad = $this->aquariumItems()->pluck('item_id');
+
+        $nieuw = Item::where('type', 'dier')->where('is_limited', true)
+            ->whereNotIn('id', $alGehad)
+            ->orderBy('tier')
+            ->first();
+
+        return $nieuw ?? Item::where('type', 'dier')->where('is_limited', true)->orderBy('tier')->first();
     }
 
     public function isBeheerder(): bool

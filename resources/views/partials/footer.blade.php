@@ -20,7 +20,7 @@
                 <p class="md:mt-2 text-[#E1EEF5]">Every donation helps to clean the ocean.</p>
 
                 <a href="{{ route('shop') }}"
-                   class="mt-4 inline-block bg-[#01CBE1] hover:bg-[#00AEC1] text-[#003755] font-bold uppercase py-3 px-8 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                   class="mt-4 inline-block bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white font-bold uppercase py-3 px-8 rounded-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
                     Donate now
                 </a>
             </div>
@@ -33,6 +33,9 @@
                     </li>
                     <li><a href="{{ route('shop') }}"
                            class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Donate</a>
+                    </li>
+                    <li><a href="{{ route('faq') }}"
+                           class="block py-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Help &amp; FAQ</a>
                     </li>
                     @auth
                         <li><a href="{{ route('dashboard') }}"

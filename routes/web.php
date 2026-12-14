@@ -1,20 +1,31 @@
 <?php
 
 use App\Http\Controllers\AquariumController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\AquariumItemController;
 use App\Models\Donation;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
+    // Dave's bedankje: één keer, voor de donatie die je net gedaan hebt (die staat in je sessie)
+    $bedankt = auth()->check() && session('donation_id') != session('bedankt_voor')
+        && Donation::where('id', session('donation_id'))->where('user_id', auth()->id())->where('status', 'betaald')->exists();
+
+    if ($bedankt) {
+        // onthouden, zodat het bedankje de volgende keer weg is
+        session(['bedankt_voor' => session('donation_id')]);
+    }
+
     // totaal van alle betaalde donaties voor "Our progress" op de homepage
     return view('welcome', [
         'raised' => Donation::where('status', 'betaald')->sum('amount'),
         // het doel, ook gebruikt voor de slider: hoe meer er binnen is, hoe meer oceaan schoon
         'goal' => 1000000,
-        'latestDonation' => auth()->check() ? Donation::where('user_id', auth()->id())->where('status', 'betaald')->latest('created_at')->first() : null
+        'bedankt' => $bedankt,
     ]);
 })->name('home');
 
@@ -40,14 +51,26 @@ Route::middleware('auth')->group(function () {
 
     // Aquarium
 
-    // munt opvangen in je aquarium (throttle: niet eindeloos kunnen spammen)
-    Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1')->name('aquarium.coin');
-
     Route::get('/aquarium/{aquariumItem}', [AquariumController::class, 'show'])->name('aquarium.show');
     Route::put('/aquarium/{aquariumItem}', [AquariumController::class, 'update'])->name('aquarium.update');
 
     // Wanneer een diertje gevoerd is gaat het aantal dat hij gevoerd is omhoog, dit kun je zien op de detail pagina
     Route::post('/aquarium-items/{id}/feed', [AquariumController::class, 'feed'])->name('aquarium-items.feed');
+    // throttle:max,minuten,naam: met een eigen naam telt elke route apart. Zonder naam delen alle routes één teller.
+    Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1,coin')->name('aquarium.coin');
+    // dagelijks voer ophalen, voer geven en het ei openen (zonder gokken, zie AquariumController)
+    Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
+    Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
+    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
 });
+
+// Overzicht van projecten voor impact
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
+Route::get('/projects/{project?}', [ProjectController::class, 'show'])->name('projects.show');
+
+// Veelgestelde vragen en contact met de helpdesk (#32, #33), ook zonder in te loggen
+Route::view('/faq', 'faq')->name('faq');
+Route::get('/contact', [ContactController::class, 'create'])->name('contact');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1,contact');
 
 require __DIR__ . '/auth.php';
