@@ -12,6 +12,7 @@ const copy = {
     resend: ['Geen code? Kies hier Send a new one.', 'No code yet? Choose Send a new one here.'],
     logout: ['Klik hier op Log out om uit te loggen.', 'Choose Log out here to sign out.'],
     profile: ['Open je profiel.', 'Open your profile.'],
+    'tank-controls': ['Open eerst Tank controls bovenin het water.', 'Open Tank controls at the top of the water first.'],
     'aquarium-account': ['Open Account in de balk.', 'Open Account in the aquarium toolbar.'],
     'edit-profile': ['Klik op het potlood om je gegevens te wijzigen.', 'Choose the pencil to edit your details.'],
     'donation-history': ['Klik op See my donations voor je overzicht.', 'Choose See my donations to see your donation history.'],
@@ -134,6 +135,10 @@ export function createGaryTour(widget) {
             step = 'aquarium-account';
             match = find(step);
         }
+        if (!match && ['egg', 'aquarium-account'].includes(step)) {
+            step = 'tank-controls';
+            match = find(step);
+        }
         if (!match && ['store', 'login', 'logout', 'profile'].includes(step)) {
             step = 'menu';
             match = find(step);
@@ -178,8 +183,10 @@ export function createGaryTour(widget) {
         if (target?.contains(event.target) && previousStep === 'download') stop(false);
         else schedule();
     });
-    const menu = document.getElementById('nav-menu');
-    if (menu) new MutationObserver(schedule).observe(menu, { attributes: true });
+    for (const id of ['nav-menu', 'aquarium-controls']) {
+        const panel = document.getElementById(id);
+        if (panel) new MutationObserver(schedule).observe(panel, { attributes: true });
+    }
     stopButton.addEventListener('click', () => stop(true));
     if (state) schedule();
 

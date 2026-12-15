@@ -2,9 +2,10 @@
     <x-slot name="title">Profile</x-slot>
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
-    <section data-aquarium-screen class="flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden bg-[#1a8bc4]"
+    <section data-aquarium-screen class="relative flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden bg-[#1a8bc4]"
              x-data="tank({{ (int) $user->coins }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true), @js($helpers), @js($animals->isNotEmpty()), @js($nextHelper), {{ (int) $user->aquarium_egg_coins }})"
              x-on:keydown.escape.window="selectedPet = null">
+        <h1 class="sr-only">{{ $user->name }}'s aquarium</h1>
         @include('partials.aquarium-toolbar')
         <div x-ref="tank" data-aquarium-water class="relative isolate min-h-0 flex-1 select-none overflow-hidden bg-cover bg-center sm:bg-bottom"
              style="background-image: url('{{ asset('images/ocean-background.svg') }}')"
@@ -86,7 +87,10 @@
             },
             selectedPet: null,
 
+            canvas: null,
+
             init() {
+                this.canvas = this.$el.querySelector('[data-aquarium-water]');
                 if (this.helpers.length > 0) this.syncHelpers();
                 this.helperTimer = setInterval(() => this.syncHelpers(), 10000);
             },
@@ -151,16 +155,21 @@
                     return;
                 }
 
-                const tank = this.$refs.tank.getBoundingClientRect();
+                const tank = this.canvas.getBoundingClientRect();
                 this.nieuwVoer(
                     (event.clientX - tank.left) / tank.width * 100,
                     (event.clientY - tank.top) / tank.height * 100,
                 );
             },
 
-            // knop "Drop food": ergens bovenin
+            // Drop within easy reach instead of sending a lone fish across the whole tank.
             voerKnop() {
-                this.nieuwVoer(10 + Math.random() * 80, 5);
+                const tank = this.canvas.getBoundingClientRect();
+                const current = this.voer.map(pellet => pellet.vis);
+                const fish = this.dieren(tank).find(candidate => candidate.vrij && !current.includes(candidate.nr));
+                const x = fish ? Math.max(12, Math.min(88, fish.x / tank.width * 100)) : 50;
+                const y = fish ? Math.max(12, Math.min(73, fish.y / tank.height * 100 - 5)) : 20;
+                this.nieuwVoer(x, y);
             },
 
             // je voer van vandaag ophalen
@@ -239,7 +248,7 @@
 
             // waar zitten de diertjes nu (in pixels binnen de tank)
             dieren(tank) {
-                return [...this.$root.querySelectorAll('[data-vis]')].map(el => {
+                return [...this.canvas.querySelectorAll('[data-vis]')].map(el => {
                     const plaatje = el.querySelector('img').getBoundingClientRect();
                     return {
                         el: el,
@@ -262,7 +271,7 @@
                 }
 
                 this.tikken++;
-                const tank = this.$refs.tank.getBoundingClientRect();
+                const tank = this.canvas.getBoundingClientRect();
                 const dieren = this.dieren(tank);
 
                 for (const brokje of [...this.voer]) {
@@ -326,7 +335,9 @@
                     const data = await this.post(dier.feedUrl, { pellet: brokje.pellet });
                     if (!Number.isInteger(data.amount_fed)) throw new Error('Feeding not counted.');
                     const pet = Alpine.$data(dier.el);
-                    pet.amountFed = Math.max(pet.amountFed, data.amount_fed);
+                    if (pet.recordMeal(data.amount_fed)) {
+                        this.melding = dier.el.dataset.petName + ' grew into an ' + pet.stage + '!';
+                    }
                     this.updateBalance(data.coins);
                     if (!data.reward) return;
 

@@ -21,6 +21,24 @@
             <p><strong>Adult</strong> · From 5 meals. Diamonds are worth 10 coins and drop less often.</p>
             <p><strong>Elder</strong> · From 15 meals. Shatkis are worth 50 coins and drop least often.</p>
         </div>
+        @if ($species->isNotEmpty())
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                @foreach ($species as $item)
+                    @php($images = \App\Models\AquariumItem::artworkFor($item->image))
+                    <li class="rounded-md border border-[#aadce2] bg-[#e7f7f8] p-3">
+                        <h3 class="text-sm font-bold">{{ $item->name }}</h3>
+                        <div class="mt-2 grid grid-cols-3 gap-1 text-center text-xs">
+                            @foreach ($images as $phase => $image)
+                                <figure class="rounded bg-white px-1 py-2">
+                                    <img src="{{ asset($image) }}" alt="" class="mx-auto h-12 w-full object-contain" loading="lazy">
+                                    <figcaption class="mt-1 font-semibold">{{ ucfirst($phase) }}</figcaption>
+                                </figure>
+                            @endforeach
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </details>
 
     @if (session('helper_hatched') && ($hatched = config('aquarium.helpers.'.session('helper_hatched'))))

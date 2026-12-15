@@ -77,3 +77,15 @@
 @media print {
     .gary-guide { display: none; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+    .fish-grow-bounce { animation: fish-grow-bounce .8s both; }
+}
+@keyframes fish-grow-bounce {
+    0% { transform: translateY(0) scale(.93, 1.12); }
+    14% { transform: translateY(3px) scale(1.19, .78); }
+    40% { transform: translateY(-20px) scale(1.14, 1.17); }
+    62% { transform: translateY(0) scale(1.13, .85); }
+    78% { transform: translateY(-5px) scale(.97, 1.06); }
+    100% { transform: translateY(0) scale(1); }
+}

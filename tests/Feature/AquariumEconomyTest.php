@@ -158,4 +158,19 @@ class AquariumEconomyTest extends TestCase
         $this->assertSame(99, (int) $user->fresh()->coins);
         $this->assertSame(0, (int) $user->fresh()->aquarium_egg_coins);
     }
+
+    public function test_all_six_tank_animals_have_distinct_growth_artwork(): void
+    {
+        foreach (['fishy', 'golden-fishy', 'jellyfish', 'stingray', 'hammerhead', 'whaleshark'] as $name) {
+            $paths = \App\Models\AquariumItem::artworkFor('images/'.$name.'.png');
+            $this->assertCount(3, array_unique($paths));
+            foreach ($paths as $image) {
+                $this->assertFileExists(public_path($image));
+            }
+        }
+
+        $this->assertSame('guppy', \App\Models\AquariumItem::stageFor(4));
+        $this->assertSame('adult', \App\Models\AquariumItem::stageFor(5));
+        $this->assertSame('elder', \App\Models\AquariumItem::stageFor(15));
+    }
 }

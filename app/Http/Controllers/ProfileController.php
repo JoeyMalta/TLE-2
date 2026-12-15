@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Item;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         return view('aquarium-workshop', [
+            'species' => Item::query()->where('type', 'dier')->orderBy('name')->get()->unique('image'),
             'user' => $user,
             'decorations' => $user->aquariumDecorations()->get(),
             'helpers' => $user->aquarium_helpers ?? [],

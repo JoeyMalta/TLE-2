@@ -80,14 +80,10 @@ class AquariumController extends Controller
                 DB::table('aquarium_rewards')->where('user_id', $user->id)
                     ->where('snail_collectable', false)->where('expires_at', '<=', now())->delete();
 
-                $stage = match (true) {
-                    $amount >= 15 => 'elder',
-                    $amount >= 5 => 'adult',
-                    default => 'guppy',
-                };
+                $stage = AquariumItem::stageFor($amount);
                 $drop = match (true) {
-                    $stage === 'elder' && ($amount - 15) % 5 === 0 => ['shakti', 50],
-                    $stage === 'adult' && ($amount - 5) % 3 === 0 => ['diamond', 10],
+                    $stage === 'elder' && ($amount - AquariumItem::ELDER_AT) % 5 === 0 => ['shakti', 50],
+                    $stage === 'adult' && ($amount - AquariumItem::ADULT_AT) % 3 === 0 => ['diamond', 10],
                     $stage === 'guppy' => ['coin', 1],
                     default => null,
                 };

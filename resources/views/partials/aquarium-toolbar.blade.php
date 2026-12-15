@@ -1,6 +1,21 @@
-<div data-aquarium-toolbar class="relative z-10 shrink-0 border-b border-[#aadce2] bg-white text-[#003755] shadow-sm">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-2 py-1.5 sm:px-4 md:gap-x-5 md:py-2">
-        <h1 class="sr-only">{{ $user->name }}'s aquarium</h1>
+<div data-aquarium-toolbar class="absolute left-3 top-3 z-30 w-max max-w-[calc(100%-1.5rem)] text-[#003755] sm:left-4 sm:top-4"
+     x-data="{ pinned: false, hover: false }"
+     x-on:mouseenter="hover = window.matchMedia('(hover: hover)').matches"
+     x-on:mouseleave="hover = false"
+     x-on:click.outside="pinned = false; hover = false"
+     x-on:keydown.escape.window="pinned = false; hover = false">
+    <button type="button" data-gary-target="tank-controls" aria-controls="aquarium-controls"
+            :aria-expanded="pinned || hover" x-on:click="pinned = ! pinned; if (!pinned) hover = false"
+            class="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-[#003755] px-3 text-sm font-bold text-white shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+        Tank controls
+        <span class="flex items-center gap-1 border-l border-white/40 pl-2" aria-label="Aquarium balance">
+            <img src="{{ asset('images/coin.png') }}" class="size-4" alt="">
+            <span x-text="coins.toLocaleString('en')">{{ number_format($user->coins) }}</span>
+        </span>
+        <span aria-hidden="true" x-text="pinned || hover ? '−' : '+'">+</span>
+    </button>
+    <div id="aquarium-controls" x-cloak x-show="pinned || hover" class="mt-1 flex w-max max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#aadce2] bg-white p-2 shadow-lg sm:max-w-[36rem]" aria-label="Aquarium game controls">
+
         <div class="order-3 flex shrink-0 items-center gap-1.5 sm:order-none">
             <img src="{{ asset($animals->first()?->item?->image ?? 'images/jellyfish.png') }}" alt="" class="hidden size-9 rounded-full bg-[#e7f7f8] p-1 object-contain sm:block">
             <span class="hidden max-w-28 truncate text-sm font-bold md:block">{{ $user->name }}</span>

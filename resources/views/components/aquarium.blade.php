@@ -7,6 +7,7 @@
 @props(['animals'])
 
 @foreach ($animals as $animal)
+    @php($stageSprites = array_map(fn ($image) => asset($image), \App\Models\AquariumItem::artworkFor($animal->item->image)))
     <div
         data-vis="{{ $loop->index }}"
         data-feed-url="{{ route('aquarium-items.feed', $animal) }}"
@@ -25,6 +26,24 @@
             // aan het jagen op een brokje voer
             eet: false,
             amountFed: {{ (int) $animal->amount_fed }},
+            stageSprites: @js($stageSprites),
+            growing: false,
+            growTimer: null,
+            get stage() {
+                if (this.amountFed >= {{ \App\Models\AquariumItem::ELDER_AT }}) return 'elder';
+                if (this.amountFed >= {{ \App\Models\AquariumItem::ADULT_AT }}) return 'adult';
+                return 'guppy';
+            },
+            recordMeal(amount) {
+                if (amount <= this.amountFed) return false;
+                const previous = this.stage;
+                this.amountFed = amount;
+                if (previous === this.stage) return false;
+                this.growing = true;
+                clearTimeout(this.growTimer);
+                this.growTimer = setTimeout(() => this.growing = false, 850);
+                return true;
+            },
             get size() {
                 return 56 + Math.min(this.amountFed, 15) * 5;
             },
@@ -89,13 +108,13 @@
     >
         <button type="button" x-on:click.stop="stop()" :aria-expanded="paused" aria-controls="aquarium-pet-card-{{ $loop->index }}" class="flex flex-col items-center"
                 aria-label="{{ $animal->pet_name ?? $animal->item->name }}">
-            <span class="block">
+            <span class="block" :class="{ 'fish-grow-bounce': growing }" :data-fish-stage="stage">
                 {{-- speciaal diertje uit het ei krijgt een gouden gloed --}}
                 <img
                     class="h-auto transition-[width] duration-500 {{ $animal->item->is_limited ? 'drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]' : '' }}"
                     :class="naarRechts && '-scale-x-100'"
                     :style="{ width: size + 'px' }"
-                    src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}" alt="{{ $animal->item->name }}">
+                    :src="stageSprites[stage]" src="{{ $stageSprites[\App\Models\AquariumItem::stageFor((int) $animal->amount_fed)] }}" alt="{{ $animal->item->name }}">
             </span>
         </button>
         <aside id="aquarium-pet-card-{{ $loop->index }}" x-cloak x-show="paused" x-on:click.stop
@@ -104,6 +123,7 @@
                :style="{ marginLeft: cardOffset + 'px' }">
             <h2 class="line-clamp-2 break-words font-bold">{{ $animal->pet_name ?: 'Unnamed' }}</h2>
             <p class="line-clamp-2 break-words" data-pet-card-species>({{ $animal->item->name }})</p>
+            <p class="text-xs font-semibold capitalize text-[#336078]" x-text="stage"></p>
             <a href="{{ route('aquarium.show', $animal) }}"
                class="inline-flex min-h-11 items-center font-semibold underline hover:text-[#006680] focus-visible:outline focus-visible:outline-2">
                 View details

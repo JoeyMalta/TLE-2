@@ -5,7 +5,7 @@
         <div
             class="w-32 h-32 rounded-full border-2 border-black/50 bg-gradient-to-b from-[#A1C5FF] to-white flex items-center justify-center overflow-hidden">
             <img class="w-24 h-24 object-contain"
-                 src="{{ asset($aquariumItem->item->image ?? 'images/jellyfish.png') }}"
+                 src="{{ asset(\App\Models\AquariumItem::artworkFor($aquariumItem->item->image)[\App\Models\AquariumItem::stageFor((int) $aquariumItem->amount_fed)]) }}"
                  alt="{{ $aquariumItem->pet_name ?? $aquariumItem->item->name }}">
             {{--Instead of the item name we'll need to get the name the clicked pet has been given--}}
         </div>
@@ -36,7 +36,7 @@
                 </div>
                 <div>
                     <dt class="inline">Stage:</dt>
-                    <dd class="inline">{{ $aquariumItem->amount_fed >= 15 ? 'Elder' : ($aquariumItem->amount_fed >= 5 ? 'Adult' : 'Guppy') }}</dd>
+                    <dd class="inline">{{ ucfirst(\App\Models\AquariumItem::stageFor((int) $aquariumItem->amount_fed)) }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Times fed:</dt>
