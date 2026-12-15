@@ -24,6 +24,7 @@ if (widget) {
         donation: 'Open the Store',
         shop: 'Open the Store',
         projects: 'Open Projects',
+        register: 'Open Create account',
         'profile-settings': 'Open Edit profile',
         decor: 'Find tank decorations',
         contact: 'Contact support',

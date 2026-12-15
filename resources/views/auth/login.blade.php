@@ -25,6 +25,6 @@
 
     <p class="text-center pb-10">
         No account yet?
-        <a href="{{ route('register') }}" class="font-semibold underline hover:text-[#01CBE1]">Create one</a>
+        <a href="{{ route('register') }}" data-gary-target="register" class="font-semibold underline hover:text-[#01CBE1]">Create one</a>
     </p>
 </x-app-layout>

@@ -68,6 +68,7 @@
             <a href="{{ route('shop') }}" data-help-link="donation"></a>
             <a href="{{ route('shop') }}" data-help-link="shop"></a>
             <a href="{{ route('projects') }}" data-help-link="projects"></a>
+            <a href="{{ route('register') }}" data-help-link="register"></a>
             <a href="{{ route('profile.edit') }}" data-help-link="profile-settings"></a>
             <a href="{{ route('shop') }}#tank-decor" data-help-link="decor"></a>
         </div>

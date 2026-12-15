@@ -1,5 +1,11 @@
 const answers = [
     {
+        link: 'register',
+        keywords: ['register', 'registration', 'sign up', 'signup', 'create an account', 'create account', 'make an account', 'new account', 'registeren', 'registreren', 'aanmaken', 'account aanmaken', 'account maken', 'nieuwe account', 'nieuw account', 'hoe maak ik een account', 'account aan', 'maak een account', 'registreer', 'registreer ik', 'sing up', 'create my account'],
+        text: '1. If you are on Log in, choose Create one. Or open Create account directly below.\n2. Enter your name and email and choose Create account.\n3. On Check your email, enter the six-digit code and choose Log in. Use the code within 10 minutes; no password is needed.',
+        textNl: "1. Sta je op Log in? Klik op Create one, of open hieronder meteen Create account.\n2. Vul je naam en e-mailadres in en klik op Create account.\n3. Vul op Check your email de zescijferige code in en klik op Log in. De code is 10 minuten geldig; je hebt geen wachtwoord nodig.",
+    },
+    {
         link: 'donation',
         keywords: ['how can i pay', 'how do i pay', 'payment methods', 'can i pay with', 'ideal', 'paypal', 'apple pay', 'credit card', 'hoe kan ik betalen', 'hoe betaal ik', 'betaalmethodes', 'betalingsmethoden', 'betaalwijze', 'betalen met'],
         text: '1. Go to the Store and choose a sea animal or your own amount.\n2. At checkout choose iDEAL, PayPal, Apple Pay or card. This is a demo; no real charge is made.',
@@ -87,15 +93,15 @@ const answers = [
     },
     {
         link: 'donation',
-        keywords: ['doneren', 'doneer', 'hoe doneer ik', 'donate', 'donating', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
+        keywords: ['doneren', 'doneer', 'hoe doneer ik', 'donate', 'donating', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting', 'bijdrage geven', 'een bijdrage geven'],
         text: '1. Open the Store. Choose a sea animal, or select Donate to choose your own amount.\n2. Follow the checkout steps. You can donate without an account.',
         textNl: "1. Open de Store. Kies een zeedier of kies Donate om zelf een bedrag in te vullen.\n2. Volg de betaalstappen. Je hebt geen account nodig.",
     },
     {
         link: 'profile',
         keywords: ['profile', 'my profile', 'edit profile', 'profile settings', 'profile picture', 'change email', 'change my email', 'change my name', 'profiel', 'mijn profiel', 'profiel aanpassen', 'profielfoto', 'naam veranderen', 'naam wijzigen', 'e mail wijzigen', 'email aanpassen', 'naam of email', 'name or email', 'change my email address', 'change my name or email'],
-        text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, open Account in the aquarium bar and choose Edit profile.',
-        textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Open Account in de aquariumbalk en kies Edit profile om je gegevens aan te passen.',
+        text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, choose Edit profile (the pencil) in the aquarium menu at the bottom left.',
+        textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Kies Edit profile (het potlood) in het aquariummenu linksonder om je gegevens aan te passen.',
     },
 ];
 
@@ -108,11 +114,13 @@ const fallback = {
 const spellingAliases = new Map([
     ['donat', 'donate'], ['loggin', 'login'], ['inloggn', 'inloggen'],
     ['uitlogen', 'uitloggen'], ['recepit', 'receipt'], ['aquaruim', 'aquarium'],
+    ['acount', 'account'], ['accout', 'account'], ['registeer', 'registreer'], ['regristreren', 'registreren'],
 ]);
 const typoWords = [
     'inloggen', 'uitloggen', 'inlogcode', 'login', 'logout', 'receipt', 'bonnetje', 'factuur',
     'doneren', 'donatie', 'donate', 'aquarium', 'aquariumdieren', 'voeren', 'feeding', 'adopteren',
     'profiel', 'profile', 'wachtwoord', 'password', 'support', 'helpdesk',
+    'account', 'create', 'registreren', 'registreer', 'doneer',
 ];
 const knownWords = new Set(answers.flatMap(answer => answer.keywords.flatMap(keyword => keyword.split(' '))));
 
@@ -168,7 +176,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         };
     }
 
-    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|registeren|registreren|registreer|aanmaken|account maken|nieuw account|nieuwe account|bijdrage geven|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
     const lang = dutch ? 'nl' : 'en';
     const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
 

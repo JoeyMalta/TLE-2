@@ -11,7 +11,7 @@
 
             <div>
                 <label for="name" class="block font-semibold mb-1">Name</label>
-                <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus autocomplete="name"
+                <input id="name" name="name" data-gary-target="register-name" type="text" value="{{ old('name') }}" required autofocus autocomplete="name"
                        class="w-full rounded-sm border-[#E1EEF5] border-2 focus:border-[#01CBE1] focus:ring-[#01CBE1]">
                 <x-input-error :messages="$errors->get('name')" class="mt-2"/>
             </div>

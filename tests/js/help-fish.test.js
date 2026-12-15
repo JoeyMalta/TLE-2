@@ -145,3 +145,21 @@ test('answers everyday FAQs in Dutch and English with the right next step', () =
         assert.match(answer.text, message, question);
     }
 });
+
+test('explains creating an account in both languages and keeps login and donating separate', () => {
+    for (const [question, lang] of [
+        ['hoe maak ik een account aan?', 'nl'],
+        ['Ik wil mij registreren', 'nl'],
+        ['How do I create an account?', 'en'],
+        ['I want to sign up', 'en'],
+    ]) {
+        const answer = answerHelpQuestion(question);
+        assert.equal(answer.link, 'register', question);
+        assert.equal(answer.lang, lang, question);
+        assert.match(answer.text, /Create account/);
+        assert.match(answer.text, /Check your email/);
+    }
+    assert.equal(answerHelpQuestion('Hoe log ik in?').link, 'login');
+    assert.equal(answerHelpQuestion('Hoe doneer ik?').link, 'donation');
+    assert.equal(answerHelpQuestion('Kan ik doneren zonder account?').link, 'donation');
+});

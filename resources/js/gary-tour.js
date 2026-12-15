@@ -7,27 +7,32 @@ const copy = {
     adoption: ['Kies hier het dier dat je wilt adopteren.', 'Choose an animal to adopt here.'],
     amount: ['Vul hier zelf je bedrag in. Jij beslist of je verdergaat.', 'Enter your amount here. You decide whether to continue.'],
     login: ['Klik op Log in.', 'Choose Log in.'],
+    register: ['Kies Create one om een account te maken.', 'Choose Create one to make your account.'],
+    'register-name': ['Vul hier je naam en e-mailadres in. Klik daarna op Create account.', 'Enter your name and email here, then choose Create account.'],
     email: ['Vul hier je e-mailadres in en klik daarna op Send me a code.', 'Enter your email here, then choose Send me a code.'],
-    code: ['Vul hier zelf je zescijferige code in en klik op Log in.', 'Enter your six-digit code here, then choose Log in.'],
+    code: ['Vul hierboven zelf je zescijferige code in en klik dan op Log in.', 'Enter your six-digit code above, then choose Log in.'],
     resend: ['Geen code? Kies hier Send a new one.', 'No code yet? Choose Send a new one here.'],
     logout: ['Klik hier op Log out om uit te loggen.', 'Choose Log out here to sign out.'],
     profile: ['Open je profiel.', 'Open your profile.'],
-    'tank-controls': ['Open eerst Tank controls bovenin het water.', 'Open Tank controls at the top of the water first.'],
-    'aquarium-account': ['Open Account in de balk.', 'Open Account in the aquarium toolbar.'],
-    'edit-profile': ['Klik op het potlood om je gegevens te wijzigen.', 'Choose the pencil to edit your details.'],
+    'tank-controls': ['Open eerst het menu linksonder in het water.', 'Open the menu at the bottom left of the water first.'],
+    'aquarium-account': ['Kijk onderin het aquariummenu.', 'Look at the bottom of the aquarium menu.'],
+    'edit-profile': ['Klik op Edit profile (het potlood) om je gegevens te wijzigen.', 'Choose Edit profile (the pencil) to edit your details.'],
     'donation-history': ['Klik op See my donations voor je overzicht.', 'Choose See my donations to see your donation history.'],
     download: ['Klik op Download om je bon als pdf op te slaan.', 'Choose Download to save your receipt as a PDF.'],
     'decor-title': ['Dit is de decoratiehoek. Kies een item dat je met je aquariumcoins kunt kopen.', 'This is the decoration section. Choose an item you can buy with aquarium coins.'],
 };
 
-const guides = new Set(['donation', 'shop', 'decor', 'login', 'resend', 'logout', 'profile', 'history', 'receipt', 'egg']);
+// Bij deze stappen staat Gary liever onder de knop, zodat hij niet over het invulveld valt.
+const tipBelow = new Set(['code']);
+
+const guides = new Set(['donation', 'shop', 'decor', 'login', 'resend', 'register', 'logout', 'profile', 'history', 'receipt', 'egg']);
 
 export function createGaryTour(widget) {
     const page = widget.dataset.garyPage;
     const signedIn = widget.dataset.garyAuth === 'yes';
     const available = (kind) => guides.has(kind) && !(kind === 'receipt' && page !== 'payment.success')
         && !(kind === 'logout' && !signedIn)
-        && !(['login', 'resend'].includes(kind) && signedIn)
+        && !(['login', 'resend', 'register'].includes(kind) && signedIn)
         && !(kind === 'profile' && page === 'profile.edit')
         && !(kind === 'history' && page === 'donations.index');
 
@@ -89,6 +94,11 @@ export function createGaryTour(widget) {
                 if (signedIn) return null;
                 if (page === 'login.code') return state.kind === 'resend' ? 'resend' : 'code';
                 return page === 'login' ? 'email' : 'login';
+            case 'register':
+                if (signedIn) return null;
+                if (page === 'login.code') return 'code';
+                if (page === 'register') return 'register-name';
+                return page === 'login' ? 'register' : 'login';
             case 'logout':
                 return signedIn ? 'logout' : null;
             case 'profile':
@@ -117,7 +127,8 @@ export function createGaryTour(widget) {
         const h = tip.offsetHeight;
         const center = rect.left + rect.width / 2;
         const x = Math.max(8, Math.min(width - w - 8, center - w / 2));
-        const above = rect.top >= h + 18 || height - rect.bottom < h + 16;
+        const roomBelow = height - rect.bottom >= h + 16;
+        const above = tipBelow.has(previousStep) && roomBelow ? false : rect.top >= h + 18 || !roomBelow;
         const y = Math.max(8, Math.min(height - h - 8, above ? rect.top - h - 12 : rect.bottom + 12));
         tip.style.left = x + 'px';
         tip.style.top = y + 'px';
