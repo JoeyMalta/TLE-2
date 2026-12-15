@@ -73,7 +73,7 @@
                             </div>
                             <div class="flex items-center gap-1">
                                 <span class="text-gray-400">€</span>
-                                <input id="amount" name="amount" type="number" min="1" max="10000" step="1" required x-model="amount"
+                                <input id="amount" name="amount" data-gary-target="amount" type="number" min="1" max="10000" step="1" required x-model="amount"
                                        class="w-20 rounded-lg border-gray-300 focus:border-cyan-500 focus:ring-cyan-500">
                             </div>
                         </div>

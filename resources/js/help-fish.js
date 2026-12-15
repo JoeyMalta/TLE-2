@@ -1,4 +1,5 @@
 import { answerHelpQuestion } from './help-fish-answers.js';
+import { createGaryTour } from './gary-tour.js';
 
 const widget = document.querySelector('[data-help-fish]');
 
@@ -6,6 +7,7 @@ if (widget) {
     const openKey = 'donocean:help-fish-open';
     const historyKey = 'donocean:help-fish-history';
     const limit = 6;
+    const tour = createGaryTour(widget);
     const history = widget.querySelector('[data-help-history]');
     const form = widget.querySelector('[data-help-form]');
     const reset = widget.querySelector('[data-help-reset]');
@@ -29,6 +31,7 @@ if (widget) {
 
     let timer = null;
     let lastLanguage = 'en';
+    let lastOffer = null;
 
     function remember(key, value) {
         try {
@@ -77,6 +80,20 @@ if (widget) {
 
             reply.append(next);
         }
+        const kind = answer.tour ?? answer.link;
+        lastOffer = tour.available(kind) ? { kind, lang: answer.lang } : null;
+        if (lastOffer) {
+            const prompt = document.createElement('p');
+            prompt.className = 'mt-3 font-semibold';
+            prompt.textContent = answer.lang === 'nl' ? 'Zal ik je erbij helpen?' : 'Would you like me to show you?';
+            const yes = document.createElement('button');
+            yes.type = 'button';
+            yes.className = 'mt-1 min-h-11 rounded-md border border-[#003755] bg-white px-3 text-xs font-semibold text-[#003755]';
+            yes.textContent = answer.lang === 'nl' ? 'Ja, wijs het aan' : 'Yes, show me';
+            yes.addEventListener('click', () => tour.start(kind, answer.lang));
+            reply.append(prompt, yes);
+        }
+
         row.append(reply);
         scrollToLatest();
     }
@@ -115,6 +132,13 @@ if (widget) {
         event.preventDefault();
         const question = input.value.trim().slice(0, 200);
         if (!question || timer !== null) return;
+        if (lastOffer && /^(ja|jazeker|yes|sure|ja graag|yes please|graag)[.! ]*$/i.test(question)) {
+            const offer = lastOffer;
+            lastOffer = null;
+            input.value = '';
+            tour.start(offer.kind, offer.lang);
+            return;
+        }
 
         questions = [...questions, question].slice(-limit);
         remember(historyKey, JSON.stringify(questions));
@@ -136,6 +160,7 @@ if (widget) {
         setTyping(false);
         questions = [];
         lastLanguage = 'en';
+        lastOffer = null;
         remember(historyKey, '[]');
         while (history.firstElementChild !== typing) history.firstElementChild.remove();
         reset.hidden = true;

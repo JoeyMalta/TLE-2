@@ -2,7 +2,7 @@
 <nav x-data="{ open: false }" @keydown.escape.window="open = false" @click.outside="open = false" class="relative z-20 w-full bg-white text-[#0b3a53] shadow-md print:hidden" aria-label="Main">
     <div class="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:gap-8">
         {{-- Hamburger / X --}}
-        <button type="button" @click="open = ! open" class="flex size-11 items-center justify-center lg:hidden" :aria-expanded="open" aria-controls="nav-menu" aria-label="Menu">
+        <button type="button" @click="open = ! open" class="flex size-11 items-center justify-center lg:hidden" :aria-expanded="open" data-gary-target="menu" aria-controls="nav-menu" aria-label="Menu">
             {{-- hamburger --}}
             <svg x-show="! open" class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
@@ -31,20 +31,20 @@
             @endforeach
         </ul>
         <div class="hidden items-center gap-4 font-semibold lg:flex">
-            <a href="{{ route('shop') }}" class="rounded-md bg-[#FF6B35] px-4 py-2 text-[#002133] hover:bg-[#ff8053]">Donate</a>
+            <a href="{{ route('shop') }}" data-gary-target="store" class="rounded-md bg-[#FF6B35] px-4 py-2 text-[#002133] hover:bg-[#ff8053]">Donate</a>
             @auth
-                <a href="{{ route('dashboard') }}" class="py-2 hover:underline">Profile</a>
+                <a href="{{ route('dashboard') }}" data-gary-target="profile" class="py-2 hover:underline">Profile</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="py-2 hover:underline">Log out</button>
+                    <button type="submit" data-gary-target="logout" class="py-2 hover:underline">Log out</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="py-2 hover:underline">Log in</a>
+                <a href="{{ route('login') }}" data-gary-target="login" class="py-2 hover:underline">Log in</a>
             @endauth
         </div>
 
         {{-- Profile icon on mobile --}}
-        <a href="{{ route('dashboard') }}" class="flex size-11 items-center justify-center lg:hidden" aria-label="Profile">
+        <a href="{{ route('dashboard') }}" class="flex size-11 items-center justify-center lg:hidden" aria-label="Profile" data-gary-target="profile">
             <svg class="h-11 w-11" viewBox="0 0 24 24" fill="currentColor">
                 <circle cx="12" cy="12" r="12"/>
                 <circle cx="12" cy="9" r="4" fill="white"/>
@@ -59,15 +59,15 @@
         <a href="{{ route('home') }}" class="block py-3 hover:bg-cyan-600">Home</a>
         <a href="{{ route('dashboard') }}" class="block py-3 hover:bg-cyan-600">Profile</a>
         <a href="{{ route('projects') }}" class="block py-3 hover:bg-cyan-600">Projects</a>
-        <a href="{{ route('shop') }}" class="block py-3 hover:bg-cyan-600">Store</a>
+        <a href="{{ route('shop') }}" data-gary-target="store" class="block py-3 hover:bg-cyan-600">Store</a>
         <a href="{{ route('faq') }}" class="block py-3 hover:bg-cyan-600">Help &amp; FAQ</a>
         @auth
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="block w-full py-3 hover:bg-cyan-600">Log out</button>
+                <button type="submit" data-gary-target="logout" class="block w-full py-3 hover:bg-cyan-600">Log out</button>
             </form>
         @else
-            <a href="{{ route('login') }}" class="block py-3 hover:bg-cyan-600">Log in</a>
+            <a href="{{ route('login') }}" data-gary-target="login" class="block py-3 hover:bg-cyan-600">Log in</a>
         @endauth
     </div>
 </nav>

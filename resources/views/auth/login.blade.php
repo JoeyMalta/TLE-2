@@ -11,7 +11,7 @@
 
             <div>
                 <label for="email" class="block font-semibold mb-1">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                <input id="email" name="email" data-gary-target="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email"
                        class="w-full rounded-sm border-[#E1EEF5] border-2 focus:border-[#01CBE1] focus:ring-[#01CBE1]">
                 <x-input-error :messages="$errors->get('email')" class="mt-2"/>
             </div>

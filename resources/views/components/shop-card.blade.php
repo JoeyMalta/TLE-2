@@ -2,7 +2,7 @@
 @props(['href', 'image', 'name', 'price'])
 
 <a href="{{ $href }}"
-   class="flex flex-col bg-white rounded-md p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition">
+   {{ $attributes->class('flex flex-col bg-white rounded-md p-4 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition') }}>
     <div class="h-28 flex items-center justify-center">
         <img src="{{ $image }}" alt="" class="max-h-24 max-w-full object-contain">
     </div>

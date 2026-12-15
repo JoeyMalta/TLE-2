@@ -27,7 +27,7 @@
                     @endif
                 </div>
 
-                <a href="{{ route('profile.edit') }}" aria-label="Edit profile"
+                <a href="{{ route('profile.edit') }}" aria-label="Edit profile" data-gary-target="edit-profile"
                    class="absolute -bottom-1 -right-1 text-[#1f2937] transition-colors hover:text-[#00AEC1]">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                          stroke="currentColor" class="size-8">
@@ -61,7 +61,7 @@
                 </p>
             @endif
 
-            <a href="{{ route('donations.index') }}"
+            <a data-gary-target="donation-history" href="{{ route('donations.index') }}"
                class="mt-16 sm:mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base font-semibold inline-flex items-center justify-center text-[#003755] transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
                 See my donations
             </a>

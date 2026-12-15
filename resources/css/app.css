@@ -17,3 +17,63 @@
     25% { transform: rotate(-8deg); }
     75% { transform: rotate(8deg); }
 }
+
+/* Gary's optional tour uses the same palette as the Help chat. No scrim blocks the page. */
+[data-gary-highlight] {
+    outline: 3px solid #008b9d !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px #bdeff5 !important;
+}
+
+.gary-guide {
+    position: fixed;
+    z-index: 60;
+    width: min(17rem, calc(100vw - 16px));
+    color: #003755;
+    pointer-events: none;
+}
+
+.gary-guide-content {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: .65rem;
+    border: 1px solid #aadce2;
+    border-radius: .6rem;
+    background: #e7f7f8;
+    box-shadow: 0 5px 16px #00375530;
+    font-size: .875rem;
+    line-height: 1.35;
+}
+
+.gary-guide-content img { flex: 0 0 34px; }
+.gary-guide-content strong { display: block; font-size: .875rem; }
+.gary-guide-content button {
+    pointer-events: auto;
+    flex-shrink: 0;
+    padding: .3rem;
+    text-decoration: underline;
+}
+.gary-guide-content button:focus-visible { outline: 2px solid #003755; }
+
+.gary-guide-arrow {
+    position: absolute;
+    left: var(--gary-arrow-x, 50%);
+    width: 0;
+    height: 0;
+    transform: translateX(-50%);
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+}
+.gary-guide[data-gary-placement="below"] .gary-guide-arrow {
+    top: -8px;
+    border-bottom: 8px solid #aadce2;
+}
+.gary-guide[data-gary-placement="above"] .gary-guide-arrow {
+    bottom: -8px;
+    border-top: 8px solid #aadce2;
+}
+
+@media print {
+    .gary-guide { display: none; }
+}

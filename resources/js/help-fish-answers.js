@@ -43,6 +43,7 @@ const answers = [
     },
     {
         link: 'login',
+        tour: 'resend',
         keywords: ['geen code', 'code niet ontvangen', 'code komt niet', 'no code', 'no email', 'didn t get a code', 'didnt get a code', 'haven t received my code', 'did not receive my code', 'code niet gekregen', 'ik krijg geen code', 'geen mail', 'code werkt niet', 'invalid code', 'expired code', 'code verlopen', 'code ontvangen', 'code not working'],
         text: '1. On Check your email, check that the address is right and look in your spam folder. In the demo, the code is shown in a Demo box on that page.\n2. Click No code? Send a new one. Use the newest six-digit code within 10 minutes.',
         textNl: "1. Controleer op Check your email of je e-mailadres klopt en kijk in je spammap. In de demo staat de code op die pagina in het vak Demo.\n2. Klik op No code? Send a new one en gebruik de nieuwste zescijferige code binnen 10 minuten.",
@@ -158,6 +159,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         const lang = /\b(uitloggen|uitlog|log uit|log ik uit|afmelden|hoe|waar)\b/.test(words) ? 'nl' : 'en';
         return {
             lang,
+            tour: 'logout',
             text: lang === 'nl'
                 ? "Op desktop: klik rechtsboven op Log out.\nOp mobiel: tik linksboven op het menu en kies Log out.\nZie je alleen Log in? Dan ben je al uitgelogd."
                 : "On desktop: click Log out at the top right.\nOn mobile: open the menu at the top left and choose Log out.\nIf you only see Log in, you are already logged out.",

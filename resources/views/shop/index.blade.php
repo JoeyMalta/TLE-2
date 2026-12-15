@@ -27,10 +27,10 @@
 
     <div class="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 p-4 pb-10">
         {{-- doneren zonder diertje --}}
-        <x-shop-card :href="route('payment', request()->only('amount'))" :image="asset('images/coin.png')" name="Donate" price="Choose an amount"/>
+        <x-shop-card data-gary-target="custom-donation" :href="route('payment', request()->only('amount'))" :image="asset('images/coin.png')" name="Donate" price="Choose an amount"/>
 
         @foreach ($items as $item)
-            <x-shop-card :href="route('adopt', $item)"
+            <x-shop-card data-gary-target="adoption" :href="route('adopt', $item)"
                          :image="asset($item->image ?? 'images/jellyfish.png')"
                          :name="$item->name"
                          :price="'€' . number_format($item->price, 0)"/>
@@ -41,7 +41,7 @@
         <p class="text-center pb-10">No animals found.</p>
     @endif
     <section id="tank-decor" class="mx-auto max-w-3xl scroll-mt-6 px-4 pb-20 text-[#003755]">
-        <div class="rounded-3xl border border-[#aadce2] bg-[#e7f7f8] p-4 sm:p-6">
+        <div class="rounded-md border border-[#aadce2] bg-[#e7f7f8] p-4 sm:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-2xl font-bold">Tank decorations</h2>
                 @auth
@@ -57,7 +57,7 @@
             @endif
             <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 @foreach (config('aquarium.decorations', []) as $key => $decoration)
-                    <li class="flex flex-col rounded-2xl border border-[#aadce2] bg-white p-3">
+                    <li class="flex flex-col rounded-md bg-white p-4 shadow-sm">
                         <img src="{{ asset($decoration['image']) }}" alt="" class="h-20 w-full object-contain">
                         <div class="mt-2 flex flex-wrap items-baseline justify-between gap-x-2">
                             <h3 class="font-bold">{{ $decoration['name'] }}</h3>

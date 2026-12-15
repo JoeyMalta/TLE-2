@@ -1,4 +1,4 @@
-<details class="fixed {{ request()->routeIs('dashboard') ? 'bottom-20' : 'bottom-4' }} right-4 z-40 print:hidden" data-help-fish>
+<details class="fixed {{ request()->routeIs('dashboard') ? 'bottom-20' : 'bottom-4' }} right-4 z-40 print:hidden" data-help-fish data-gary-page="{{ request()->route()?->getName() }}" data-gary-auth="{{ auth()->check() ? 'yes' : 'no' }}" data-gary-image="{{ asset('images/jellyfish.png') }}">
     <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full bg-[#003755] px-3 py-1.5 font-semibold text-white shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755] [&::-webkit-details-marker]:hidden">
         <img src="{{ asset('images/jellyfish.png') }}" width="36" height="36" alt="" class="size-9 object-contain">
         Gary
