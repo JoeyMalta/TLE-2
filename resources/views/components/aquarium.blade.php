@@ -10,6 +10,9 @@
     <div
         data-vis="{{ $loop->index }}"
         data-feed-url="{{ route('aquarium-items.feed', $animal) }}"
+        data-pet-name="{{ $animal->pet_name ?? $animal->item->name }}"
+        data-pet-species="{{ $animal->item->name }}"
+        data-pet-url="{{ route('aquarium.show', $animal) }}"
         x-data="{
             top: Math.floor(Math.random() * 75),
             left: Math.floor(Math.random() * 80),
@@ -71,7 +74,7 @@
         :class="eet ? 'ease-linear' : 'ease-in-out'"
         class="absolute z-0 transition-all"
     >
-        <button type="button" x-on:click.stop="stop()" class="flex flex-col items-center"
+        <button type="button" x-on:click.stop="stop(); $dispatch('pet-selected', { name: $el.parentElement.dataset.petName, species: $el.parentElement.dataset.petSpecies, url: $el.parentElement.dataset.petUrl })" aria-controls="aquarium-pet-card" class="flex flex-col items-center"
                 aria-label="{{ $animal->pet_name ?? $animal->item->name }}">
             <span class="block">
                 {{-- speciaal diertje uit het ei krijgt een gouden gloed --}}
@@ -82,15 +85,5 @@
                     src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}" alt="{{ $animal->item->name }}">
             </span>
         </button>
-        <span x-cloak x-show="paused" x-transition
-                  class="mt-1 px-2 py-2 rounded-sm bg-white/90 text-[#003755] text-sm whitespace-nowrap flex flex-col items-center">
-                <span class="font-semibold">{{ $animal->pet_name ?? $animal->item->name }}</span>
-                @if ($animal->pet_name)
-                    <span>({{ $animal->item->name }})</span>
-                @endif
-
-                <a href="{{ route('aquarium.show', $animal) }}"
-                   class="mt-1 underline font-semibold hover:text-[#01CBE1]">View details</a>
-        </span>
     </div>
 @endforeach

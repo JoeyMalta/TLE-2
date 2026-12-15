@@ -9,10 +9,11 @@
                  alt="{{ $aquariumItem->pet_name ?? $aquariumItem->item->name }}">
             {{--Instead of the item name we'll need to get the name the clicked pet has been given--}}
         </div>
-        <h1 class="mt-2 text-[#003755] text-center text-2xl font-semibold">{{ $aquariumItem->pet_name ?? $aquariumItem->item->name }}</h1>
+        <p class="mt-3 text-xs font-semibold uppercase tracking-wide text-[#336078]">Aquarium record</p>
+        <h1 class="mt-2 break-all px-4 text-[#003755] text-center text-2xl font-semibold">{{ $aquariumItem->pet_name ?? $aquariumItem->item->name }}</h1>
     </header>
 
-    <div class="max-w-xl mx-auto grid grid-cols-2 gap-5 px-5">
+    <div class="max-w-xl mx-auto grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 px-5">
         <section class="bg-[#003755] border-2 border-black/50 rounded-md text-center p-3">
             <h2 class="text-lg font-bold text-[#01CBE1]">Did you know?</h2>
             <p class="text-white mt-1">{{ $aquariumItem->item->description }}</p>
@@ -30,12 +31,8 @@
                     <dd class="inline">{{ $aquariumItem->item->tier }}</dd>
                 </div>
                 <div>
-                    <dt class="inline">Donation:</dt>
-                    <dd class="inline">€ {{ number_format($aquariumItem->item->price, 2, ',', '.') }}</dd>
-                </div>
-                <div>
                     <dt class="inline">Adopted on:</dt>
-                    <dd class="inline">{{ $aquariumItem->adoption_date }}</dd>
+                    <dd class="inline">{{ $aquariumItem->adoption_date ?? 'Not recorded' }}</dd>
                 </div>
                 <div>
                     <dt class="inline">Times fed:</dt>
@@ -45,7 +42,7 @@
         </section>
     </div>
 
-    <div class="max-w-md mx-auto px-10 py-8">
+    <div class="max-w-md mx-auto px-5 py-8 sm:px-10">
         <section class="bg-[#01CBE1] border-2 border-black/50 rounded-md text-center p-5">
             <h2 class="text-2xl text-[#003755]">Change name</h2>
 
@@ -57,7 +54,7 @@
                 @csrf
                 @method('PUT')
 
-                <div class="flex flex-row gap-2 items-center">
+                <div class="flex w-full flex-wrap justify-center gap-2 items-center">
                     <label for="pet-name" class="text-lg text-[#003755]">New pet name:</label>
                     <input
                         class="border-2 border-black/50 rounded-sm text-[#003755] py-1 px-2 w-40" type="text"

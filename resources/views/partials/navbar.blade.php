@@ -58,6 +58,7 @@
          class="absolute inset-x-0 top-full divide-y divide-[#003755]/20 bg-cyan-500 text-center text-2xl font-semibold text-[#003755] shadow-md sm:text-3xl lg:!hidden">
         <a href="{{ route('home') }}" class="block py-3 hover:bg-cyan-600">Home</a>
         <a href="{{ route('dashboard') }}" class="block py-3 hover:bg-cyan-600">Profile</a>
+        <a href="{{ route('projects') }}" class="block py-3 hover:bg-cyan-600">Projects</a>
         <a href="{{ route('shop') }}" class="block py-3 hover:bg-cyan-600">Store</a>
         <a href="{{ route('faq') }}" class="block py-3 hover:bg-cyan-600">Help &amp; FAQ</a>
         @auth
