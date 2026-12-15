@@ -76,17 +76,18 @@
             <h2 id="aquarium" class="mt-10 scroll-mt-6 text-2xl font-semibold">Aquarium &amp; egg</h2>
             <div class="mt-4 space-y-3">
                 <x-faq-item question="What happens to my animal?">
-                    It swims in the aquarium on your profile. Tap it to see its name.
+                    It swims in the aquarium on your profile. Tap it to see its name, species and details.
                     Your animal is digital: your money goes to the cleanup, not to a real animal.
                 </x-faq-item>
                 <x-faq-item question="How do I feed my animals?">
                     Visit your aquarium every day to collect {{ \App\Models\User::DAILY_FOOD }} pieces of food for free.
-                    Tap the water to drop some, and the closest animal swims over to eat it. After the snack it drops a coin: tap the coin to catch it.
+                    Tap the water to drop some, and the closest animal swims over to eat it. Tap any coin, diamond or shatki before it sinks. Your coins are saved to your account.
+                </x-faq-item>
+                <x-faq-item question="What can I do with aquarium coins?">
+                    Spend coins on <a href="{{ route('shop') }}#tank-decor" class="{{ $link }}">decorations in the store</a>, or save them for the next helper egg. Choose each decoration's spot in your aquarium.
                 </x-faq-item>
                 <x-faq-item question="How does the egg work? Is it a game of luck?">
-                    No luck involved. You always see which animal is inside the egg before you open it.
-                    Catch {{ \App\Models\User::EGG_COINS }} coins and you can open it for free, you don't have to donate for it.
-                    Animals from the egg can't be bought in the store.
+                    The egg costs 500 aquarium coins per helper. Seahorse is first and Snail is second. You always see which helper is next and no donation is needed.
                 </x-faq-item>
             </div>
 

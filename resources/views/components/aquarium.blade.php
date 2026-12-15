@@ -26,7 +26,7 @@
             eet: false,
             amountFed: {{ (int) $animal->amount_fed }},
             get size() {
-                return 56 + Math.min(this.amountFed, 12) * 6;
+                return 56 + Math.min(this.amountFed, 15) * 5;
             },
             swim() {
                 if (this.paused || this.eet) return;

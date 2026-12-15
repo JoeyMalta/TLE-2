@@ -1,0 +1,140 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AquariumItem;
+use App\Models\Item;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AquariumEconomyTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function pet(User $owner, int $feedings = 0): AquariumItem
+    {
+        $item = Item::factory()->create(['type' => 'dier']);
+
+        return $owner->aquariumItems()->create([
+            'item_id' => $item->id,
+            'amount_fed' => $feedings,
+            'in_tank' => true,
+        ]);
+    }
+
+    private function feedPet(AquariumItem $pet, string $stage, int $count, ?array $reward): ?string
+    {
+        $pellet = $this->postJson(route('aquarium.feed'))->assertOk()->json('pellet');
+        $response = $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])
+            ->assertOk()->assertJson(['amount_fed' => $count, 'stage' => $stage, 'reward' => $reward]);
+
+        return $response->json('reward.id');
+    }
+
+    public function test_growth_sets_reward_value_and_cadence(): void
+    {
+        $owner = User::factory()->create(['food' => 8, 'coins' => 24]);
+        $this->actingAs($owner);
+        $pet = $this->pet($owner, 3);
+
+        $coin = $this->feedPet($pet, 'guppy', 4, ['type' => 'coin', 'value' => 1]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $coin])->assertOk()->assertJson(['coins' => 25]);
+
+        $diamond = $this->feedPet($pet, 'adult', 5, ['type' => 'diamond', 'value' => 10]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $diamond])->assertOk()->assertJson(['coins' => 35]);
+        $this->feedPet($pet, 'adult', 6, null);
+
+        $pet->update(['amount_fed' => 14]);
+        $shakti = $this->feedPet($pet, 'elder', 15, ['type' => 'shakti', 'value' => 50]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $shakti])->assertOk()->assertJson(['coins' => 85]);
+        $this->feedPet($pet, 'elder', 16, null);
+    }
+
+    public function test_pellets_and_drops_are_single_use_owned_and_expire(): void
+    {
+        $owner = User::factory()->create(['food' => 2]);
+        $stranger = User::factory()->create();
+        $pet = $this->pet($owner);
+
+        $this->actingAs($owner);
+        $pellet = $this->postJson(route('aquarium.feed'))->assertOk()->json('pellet');
+        $this->assertSame(0, (int) $owner->fresh()->coins);
+        $reward = $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])
+            ->assertOk()->json('reward.id');
+        $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])->assertUnprocessable();
+        $this->actingAs($stranger)->postJson(route('aquarium.coin'), ['reward_id' => $reward])->assertNotFound();
+
+        $this->actingAs($owner)->postJson(route('aquarium.coin'), ['reward_id' => $reward])
+            ->assertOk()->assertJson(['coins' => 1]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $reward])->assertNotFound();
+
+        $reward = $this->feedPet($pet, 'guppy', 2, ['value' => 1]);
+        $this->travel(16)->seconds();
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $reward])->assertNotFound();
+        $this->postJson(route('aquarium.helpers.status'))->assertOk()->assertJson(['coins' => 1, 'collected' => 0]);
+        $this->assertDatabaseMissing('aquarium_rewards', ['id' => $reward]);
+    }
+
+    public function test_egg_charges_wallet_and_unlocks_known_helpers_in_order(): void
+    {
+        $user = User::factory()->create(['coins' => 1100]);
+        $url = route('aquarium.hatch');
+
+        $this->actingAs($user)->from(route('dashboard'))->post($url, ['helper' => 'snail'])
+            ->assertSessionHasErrors('egg');
+        $this->assertSame(1100, (int) $user->fresh()->coins);
+        $this->post($url, ['helper' => 'seahorse'])->assertRedirect(route('dashboard'))
+            ->assertSessionHas('helper_hatched', 'seahorse');
+        $this->assertSame(600, (int) $user->fresh()->coins);
+        $this->post($url, ['helper' => 'seahorse'])->assertSessionHasErrors('egg');
+        $this->post($url, ['helper' => 'snail'])->assertRedirect(route('dashboard'))
+            ->assertSessionHas('helper_hatched', 'snail');
+        $this->assertSame(['seahorse', 'snail'], $user->fresh()->aquarium_helpers);
+        $this->assertSame(100, (int) $user->fresh()->coins);
+        $this->assertDatabaseCount('donations', 0);
+    }
+
+    public function test_wallet_is_shared_by_the_egg_and_decorations_and_slots_are_owned(): void
+    {
+        $user = User::factory()->create(['coins' => 500]);
+        $stranger = User::factory()->create();
+
+        $this->actingAs($user)->from(route('dashboard'))->post(route('aquarium.decorations.buy', 'coral'))->assertRedirect();
+        $this->assertSame(465, (int) $user->fresh()->coins);
+        $this->post(route('aquarium.hatch'))->assertSessionHasErrors('egg');
+        $this->post(route('aquarium.decorations.buy', 'coral'))->assertSessionHasErrors('decoration');
+        $this->post(route('aquarium.decorations.place', 'coral'), ['slot' => 1])->assertRedirect();
+        $this->post(route('aquarium.decorations.buy', 'shell'))->assertRedirect();
+        $this->post(route('aquarium.decorations.place', 'shell'), ['slot' => 1])->assertRedirect();
+        $this->assertDatabaseHas('aquarium_decorations', ['user_id' => $user->id, 'decoration' => 'coral', 'slot' => null]);
+        $this->assertDatabaseHas('aquarium_decorations', ['user_id' => $user->id, 'decoration' => 'shell', 'slot' => 1]);
+        $this->assertSame(400, (int) $user->fresh()->coins);
+
+        $this->actingAs($stranger)->post(route('aquarium.decorations.place', 'shell'), ['slot' => 2])->assertNotFound();
+        $this->actingAs($user)->post(route('aquarium.decorations.place', 'shell'), ['slot' => null])->assertRedirect();
+        $this->assertDatabaseHas('aquarium_decorations', ['user_id' => $user->id, 'decoration' => 'shell', 'slot' => null]);
+    }
+
+    public function test_helpers_award_once_and_snail_collects_only_its_owners_missed_rewards(): void
+    {
+        $owner = User::factory()->create(['coins' => 1000, 'food' => 2]);
+        $other = User::factory()->create(['food' => 1]);
+        $this->actingAs($owner)->post(route('aquarium.hatch'), ['helper' => 'seahorse'])->assertRedirect();
+        $this->post(route('aquarium.hatch'), ['helper' => 'snail'])->assertRedirect();
+        $reward = $this->feedPet($this->pet($owner, 4), 'adult', 5, ['value' => 10]);
+        $this->actingAs($other);
+        $otherReward = $this->feedPet($this->pet($other), 'guppy', 1, ['value' => 1]);
+
+        $this->travel(61)->seconds();
+        $this->actingAs($owner)->postJson(route('aquarium.helpers.status'))->assertOk()->assertJson([
+            'coins' => 10, 'food' => 2, 'food_added' => 1, 'collected' => 10,
+        ]);
+        $this->postJson(route('aquarium.helpers.status'))->assertOk()->assertJson([
+            'coins' => 10, 'food' => 2, 'food_added' => 0, 'collected' => 0,
+        ]);
+        $this->assertDatabaseMissing('aquarium_rewards', ['id' => $reward]);
+        $this->assertDatabaseHas('aquarium_rewards', ['id' => $otherReward]);
+        $this->assertSame(0, (int) $other->fresh()->coins);
+    }
+}

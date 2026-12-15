@@ -35,6 +35,10 @@
                     <dd class="inline">{{ $aquariumItem->adoption_date ?? 'Not recorded' }}</dd>
                 </div>
                 <div>
+                    <dt class="inline">Stage:</dt>
+                    <dd class="inline">{{ $aquariumItem->amount_fed >= 15 ? 'Elder' : ($aquariumItem->amount_fed >= 5 ? 'Adult' : 'Guppy') }}</dd>
+                </div>
+                <div>
                     <dt class="inline">Times fed:</dt>
                     <dd class="inline">{{ $aquariumItem->amount_fed }}</dd>
                 </div>
