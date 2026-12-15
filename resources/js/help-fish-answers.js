@@ -118,8 +118,9 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         .trim();
     if (normalized === 'roel') return { link: null, lang: 'nl', text: 'Hoi Roel :)' };
     const words = fixHelpTypos(normalized);
-    if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?)$/.test(words)) {
-        const helpLang = words === 'help' ? previousLang : /^(hulp|help mij|kun je)/.test(words) ? 'nl' : 'en';
+    const helpRequest = words.replace(/^(?:hoi|hallo|hi|hey|hello)(?: gary)? /, '');
+    if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?|ik heb (?:even )?hulp nodig|ik (?:wil|zoek) hulp|i (?:need|would like) (?:some )?help)$/.test(helpRequest)) {
+        const helpLang = helpRequest === 'help' ? previousLang : /^(hulp|help mij|kun je|ik )/.test(helpRequest) ? 'nl' : 'en';
         return {
             link: null,
             lang: helpLang,
