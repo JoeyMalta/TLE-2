@@ -95,7 +95,8 @@
 
         {{-- voer en munten in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
-            <div class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
+            <div
+                class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
                 :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
         </template>
         <template x-for="munt in munten" :key="munt.id">
@@ -110,15 +111,18 @@
 
         {{-- het spelletje: dagelijks voer, voeren en het ei. Geen gokken: je ziet wat er in het ei zit. --}}
         @if ($animals->isNotEmpty())
-            <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
-                 x-on:click.stop>
+            <div
+                class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
+                x-on:click.stop>
                 {{-- voer: elke dag nieuw --}}
                 <div class="flex items-center justify-between gap-2">
                     <p class="font-semibold">
-                        <span class="inline-block size-3 rounded-full bg-[#8B5A2B] border border-[#5C3A1A]" aria-hidden="true"></span>
+                        <span class="inline-block size-3 rounded-full bg-[#8B5A2B] border border-[#5C3A1A]"
+                              aria-hidden="true"></span>
                         Food: <span x-text="food">{{ (int) $user->food }}</span>
                     </p>
-                    <button type="button" x-on:click="voerKnop()" class="text-sm font-semibold underline">Drop food</button>
+                    <button type="button" x-on:click="voerKnop()" class="text-sm font-semibold underline">Drop food
+                    </button>
                 </div>
                 <button type="button" x-show="! opgehaald" x-on:click="voerOphalen()"
                         class="mt-2 w-full px-3 py-2 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
@@ -139,8 +143,9 @@
                                  class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
                                  :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
                                  aria-hidden="true">
-                                <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
-                                     :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
+                                <div
+                                    class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
+                                    :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
                                 {{-- doorzichtig ei: het diertje zit erin --}}
                                 <img src="{{ asset($eiDier->image ?? 'images/golden-fishy.png') }}" alt=""
                                      class="absolute inset-0 m-auto w-10 h-auto">
@@ -148,10 +153,12 @@
                         </div>
                         <div>
                             <p class="font-semibold">{{ $eiDier->name }} egg</p>
-                            <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
+                            <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span
+                                    x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
                             <form x-cloak x-show="coins >= egg" method="POST" action="{{ route('aquarium.hatch') }}">
                                 @csrf
-                                <button type="submit" class="mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
+                                <button type="submit"
+                                        class="mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
                                     Open egg
                                 </button>
                             </form>
@@ -159,39 +166,11 @@
                         </div>
                     </div>
                 @endif
-            <div
-                class="absolute bottom-6 left-6 z-20 flex items-center gap-4 bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
-                x-on:click.stop>
-                {{-- het ei loopt langzaam vol met munten --}}
-                <div class="relative">
-                <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
-                      class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
-                    <div x-ref="ei"
-                         class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
-                         :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
-                         aria-hidden="true">
-                        <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
-                             :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
-                        {{-- stippen op het ei --}}
-                        <span class="absolute top-3 left-3 size-2 rounded-full bg-[#003755]/30"></span>
-                        <span class="absolute top-7 right-3 size-3 rounded-full bg-[#003755]/30"></span>
-                    </div>
-                </div>
-                <div>
-                    <p class="font-semibold">Special egg</p>
-                    <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span
-                            x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
-                    <a x-cloak x-show="coins >= egg" href="{{ route('payment', ['egg' => 1]) }}"
-                       class="inline-block mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
-                        Hatch it with a donation
-                    </a>
-                    <p class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
-                    <button type="button" x-on:click="voerKnop()" class="text-xs underline">Drop food</button>
-                </div>
-            </div>
-        @endif
 
-        <x-aquarium :animals="$animals"/>
+                @endif
+
+                <x-aquarium :animals="$animals"/>
+            </div>
     </section>
 </x-app-layout>
 <script>
@@ -258,11 +237,11 @@
                         return;
                     }
 
-                    this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
-                this.voer.push({id: ++this.teller, x: x, y: y, vis: null, opBodem: 0});
+                    this.voer.push({id: ++this.teller, x: x, y: y, vis: null, opBodem: 0});
+                    this.voer.push({id: ++this.teller, x: x, y: y, vis: null, opBodem: 0});
 
                     // de spel-loop draait alleen als er voer in de tank ligt
-                    if (! this.loop) {
+                    if (!this.loop) {
                         this.loop = setInterval(() => this.tik(), 100);
                     }
                 });
