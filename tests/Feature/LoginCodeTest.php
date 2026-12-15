@@ -120,6 +120,13 @@ class LoginCodeTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+    public function test_registreren_met_hoofdletters_in_email_werkt(): void
+    {
+        $this->post('/register', ['name' => 'Sam', 'email' => ' Sam@Example.com '])->assertRedirect('/login/code');
+
+        $this->assertNotNull(User::where('email', 'sam@example.com')->first());
+    }
+
     public function test_registreren_met_bestaand_emailadres_mag_niet(): void
     {
         $user = User::factory()->create();

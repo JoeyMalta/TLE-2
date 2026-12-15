@@ -57,6 +57,10 @@
 
             <h2 id="account" class="mt-10 scroll-mt-6 text-2xl font-semibold">Account &amp; login</h2>
             <div class="mt-4 space-y-3">
+                <x-faq-item question="How do I create an account?">
+                    On <a href="{{ route('register') }}" class="{{ $link }}">Create account</a>, fill in your name and email and choose Create account.
+                    On Check your email, use the six-digit code within 10 minutes and select Log in. No password is needed.
+                </x-faq-item>
                 <x-faq-item question="How do I log in?">
                     No password needed. Fill in your email on the <a href="{{ route('login') }}" class="{{ $link }}">login page</a> and we send you a code of 6 digits.
                     The code works for 10 minutes and only once.
@@ -65,7 +69,7 @@
                     Check your spam folder and make sure your email is spelled right. On the code screen you can tap "No code? Send a new one".
                 </x-faq-item>
                 <x-faq-item question="How do I change my name or email?">
-                    Go to your <a href="{{ route('dashboard') }}" class="{{ $link }}">profile</a> and choose Account → Edit profile.
+                    Go to your <a href="{{ route('dashboard') }}" class="{{ $link }}">profile</a> and choose Edit profile (the pencil) in the aquarium menu at the bottom left.
                 </x-faq-item>
                 <x-faq-item question="How do I delete my account?">
                     Go to <a href="{{ route('profile.edit') }}" class="{{ $link }}">Edit profile</a> and tap Delete account at the bottom.

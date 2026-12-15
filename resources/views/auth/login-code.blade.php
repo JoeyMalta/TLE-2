@@ -22,13 +22,14 @@
 
             <div>
                 <label for="code" class="block font-semibold mb-1">Code</label>
-                <input id="code" name="code" data-gary-target="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+                <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
                        autocomplete="one-time-code" required autofocus placeholder="000000"
                        class="w-full rounded-sm border-[#E1EEF5] border-2 focus:border-[#01CBE1] focus:ring-[#01CBE1] font-mono text-2xl text-center tracking-[0.5em]">
                 <x-input-error :messages="$errors->get('code')" class="mt-2"/>
             </div>
 
-            <button type="submit"
+            {{-- Gary wijst de knop aan en staat eronder, zodat hij de code en het invulveld niet bedekt. --}}
+            <button type="submit" data-gary-target="code"
                     class="w-full py-3 bg-[#01CBE1] hover:bg-[#00AEC1] text-white text-lg font-bold uppercase rounded-sm">
                 Log in
             </button>

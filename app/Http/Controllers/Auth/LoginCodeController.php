@@ -59,6 +59,9 @@ class LoginCodeController extends Controller
     // Registreren gaat ook met een code: eerst het account aanmaken, dan inloggen met de code.
     public function storeRegister(Request $request)
     {
+        // Een hoofdletter of spatie in je e-mail is geen fout: bij inloggen maakt het ook niet uit.
+        $request->merge(['email' => strtolower(trim((string) $request->email))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'lowercase', 'max:255', 'unique:users,email'],
