@@ -66,7 +66,7 @@
                         <p class="mt-1 flex-1 text-sm">{{ $decoration['description'] }}</p>
                         @auth
                             @if (in_array($key, $ownedDecorations, true))
-                                <a href="{{ route('dashboard') }}#aquarium-decorations" class="mt-3 inline-flex min-h-11 items-center font-semibold underline">Owned · place in tank</a>
+                                <a href="{{ route('aquarium.workshop') }}#aquarium-decorations" class="mt-3 inline-flex min-h-11 items-center font-semibold underline">Owned · place in tank</a>
                             @else
                                 <form method="POST" action="{{ route('aquarium.decorations.buy', $key) }}">
                                     @csrf

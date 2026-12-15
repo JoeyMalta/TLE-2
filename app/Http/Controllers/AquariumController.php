@@ -220,7 +220,7 @@ class AquariumController extends Controller
             $owned->update(['slot' => $slot]);
         }, 3);
 
-        return redirect()->to(route('dashboard').'#aquarium-decorations');
+        return redirect()->to(route('aquarium.workshop').'#aquarium-decorations');
     }
 
     public function helperStatus(Request $request)

@@ -12,6 +12,7 @@ const copy = {
     resend: ['Geen code? Kies hier Send a new one.', 'No code yet? Choose Send a new one here.'],
     logout: ['Klik hier op Log out om uit te loggen.', 'Choose Log out here to sign out.'],
     profile: ['Open je profiel.', 'Open your profile.'],
+    'aquarium-account': ['Open Account in de balk.', 'Open Account in the aquarium toolbar.'],
     'edit-profile': ['Klik op het potlood om je gegevens te wijzigen.', 'Choose the pencil to edit your details.'],
     'donation-history': ['Klik op See my donations voor je overzicht.', 'Choose See my donations to see your donation history.'],
     download: ['Klik op Download om je bon als pdf op te slaan.', 'Choose Download to save your receipt as a PDF.'],
@@ -129,6 +130,10 @@ export function createGaryTour(widget) {
         let step = next();
         if (!step) { stop(); return; }
         let match = find(step);
+        if (!match && ['edit-profile', 'donation-history'].includes(step)) {
+            step = 'aquarium-account';
+            match = find(step);
+        }
         if (!match && ['store', 'login', 'logout', 'profile'].includes(step)) {
             step = 'menu';
             match = find(step);

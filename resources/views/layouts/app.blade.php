@@ -15,7 +15,7 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased text-[#003755] min-h-screen flex flex-col">
+    <body class="font-sans antialiased text-[#003755] {{ request()->routeIs('dashboard') ? 'h-dvh overflow-hidden' : 'min-h-screen' }} flex flex-col">
     {{-- achtergrond Whitesmoke uit de stijlgids, een pagina kan dit overschrijven met class --}}
     {{-- flex-1 vult het scherm, zo staat de footer ook op een korte pagina onderaan in beeld --}}
     <div {{ $attributes->merge(['class' => 'flex-1 bg-[#f2f5f6]']) }}>
@@ -36,7 +36,9 @@
             </main>
         </div>
 
-        @include('partials.footer')
+        @unless (request()->routeIs('dashboard'))
+            @include('partials.footer')
+        @endunless
         <x-help-fish />
     </body>
 </html>

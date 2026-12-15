@@ -1,91 +1,22 @@
-<x-app-layout class="bg-cover bg-bottom bg-no-repeat"
-              style="background-image: url('{{ asset('images/ocean-background.svg') }}')">
+<x-app-layout>
     <x-slot name="title">Profile</x-slot>
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
-    <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
+    <section data-aquarium-screen class="flex h-[calc(100dvh-4rem)] min-h-0 flex-col overflow-hidden bg-[#1a8bc4]"
              x-data="tank({{ (int) $user->coins }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true), @js($helpers), @js($animals->isNotEmpty()), @js($nextHelper), {{ (int) $user->aquarium_egg_coins }})"
-             x-on:keydown.escape.window="selectedPet = null"
-             @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
-        {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
-        <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto"
-             id="content">
-            <div class="relative size-32">
-                <div
-                    class="flex size-full items-center justify-center overflow-hidden rounded-full bg-white outline outline-1 outline-black">
-                    {{-- profielplaatje: je eerste diertje, of een icoontje als je er nog geen hebt --}}
-                    @if ($animals->isNotEmpty())
-                        <img src="{{ asset($animals->first()->item->image) }}" alt="Profile picture"
-                             class="size-20 object-contain">
-                    @else
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"
-                             class="size-24 text-[#003755]" aria-hidden="true">
-                            <path fill-rule="evenodd"
-                                  d="M18.685 19.097A9.723 9.723 0 0 0 21.75 12c0-5.385-4.365-9.75-9.75-9.75S2.25 6.615 2.25 12a9.723 9.723 0 0 0 3.065 7.097A9.716 9.716 0 0 0 12 21.75a9.716 9.716 0 0 0 6.685-2.653Zm-12.54-1.285A7.486 7.486 0 0 1 12 15a7.486 7.486 0 0 1 5.855 2.812A8.224 8.224 0 0 1 12 20.25a8.224 8.224 0 0 1-5.855-2.438ZM15.75 9a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-                                  clip-rule="evenodd"/>
-                        </svg>
-                    @endif
-                </div>
-
-                <a href="{{ route('profile.edit') }}" aria-label="Edit profile" data-gary-target="edit-profile"
-                   class="absolute -bottom-1 -right-1 text-[#1f2937] transition-colors hover:text-[#00AEC1]">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                         stroke="currentColor" class="size-8">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                              d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10"/>
-                    </svg>
-                </a>
-            </div>
-
-            <h1 class="text-2xl font-semibold text-white drop-shadow">{{ $user->name }}</h1>
-
-            {{-- net een ei geopend --}}
-
-            {{-- je aquarium delen op Instagram of X (#68) --}}
-            @if ($animals->isNotEmpty())
-                @php
-                    $aantal = $animals->count();
-                    $dieren = $aantal . ' ' . \Illuminate\Support\Str::plural('sea animal', $aantal);
-                @endphp
-                <x-share-buttons compact
-                                 :text="'My aquarium on Donocean has ' . $dieren . ', and every one of them helps to clean the ocean! Join me'"
-                                 title="Meet my ocean friends"
-                                 :image="$animals->first()->item->image ?? 'images/jellyfish.png'"
-                                 :subtitle="$dieren . ' and counting'"/>
-            @endif
-
+             x-on:keydown.escape.window="selectedPet = null">
+        @include('partials.aquarium-toolbar')
+        <div x-ref="tank" data-aquarium-water class="relative isolate min-h-0 flex-1 select-none overflow-hidden bg-cover bg-center sm:bg-bottom"
+             style="background-image: url('{{ asset('images/ocean-background.svg') }}')"
+             @if ($animals->isNotEmpty()) x-on:click="drop($event)" @endif>
             @if ($animals->isEmpty())
-                <p class="mx-6 px-4 py-3 bg-white/90 rounded-md text-center">
-                    Your aquarium is still empty.
-                    <a href="{{ route('shop') }}" class="font-semibold underline">Adopt your first animal</a>
+                <p class="absolute left-1/2 top-1/2 z-10 w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 -translate-y-1/2 rounded-md bg-white p-4 text-center text-[#003755] shadow-md">
+                    Your aquarium is empty.
+                    <a href="{{ route('shop') }}" class="block py-2 font-semibold underline">Adopt your first animal</a>
                 </p>
             @endif
-
-            <a data-gary-target="donation-history" href="{{ route('donations.index') }}"
-               class="mt-16 sm:mt-40 h-14 w-72 rounded-sm bg-[#01CBE1] px-6 text-base font-semibold inline-flex items-center justify-center text-[#003755] transition-colors hover:bg-[#00AEC1] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#0f3556]">
-                See my donations
-            </a>
-        </div>
-
-        <div class="absolute bottom-6 right-6 z-20">
-            <button id="visibility-toggle" type="button" aria-pressed="false" aria-label="Hide or show content">
-
-                <svg id="icon-eye" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                     style="opacity: 0.5;">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-
-                <svg id="icon-eye-off" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white"
-                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-                     style="display: none; opacity: 0.5;">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
-            </button>
-        </div>
+            <p x-cloak x-show="melding" x-text="melding" role="status" aria-live="polite"
+               class="pointer-events-none absolute bottom-16 left-1/2 z-20 max-w-[80%] -translate-x-1/2 rounded-md bg-[#003755] px-3 py-2 text-center text-sm font-semibold text-white"></p>
 
         <div class="pointer-events-none absolute inset-x-0 bottom-5 z-0 grid grid-cols-3 items-end px-[18%]" aria-hidden="true">
             @foreach ([1, 2, 3] as $slot)
@@ -119,68 +50,9 @@
             </button>
         </template>
 
-        {{-- het spelletje: dagelijks voer, voeren en het ei. Geen gokken: je ziet wat er in het ei zit. --}}
-            <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white rounded-md p-3 text-[#003755] cursor-default"
-                 x-on:click.stop>
-                @if ($animals->isNotEmpty())
-                {{-- voer: elke dag nieuw --}}
-                <div class="flex items-center justify-between gap-2">
-                    <p class="font-semibold">
-                        <span class="inline-block size-3 rounded-full bg-[#8B5A2B] border border-[#5C3A1A]" aria-hidden="true"></span>
-                        Food: <span x-show="! demoFood" x-text="food">{{ (int) $user->food }}</span><span x-cloak x-show="demoFood">Unlimited</span>
-                    </p>
-                    <button type="button" x-on:click="voerKnop()" class="text-sm font-semibold underline">Drop food</button>
-                </div>
-                @if (app()->environment('local') && config('app.aquarium_demo_feed') === true)
-                    <button type="button" x-on:click="toggleDemoFood()" x-bind:aria-pressed="demoFood"
-                            class="mt-1 min-h-11 w-full rounded border border-[#003755]/30 px-2 text-sm font-semibold">
-                        Demo: unlimited food <span x-text="demoFood ? 'On' : 'Off'">Off</span>
-                    </button>
-                @endif
-                <button type="button" x-show="! opgehaald && ! demoFood" x-on:click="voerOphalen()"
-                        class="mt-2 w-full px-3 py-2 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
-                    Collect today's food (+{{ \App\Models\User::DAILY_FOOD }})
-                </button>
-                <p x-cloak x-show="opgehaald" class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
-                @endif
-                {{-- melding, bijvoorbeeld als je voer op is (wordt ook voorgelezen) --}}
-                <p x-text="melding" role="status" class="text-xs font-semibold mt-1"></p>
-
-                <div class="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#003755]/20 pt-2 text-sm">
-                    <p class="flex items-center gap-1 font-bold">
-                        <img src="{{ asset('images/coin.png') }}" alt="" class="size-5">
-                        <span x-text="coins.toLocaleString('en')">{{ number_format($user->coins) }}</span> coins
-                    </p>
-                    <a href="#tank-upgrades" class="inline-flex min-h-11 items-center font-semibold underline" x-on:click.stop>Decor</a>
-                </div>
-                <div class="mt-1 flex flex-col items-center gap-1 border-t border-[#003755]/20 pt-2 text-center" data-tank-egg>
-                    <form x-show="nextHelper" action="{{ route('aquarium.hatch') }}" method="POST" x-on:submit.prevent="buyEggPiece()" class="shrink-0">
-                        @csrf
-                        <input type="hidden" name="helper" :value="nextHelper" value="{{ $nextHelper }}">
-                        <input type="hidden" name="invested" :value="eggCoins" value="{{ (int) $user->aquarium_egg_coins }}">
-                        <button type="submit" class="relative block h-14 w-11 overflow-hidden rounded-[50%_50%_48%_48%/65%_65%_35%_35%] border-2 border-[#003755] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755] disabled:opacity-70"
-                                data-gary-target="egg" aria-label="Buy egg piece for 100 coins" :disabled="eggBusy || coins < 100 || !nextHelper">
-                            <span class="absolute inset-x-0 bottom-0 bg-[#01CBE1] transition-[height]" :style="{ height: (eggCoins / 5) + '%' }"></span>
-                            <img class="absolute inset-0 m-auto size-9 object-contain" aria-hidden="true" alt=""
-                                 :src="eggSprites[nextHelper]">
-                        </button>
-                    </form>
-                    <div class="min-w-0 text-xs leading-snug">
-                        <p x-text="nextHelper ? eggLabels[nextHelper] + ' egg' : 'Both helpers hatched'" class="text-sm font-bold"></p>
-                        <template x-if="nextHelper">
-                            <div>
-                                <p x-text="eggCoins + ' / 500 coins'"></p>
-                                <p x-text="'Next piece: 100 coins → ' + (eggCoins + 100) + ' / 500'"></p>
-                                <p x-show="coins < 100" class="text-slate-600">Save 100 coins to click the egg.</p>
-                            </div>
-                        </template>
-                    </div>
-                </div>
-            </div>
-
-        <x-aquarium :animals="$animals"/>
+            <x-aquarium :animals="$animals"/>
+        </div>
     </section>
-    @include('partials.aquarium-upgrades')
 </x-app-layout>
 <script>
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
@@ -206,10 +78,6 @@
             eggCoins,
             eggBusy: false,
             eggLabels: { seahorse: 'Seahorse', snail: 'Snail' },
-            eggSprites: {
-                seahorse: '{{ asset('images/aquarium/seahorse.svg') }}',
-                snail: '{{ asset('images/aquarium/snail.svg') }}',
-            },
             syncingHelpers: false,
             rewardImages: {
                 coin: '{{ asset('images/coin.png') }}',
@@ -276,14 +144,14 @@
 
             // klik in het water: voer op die plek
             drop(event) {
-                if (event.target.closest('button, a, #content > *')) return;
+                if (event.target.closest('button, a')) return;
 
                 if (this.selectedPet !== null) {
                     this.selectedPet = null;
                     return;
                 }
 
-                const tank = this.$root.getBoundingClientRect();
+                const tank = this.$refs.tank.getBoundingClientRect();
                 this.nieuwVoer(
                     (event.clientX - tank.left) / tank.width * 100,
                     (event.clientY - tank.top) / tank.height * 100,
@@ -394,7 +262,7 @@
                 }
 
                 this.tikken++;
-                const tank = this.$root.getBoundingClientRect();
+                const tank = this.$refs.tank.getBoundingClientRect();
                 const dieren = this.dieren(tank);
 
                 for (const brokje of [...this.voer]) {
@@ -499,17 +367,4 @@
             },
         };
     }
-
-    const btn = document.getElementById("visibility-toggle");
-    const eyeOpen = document.getElementById("icon-eye");
-    const eyeClosed = document.getElementById("icon-eye-off");
-    const content = document.getElementById('content')
-
-    btn.addEventListener("click", () => {
-        const isHidden = eyeClosed.style.display !== "none";
-        eyeOpen.style.display = isHidden ? "block" : "none";
-        eyeClosed.style.display = isHidden ? "none" : "block";
-        content.style.display = isHidden ? "" : "none";
-        btn.setAttribute("aria-pressed", String(!isHidden));
-    });
 </script>

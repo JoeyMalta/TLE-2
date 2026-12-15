@@ -28,6 +28,18 @@ class ProfileController extends Controller
     /**
      * Display the user's profile form.
      */
+    public function workshop(Request $request): View
+    {
+        $user = $request->user();
+
+        return view('aquarium-workshop', [
+            'user' => $user,
+            'decorations' => $user->aquariumDecorations()->get(),
+            'helpers' => $user->aquarium_helpers ?? [],
+            'nextHelper' => $user->nextAquariumHelper(),
+        ]);
+    }
+
     public function edit(Request $request): View
     {
         return view('profile.edit', [

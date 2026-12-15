@@ -70,8 +70,8 @@ const answers = [
         link: 'aquarium',
         tour: 'egg',
         keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
-        text: '1. Click the egg in your aquarium to buy the next piece for 100 coins. The next milestone is shown under the egg.\n2. After five pieces (500 coins), the visible helper hatches: Seahorse first, then Snail. No donation or chance involved.',
-        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 munten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 munten) komt de getoonde helper eruit: eerst het zeepaard, dan de slak. Je hoeft niet te doneren.",
+        text: '1. Click the egg in your aquarium to buy the next piece for 100 coins. The next milestone is shown under the egg.\n2. After five pieces (500 coins), the visible helper hatches: The helper stays a mystery until then. No donation or random draw is involved.',
+        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 munten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 munten) komt de getoonde helper eruit: het blijft een verrassing tot het ei uitkomt. Je hoeft niet te doneren.",
     },
     {
         link: 'aquarium',
@@ -94,8 +94,8 @@ const answers = [
     {
         link: 'profile',
         keywords: ['profile', 'my profile', 'edit profile', 'profile settings', 'profile picture', 'change email', 'change my email', 'change my name', 'profiel', 'mijn profiel', 'profiel aanpassen', 'profielfoto', 'naam veranderen', 'naam wijzigen', 'e mail wijzigen', 'email aanpassen', 'naam of email', 'name or email', 'change my email address', 'change my name or email'],
-        text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, click the pencil next to your profile picture.',
-        textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Klik op het potlood naast je profielfoto om je gegevens aan te passen.',
+        text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, open Account in the aquarium bar and choose Edit profile.',
+        textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Open Account in de aquariumbalk en kies Edit profile om je gegevens aan te passen.',
     },
 ];
 

@@ -65,7 +65,7 @@
                     Check your spam folder and make sure your email is spelled right. On the code screen you can tap "No code? Send a new one".
                 </x-faq-item>
                 <x-faq-item question="How do I change my name or email?">
-                    Go to your <a href="{{ route('dashboard') }}" class="{{ $link }}">profile</a> and tap the pencil next to your picture.
+                    Go to your <a href="{{ route('dashboard') }}" class="{{ $link }}">profile</a> and choose Account → Edit profile.
                 </x-faq-item>
                 <x-faq-item question="How do I delete my account?">
                     Go to <a href="{{ route('profile.edit') }}" class="{{ $link }}">Edit profile</a> and tap Delete account at the bottom.
@@ -87,7 +87,7 @@
                     Spend coins on <a href="{{ route('shop') }}#tank-decor" class="{{ $link }}">decorations in the store</a>, or save them for the next helper egg. Choose each decoration's spot in your aquarium.
                 </x-faq-item>
                 <x-faq-item question="How does the egg work? Is it a game of luck?">
-                    Click the egg in your aquarium to buy five pieces for 100 coins each. Seahorse is first and Snail is second. The next price is shown under the egg; no donation is needed.
+                    Click the egg in your aquarium to buy five pieces for 100 coins each. The next price is shown under the egg. Your helper stays a mystery until it hatches. No donation is needed.
                 </x-faq-item>
             </div>
 

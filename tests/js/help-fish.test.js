@@ -62,9 +62,9 @@ test('general help offers examples and keeps the previous language when ambiguou
 
 test('opens the profile for a short request without stealing more specific topics', () => {
     assert.equal(answerHelpQuestion('profile').link, 'profile');
-    assert.match(answerHelpQuestion('profile').text, /click the pencil/);
+    assert.match(answerHelpQuestion('profile').text, /Edit profile/);
     assert.equal(answerHelpQuestion('profielfoto aanpassen').lang, 'nl');
-    assert.match(answerHelpQuestion('mijn profiel').text, /potlood/);
+    assert.match(answerHelpQuestion('mijn profiel').text, /Edit profile/);
     assert.equal(answerHelpQuestion('where is my receipt in my profile').link, 'receipt');
 });
 
@@ -126,8 +126,8 @@ test('answers everyday FAQs in Dutch and English with the right next step', () =
         ['Where can I find my receipt?', 'en', 'receipt', /Download/],
         ['Waar vind ik mijn oude donaties?', 'nl', 'history', /Donation history/],
         ['Where can I see my past donations?', 'en', 'history', /Donation history/],
-        ['Hoe wijzig ik mijn naam of email?', 'nl', 'profile', /potlood/],
-        ['How do I change my name or email?', 'en', 'profile', /pencil/],
+        ['Hoe wijzig ik mijn naam of email?', 'nl', 'profile', /Edit profile/],
+        ['How do I change my name or email?', 'en', 'profile', /Edit profile/],
         ['Hoe verwijder ik mijn account?', 'nl', 'profile-settings', /Delete account/],
         ['How do I delete my account?', 'en', 'profile-settings', /Delete account/],
         ['Hoe voer ik mijn vis?', 'nl', 'aquarium', /Drop food/],

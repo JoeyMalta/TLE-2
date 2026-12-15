@@ -1,9 +1,9 @@
-<section id="tank-upgrades" class="mx-auto max-w-5xl scroll-mt-6 space-y-4 px-4 py-8 pb-24 text-[#003755]"
+<section id="tank-workshop" class="mx-auto max-w-5xl scroll-mt-6 space-y-4 px-4 pb-24 pt-3 text-[#003755]"
          x-data="{ balance: {{ (int) $user->coins }}, helpers: @js($helpers), nextHelper: @js($nextHelper) }" x-on:aquarium-helpers.window="helpers = $event.detail.helpers; nextHelper = $event.detail.next_helper" x-on:aquarium-balance.window="balance = $event.detail">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <p class="text-sm font-bold uppercase tracking-wide text-[#336078]">Play with your tank</p>
-            <h2 class="text-3xl font-bold">Tank upgrades</h2>
+            <h2 class="text-3xl font-bold">Aquarium workshop</h2>
         </div>
         <span class="rounded-full bg-[#003755] px-4 py-2 font-bold text-white"><span x-text="balance.toLocaleString('en')">{{ number_format($user->coins) }}</span> coins</span>
     </div>
@@ -31,26 +31,31 @@
     @endif
 
     <div class="grid items-start gap-4 md:grid-cols-2">
-        <article class="rounded-2xl border border-[#aadce2] bg-white p-4">
+        <article id="aquarium-helpers" class="scroll-mt-6 rounded-md border border-[#aadce2] bg-white p-4">
             <h3 class="text-xl font-bold">Helper egg</h3>
-            <p class="mt-1 text-sm">Click the egg in your tank to buy five pieces for 100 coins each. You always see which helper is next. No payments or random prizes.</p>
+            <p class="mt-1 text-sm">Click the egg in your tank to buy five pieces for 100 coins each. The helper stays hidden until it hatches. The price and progress are always visible; no money or random draw is involved.</p>
             <ul class="mt-3 space-y-2">
                 @foreach (config('aquarium.helpers') as $key => $helper)
-                    <li class="flex items-center gap-3 rounded-xl bg-[#e7f7f8] p-2">
-                        <img src="{{ asset($helper['image']) }}" alt="" class="size-12 shrink-0 object-contain">
-                        <div>
-                            <p class="font-bold">{{ $helper['name'] }}
-                                <span x-show="helpers.includes('{{ $key }}')" x-cloak class="text-xs font-semibold">· In your tank</span>
-                                <span x-show="nextHelper === '{{ $key }}'" x-cloak class="text-xs font-semibold">· Next</span>
-                            </p>
-                            <p class="text-sm">{{ $helper['description'] }}</p>
-                        </div>
+                    <li class="flex items-center gap-3 rounded-md bg-[#e7f7f8] p-2">
+                        @if (in_array($key, $helpers, true))
+                            <img src="{{ asset($helper['image']) }}" alt="" class="size-12 shrink-0 object-contain">
+                            <div>
+                                <p class="font-bold">{{ $helper['name'] }} <span class="text-xs">· In your tank</span></p>
+                                <p class="text-sm">{{ $helper['description'] }}</p>
+                            </div>
+                        @else
+                            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-white text-xl font-bold" aria-hidden="true">?</span>
+                            <div>
+                                <p class="font-bold">Mystery helper {{ $loop->iteration }}</p>
+                                <p class="text-sm">{{ $nextHelper === $key ? 'Hatch the current egg in your aquarium to find out.' : 'Unlock the previous helper first.' }}</p>
+                            </div>
+                        @endif
                     </li>
                 @endforeach
             </ul>
         </article>
 
-        <article id="aquarium-decorations" class="scroll-mt-6 rounded-2xl border border-[#aadce2] bg-white p-4">
+        <article id="aquarium-decorations" class="scroll-mt-6 rounded-md border border-[#aadce2] bg-white p-4">
             <h3 class="text-xl font-bold">My decorations</h3>
             <p class="mt-1 text-sm">Pick left, middle or right. If a spot is occupied, the old item goes back into storage.</p>
             @forelse ($decorations as $owned)

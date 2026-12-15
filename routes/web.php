@@ -58,6 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/aquarium/decorations/{decoration}/buy', [AquariumController::class, 'buyDecoration'])->middleware('throttle:12,1,decorations-buy')->name('aquarium.decorations.buy');
     Route::post('/aquarium/decorations/{decoration}/place', [AquariumController::class, 'placeDecoration'])->middleware('throttle:20,1,decorations-place')->name('aquarium.decorations.place');
 
+    Route::get('/aquarium/workshop', [ProfileController::class, 'workshop'])->name('aquarium.workshop');
     Route::get('/aquarium/{aquariumItem}', [AquariumController::class, 'show'])->name('aquarium.show');
     Route::put('/aquarium/{aquariumItem}', [AquariumController::class, 'update'])->name('aquarium.update');
     Route::post('/aquarium-items/{aquariumItem}/feed', [AquariumController::class, 'recordFeeding'])->middleware('throttle:60,1,feeding-count')->name('aquarium-items.feed');
