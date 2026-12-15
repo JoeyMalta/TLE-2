@@ -27,9 +27,9 @@ const answers = [
     },
     {
         link: 'decor',
-        keywords: ['tank decorations', 'buy decorations', 'decorate my tank', 'decorate aquarium', 'place decorations', 'decoration', 'decorations', 'what can i do with aquarium coins', 'wat kan ik met munten', 'waarvoor zijn munten', 'waar kan ik munten aan uitgeven', 'aquarium versieren', 'aquarium inrichten', 'decoratie kopen', 'decoratie plaatsen', 'decoraties', 'decoratie'],
-        text: 'Use coins to buy a decoration in Store → Tank decorations. Then open Egg & decor → My decorations in your aquarium, pick a spot and choose Save spot. You can also save 500 coins for a helper.',
-        textNl: "Koop decoratie met munten via Store → Tank decorations. Open daarna in je aquarium Egg & decor → My decorations, kies een plek en klik op Save spot. Je kunt ook 500 munten sparen voor een helper.",
+        keywords: ['tank decorations', 'buy decorations', 'decorate my tank', 'decorate aquarium', 'place decorations', 'decoration', 'decorations', 'what can i do with aquarium coins', 'what can i do with reef points', 'reef points', 'wat kan ik met munten', 'wat kan ik met rifpunten', 'rifpunten', 'waarvoor zijn munten', 'waar kan ik munten aan uitgeven', 'aquarium versieren', 'aquarium inrichten', 'decoratie kopen', 'decoratie plaatsen', 'decoraties', 'decoratie'],
+        text: 'Use Reef Points to buy a decoration in Store → Tank decorations. Then open Egg & decor → My decorations in your aquarium, pick a spot and choose Save spot. You can also save 500 Reef Points for a helper.',
+        textNl: "Koop decoratie met Rifpunten via Store → Tank decorations. Open daarna in je aquarium Egg & decor → My decorations, kies een plek en klik op Save spot. Je kunt ook 500 Rifpunten sparen voor een helper.",
     },
     {
         link: 'contact',
@@ -70,16 +70,16 @@ const answers = [
     },
     {
         link: 'aquarium',
-        keywords: ['voer', 'feed', 'eten', 'food', 'munt', 'munten', 'coins', 'coin', 'voeren', 'voedsel'],
-        text: "1. Open your aquarium and choose Collect today's food.\n2. Tap the water or choose Drop food. Catch coins, diamonds or shatkis before they sink.\n3. Your coins are saved. Spend them on decorations in the Store or save 500 for a helper.",
-        textNl: "1. Open je aquarium en klik op Collect today's food.\n2. Tik op het water of kies Drop food. Vang muntjes, diamanten en shatkis op voordat ze zinken.\n3. Je saldo blijft bewaard. Koop decoratie in de Store of spaar 500 munten voor een helper.",
+        keywords: ['voer', 'feed', 'eten', 'food', 'munt', 'munten', 'coins', 'coin', 'schelp', 'zeeglas', 'parel', 'shell', 'sea glass', 'pearl', 'drop', 'drops', 'afval', 'plastic', 'fles', 'flesje', 'litter', 'bottle', 'opruimen', 'clean up', 'voeren', 'voedsel'],
+        text: "1. Open your aquarium and choose Collect today's food.\n2. Tap the water or choose Drop food. Catch shells (1), sea glass (10) or pearls (50) before they sink. Tap litter that drifts by to clean it up (5).\n3. Your Reef Points are saved. Spend them on decorations in the Store or save 500 for a helper.",
+        textNl: "1. Open je aquarium en klik op Collect today's food.\n2. Tik op het water of kies Drop food. Vang schelpen (1), zeeglas (10) en parels (50) op voordat ze zinken. Tik op afval dat langs drijft om het op te ruimen (5).\n3. Je Rifpunten blijven bewaard. Koop decoratie in de Store of spaar 500 Rifpunten voor een helper.",
     },
     {
         link: 'aquarium',
         tour: 'egg',
         keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
-        text: '1. Click the egg in your aquarium to buy the next piece for 100 coins. The next milestone is shown under the egg.\n2. After five pieces (500 coins), the visible helper hatches: The helper stays a mystery until then. No donation or random draw is involved.',
-        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 munten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 munten) komt de getoonde helper eruit: het blijft een verrassing tot het ei uitkomt. Je hoeft niet te doneren.",
+        text: '1. Click the egg in your aquarium to buy the next piece for 100 Reef Points. The next milestone is shown under the egg.\n2. After five pieces (500 Reef Points), the visible helper hatches: The helper stays a mystery until then. No donation or random draw is involved.',
+        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 Rifpunten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 Rifpunten) komt de getoonde helper eruit: het blijft een verrassing tot het ei uitkomt. Je hoeft niet te doneren.",
     },
     {
         link: 'aquarium',
@@ -182,7 +182,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         };
     }
 
-    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|registeren|registreren|registreer|aanmaken|account maken|nieuw account|nieuwe account|bijdrage geven|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|registeren|registreren|registreer|aanmaken|account maken|nieuw account|nieuwe account|bijdrage geven|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|rifpunten|schelp|zeeglas|parel|afval|fles|flesje|opruimen|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
     const nl = dutch || knowledgeDutch.test(words);
     const lang = nl ? 'nl' : 'en';
     const localize = (answer) => ({ ...answer, lang, text: nl ? answer.textNl : answer.text });

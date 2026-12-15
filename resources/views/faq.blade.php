@@ -85,13 +85,13 @@
                 </x-faq-item>
                 <x-faq-item question="How do I feed my animals?">
                     Visit your aquarium every day to collect {{ \App\Models\User::DAILY_FOOD }} pieces of food for free.
-                    Tap the water to drop some, and the closest animal swims over to eat it. Tap any coin, diamond or shatki before it sinks. Your coins are saved to your account.
+                    Tap the water to drop some, and the closest animal swims over to eat it. Tap any shell, sea glass or pearl before it sinks. They are worth 1, 10 and 50 Reef Points, saved to your account. Now and then litter drifts by, like a plastic bottle. Tap it to clean it up for 5 Reef Points.
                 </x-faq-item>
-                <x-faq-item question="What can I do with aquarium coins?">
-                    Spend coins on <a href="{{ route('shop') }}#tank-decor" class="{{ $link }}">decorations in the store</a>, or save them for the next helper egg. Choose each decoration's spot in your aquarium.
+                <x-faq-item question="What can I do with Reef Points?">
+                    Spend Reef Points on <a href="{{ route('shop') }}#tank-decor" class="{{ $link }}">decorations in the store</a>, or save them for the next helper egg. Choose each decoration's spot in your aquarium.
                 </x-faq-item>
                 <x-faq-item question="How does the egg work? Is it a game of luck?">
-                    Click the egg in your aquarium to buy five pieces for 100 coins each. The next price is shown under the egg. Your helper stays a mystery until it hatches. No donation is needed.
+                    Click the egg in your aquarium to buy five pieces for 100 Reef Points each. The next price is shown under the egg. Your helper stays a mystery until it hatches. No donation is needed.
                 </x-faq-item>
             </div>
 

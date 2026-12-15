@@ -1,6 +1,6 @@
 const key = 'donocean:gary-tour';
 const copy = {
-    egg: ['Klik dit ei voor het volgende stukje van 100 munten.', 'Click this egg for the next 100-coin piece.'],
+    egg: ['Klik dit ei voor het volgende stukje van 100 Rifpunten.', 'Click this egg for the next piece of 100 Reef Points.'],
     menu: ['Open het menu linksboven.', 'Open the menu at the top left.'],
     store: ['Ga naar de Store. Daar maak je je keuze.', 'Open the Store to make your choice.'],
     'custom-donation': ['Kies Donate om zelf een bedrag in te vullen. Liever een dier? Kies een dierenkaart.', 'Choose Donate to enter your own amount, or pick an animal card.'],
@@ -19,7 +19,7 @@ const copy = {
     'edit-profile': ['Klik op Edit profile (het potlood) om je gegevens te wijzigen.', 'Choose Edit profile (the pencil) to edit your details.'],
     'donation-history': ['Klik op See my donations voor je overzicht.', 'Choose See my donations to see your donation history.'],
     download: ['Klik op Download om je bon als pdf op te slaan.', 'Choose Download to save your receipt as a PDF.'],
-    'decor-title': ['Dit is de decoratiehoek. Kies een item dat je met je aquariumcoins kunt kopen.', 'This is the decoration section. Choose an item you can buy with aquarium coins.'],
+    'decor-title': ['Dit is de decoratiehoek. Kies een item dat je met je Rifpunten kunt kopen.', 'This is the decoration section. Choose an item you can buy with Reef Points.'],
 };
 
 // Bij deze stappen staat Gary liever onder de knop, zodat hij niet over het invulveld valt.

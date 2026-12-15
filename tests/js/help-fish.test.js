@@ -24,7 +24,7 @@ test('gives concrete next steps and distinguishes related questions', () => {
     assert.equal(answerHelpQuestion('Waar zie ik mijn vorige donaties?').link, 'history');
     assert.match(answerHelpQuestion('Ik heb geen code ontvangen').text, /Send a new one/);
     assert.match(answerHelpQuestion('Hoe kan ik mijn vis voeren?').text, /kies Drop food/);
-    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /500 munten/);
+    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /500 Rifpunten/);
     assert.equal(answerHelpQuestion('Hoe moet ik mijn donatie pauzeren?').link, 'contact');
     assert.equal(answerHelpQuestion('Kan ik zonder account doneren?').link, 'donation');
 });
@@ -134,8 +134,8 @@ test('answers everyday FAQs in Dutch and English with the right next step', () =
         ['How do I feed my fish?', 'en', 'aquarium', /Drop food/],
         ['Wat kan ik met munten?', 'nl', 'decor', /Save spot/],
         ['What can I do with aquarium coins?', 'en', 'decor', /Save spot/],
-        ['Hoe open ik het ei?', 'nl', 'aquarium', /500 munten/],
-        ['How do I hatch the egg?', 'en', 'aquarium', /500 coins/],
+        ['Hoe open ik het ei?', 'nl', 'aquarium', /500 Rifpunten/],
+        ['How do I hatch the egg?', 'en', 'aquarium', /500 Reef Points/],
     ];
 
     for (const [question, language, link, message] of examples) {
