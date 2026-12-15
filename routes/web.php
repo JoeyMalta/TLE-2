@@ -53,7 +53,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
     Route::post('/aquarium/demo-food', [AquariumController::class, 'demoFood'])->middleware('throttle:10,1,demo-food')->name('aquarium.demo-food');
-    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
+    Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:24,1,hatch')->name('aquarium.hatch');
     Route::post('/aquarium/helpers', [AquariumController::class, 'helperStatus'])->middleware('throttle:12,1,helpers')->name('aquarium.helpers.status');
     Route::post('/aquarium/decorations/{decoration}/buy', [AquariumController::class, 'buyDecoration'])->middleware('throttle:12,1,decorations-buy')->name('aquarium.decorations.buy');
     Route::post('/aquarium/decorations/{decoration}/place', [AquariumController::class, 'placeDecoration'])->middleware('throttle:20,1,decorations-place')->name('aquarium.decorations.place');

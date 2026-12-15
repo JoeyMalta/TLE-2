@@ -81,15 +81,22 @@ class AquariumEconomyTest extends TestCase
         $user = User::factory()->create(['coins' => 1100]);
         $url = route('aquarium.hatch');
 
-        $this->actingAs($user)->from(route('dashboard'))->post($url, ['helper' => 'snail'])
-            ->assertSessionHasErrors('egg');
+        $this->actingAs($user)->postJson($url, ['helper' => 'snail', 'invested' => 0])->assertUnprocessable();
         $this->assertSame(1100, (int) $user->fresh()->coins);
-        $this->post($url, ['helper' => 'seahorse'])->assertRedirect(route('dashboard'))
-            ->assertSessionHas('helper_hatched', 'seahorse');
-        $this->assertSame(600, (int) $user->fresh()->coins);
-        $this->post($url, ['helper' => 'seahorse'])->assertSessionHasErrors('egg');
-        $this->post($url, ['helper' => 'snail'])->assertRedirect(route('dashboard'))
-            ->assertSessionHas('helper_hatched', 'snail');
+        $this->postJson($url, ['helper' => 'seahorse', 'invested' => 0])
+            ->assertOk()->assertJson(['coins' => 1000, 'invested' => 100, 'next_helper' => 'seahorse', 'hatched' => null]);
+        $this->postJson($url, ['helper' => 'seahorse', 'invested' => 0])->assertUnprocessable();
+        $this->assertSame(100, (int) $user->fresh()->aquarium_egg_coins);
+
+        foreach ([100, 200, 300, 400] as $invested) {
+            $result = $this->postJson($url, ['helper' => 'seahorse', 'invested' => $invested])->assertOk();
+        }
+        $result->assertJson(['coins' => 600, 'invested' => 0, 'next_helper' => 'snail', 'hatched' => 'seahorse']);
+        $this->postJson($url, ['helper' => 'seahorse', 'invested' => 0])->assertUnprocessable();
+        foreach ([0, 100, 200, 300, 400] as $invested) {
+            $result = $this->postJson($url, ['helper' => 'snail', 'invested' => $invested])->assertOk();
+        }
+        $result->assertJson(['coins' => 100, 'invested' => 0, 'next_helper' => null, 'hatched' => 'snail']);
         $this->assertSame(['seahorse', 'snail'], $user->fresh()->aquarium_helpers);
         $this->assertSame(100, (int) $user->fresh()->coins);
         $this->assertDatabaseCount('donations', 0);
@@ -102,7 +109,7 @@ class AquariumEconomyTest extends TestCase
 
         $this->actingAs($user)->from(route('dashboard'))->post(route('aquarium.decorations.buy', 'coral'))->assertRedirect();
         $this->assertSame(465, (int) $user->fresh()->coins);
-        $this->post(route('aquarium.hatch'))->assertSessionHasErrors('egg');
+        $this->postJson(route('aquarium.hatch'), ['helper' => 'seahorse', 'invested' => 400])->assertUnprocessable();
         $this->post(route('aquarium.decorations.buy', 'coral'))->assertSessionHasErrors('decoration');
         $this->post(route('aquarium.decorations.place', 'coral'), ['slot' => 1])->assertRedirect();
         $this->post(route('aquarium.decorations.buy', 'shell'))->assertRedirect();
@@ -120,8 +127,12 @@ class AquariumEconomyTest extends TestCase
     {
         $owner = User::factory()->create(['coins' => 1000, 'food' => 2]);
         $other = User::factory()->create(['food' => 1]);
-        $this->actingAs($owner)->post(route('aquarium.hatch'), ['helper' => 'seahorse'])->assertRedirect();
-        $this->post(route('aquarium.hatch'), ['helper' => 'snail'])->assertRedirect();
+        $this->actingAs($owner);
+        foreach (['seahorse', 'snail'] as $helper) {
+            foreach ([0, 100, 200, 300, 400] as $invested) {
+                $this->postJson(route('aquarium.hatch'), ['helper' => $helper, 'invested' => $invested])->assertOk();
+            }
+        }
         $reward = $this->feedPet($this->pet($owner, 4), 'adult', 5, ['value' => 10]);
         $this->actingAs($other);
         $otherReward = $this->feedPet($this->pet($other), 'guppy', 1, ['value' => 1]);
@@ -136,5 +147,15 @@ class AquariumEconomyTest extends TestCase
         $this->assertDatabaseMissing('aquarium_rewards', ['id' => $reward]);
         $this->assertDatabaseHas('aquarium_rewards', ['id' => $otherReward]);
         $this->assertSame(0, (int) $other->fresh()->coins);
+    }
+
+    public function test_below_one_hundred_coins_cannot_buy_the_first_piece(): void
+    {
+        $user = User::factory()->create(['coins' => 99]);
+        $this->actingAs($user)->postJson(route('aquarium.hatch'), [
+            'helper' => 'seahorse', 'invested' => 0,
+        ])->assertUnprocessable();
+        $this->assertSame(99, (int) $user->fresh()->coins);
+        $this->assertSame(0, (int) $user->fresh()->aquarium_egg_coins);
     }
 }
