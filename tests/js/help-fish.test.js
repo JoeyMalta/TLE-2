@@ -23,8 +23,8 @@ test('gives concrete next steps and distinguishes related questions', () => {
     assert.equal(answerHelpQuestion('Ik wil mijn bon opnieuw downloaden').link, 'contact');
     assert.equal(answerHelpQuestion('Waar zie ik mijn vorige donaties?').link, 'history');
     assert.match(answerHelpQuestion('Ik heb geen code ontvangen').text, /Send a new one/);
-    assert.match(answerHelpQuestion('Hoe kan ik mijn vis voeren?').text, /Klik op Drop food/);
-    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /Klik op Open egg/);
+    assert.match(answerHelpQuestion('Hoe kan ik mijn vis voeren?').text, /kies Drop food/);
+    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /500 munten/);
     assert.equal(answerHelpQuestion('Hoe moet ik mijn donatie pauzeren?').link, 'contact');
     assert.equal(answerHelpQuestion('Kan ik zonder account doneren?').link, 'donation');
 });
