@@ -34,9 +34,9 @@ class AquariumItem extends Model
         $hasStages = in_array($species, self::STAGE_SPECIES, true);
 
         return [
-            'guppy' => $hasStages ? "images/aquarium/stages/{$species}-guppy.svg" : $original,
+            'guppy' => $hasStages ? "images/aquarium/stages/{$species}-guppy.png" : $original,
             'adult' => $original,
-            'elder' => $hasStages ? "images/aquarium/stages/{$species}-elder.svg" : $original,
+            'elder' => $hasStages ? "images/aquarium/stages/{$species}-elder.png" : $original,
         ];
     }
 

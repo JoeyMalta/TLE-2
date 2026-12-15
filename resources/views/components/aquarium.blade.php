@@ -45,7 +45,7 @@
                 return true;
             },
             get size() {
-                return 56 + Math.min(this.amountFed, 15) * 5;
+                return 76 + Math.min(this.amountFed, 15) * 4;
             },
             swim() {
                 if (this.paused || this.eet) return;
