@@ -163,3 +163,17 @@ test('explains creating an account in both languages and keeps login and donatin
     assert.equal(answerHelpQuestion('Hoe doneer ik?').link, 'donation');
     assert.equal(answerHelpQuestion('Kan ik doneren zonder account?').link, 'donation');
 });
+
+test('understands small typos in account, login and donation questions', () => {
+    for (const [question, link] of [
+        ['hoe maak ik een acount aan', 'register'],
+        ['hoe registreer ik', 'register'],
+        ['how do i creat an acount', 'register'],
+        ['how to sing up', 'register'],
+        ['how do i loggin', 'login'],
+        ['hoe doneeer ik', 'donation'],
+        ['kan ik doneren zonder acount', 'donation'],
+    ]) {
+        assert.equal(answerHelpQuestion(question).link, link, question);
+    }
+});
