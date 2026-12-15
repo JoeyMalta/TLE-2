@@ -17,6 +17,8 @@
         // De vieze oceaan staat links, de lijn begint dus op (100 - schoon).
         $schoon = min(100, $raised / $goal * 100);
         $lijn = round(100 - $schoon, 2);
+        // voorbeeldcijfer uit config/impact.php, er is geen echte bron voor
+        $flessenPerEuro = config('impact.bottles_per_euro');
     @endphp
     {{-- Our progress staat bovenaan, samen met Dave's voor/na slider in één blok --}}
     <section class="w-full pt-6 pb-6">
@@ -77,43 +79,44 @@
             </div>
 
             {{-- hier zie je wat het kost om het stuk dat je wegschuift schoon te maken --}}
-            <div class="mt-2 text-[#003755]" aria-live="polite">
-                <p class="text-[#003755]">Slide to clean the ocean</p>
-                <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line
-                    to the left to see what it costs to clean more.</p>
+            <div class="mt-1 text-[#003755]" aria-live="polite">
+                <p id="ba-info">Drag the line to the left to see what it costs to clean more.</p>
                 <a id="ba-donate" href="{{ route('shop') }}"
-                   class="hidden mt-3 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this
+                   class="hidden mt-3 inline-flex min-h-11 items-center rounded-md bg-[#003755] hover:bg-[#002133] text-white font-semibold px-5">Donate this
                     amount</a>
             </div>
         </div>
 
-        <div class="max-w-4xl mx-auto px-4 mt-2 flex flex-col items-center text-center">
-            <h2 class="text-3xl md:text-4xl font-bold text-[#003755] mb-2">Our progress</h2>
-            <div class="inline-flex max-w-full flex-wrap justify-center min-h-12 text-sm sm:text-xl md:min-h-[54px] md:text-2xl font-bold text-white">
-                <div class="bg-[#003755] flex items-center justify-center px-2 py-2 whitespace-nowrap sm:px-3">
-                    {{-- echt opgehaald bedrag uit de donations tabel --}}
-                    {{ number_format($raised, 0, ',', '.') }} bottles/
+        <div class="max-w-4xl mx-auto px-4 mt-8 flex flex-col items-center text-center">
+            <h2 class="text-3xl md:text-4xl font-bold text-[#003755] mb-3">Our progress</h2>
+            <div class="flex w-full max-w-xl flex-col sm:flex-row overflow-hidden rounded-md text-lg sm:text-xl font-bold text-white">
+                <div class="bg-[#003755] flex flex-1 items-center justify-center px-3 py-3">
+                    {{-- echt opgehaald bedrag uit de donations tabel, omgerekend naar flessen --}}
+                    ≈ {{ number_format($raised * $flessenPerEuro, 0, ',', '.') }} plastic bottles cleaned up
                 </div>
-                <div class="bg-[#01CBE1] flex items-center justify-center px-2 py-2 whitespace-nowrap sm:px-3">
-                    {{ number_format($goal, 0, ',', '.') }} bottles
+                <div class="bg-[#01CBE1] text-[#002133] flex items-center justify-center px-3 py-3">
+                    goal {{ number_format($goal * $flessenPerEuro, 0, ',', '.') }}
                 </div>
             </div>
+            <p class="mt-2 text-sm text-[#003755]">Estimate: €1 ≈ {{ $flessenPerEuro }} plastic {{ $flessenPerEuro == 1 ? 'bottle' : 'bottles' }} (example figure)</p>
+            <x-my-impact class="mt-6 w-full max-w-xl" />
         </div>
     </section>
 
-    <div class="max-w-5xl mx-auto px-4 flex flex-col md:flex-row md:items-center md:justify-between md:gap-8">
-        <section class="md:w-2/3 text-center md:text-left">
-            <h1 class="text-4xl text-[#003755] m-2 font-bold">Sea it for yourself</h1>
+    <div class="max-w-4xl mx-auto px-4 pt-6 flex flex-col-reverse items-center gap-6 md:flex-row md:justify-between md:gap-10">
+        <section class="flex-1 text-center md:text-left">
+            <h1 class="text-4xl text-[#003755] font-bold">Sea it for yourself</h1>
 
-            <p class="text-[#003755] m-3">The planet has given us everything we need. Now it needs our help;
+            <p class="text-[#003755] mt-3">The planet has given us everything we need. Now it needs our help;
                 your
                 help.
-                Our cause is to return the sea to it’s former glory.
+                Our cause is to return the sea to its former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
             {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
-            <div class="p-3 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
+            {{-- zelfde oranje als de Donate-knop in de navbar --}}
+            <div class="mt-5 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
                 <a href="{{ route('shop') }}"
-                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                   class="inline-block text-center min-w-[170px] bg-[#FF6B35] hover:bg-[#ff8053] text-[#002133] text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
                     Donate
                 </a>
                 <a href="#how-it-works"
@@ -125,9 +128,35 @@
 
 
         <img src="{{asset('images/stingray.png')}}" alt="Stingray"
-             class="mx-auto md:mx-0 w-[200px] h-auto mt-4 md:mt-0">
+             class="w-[140px] md:w-[180px] h-auto shrink-0">
     </div>
 
+    {{-- Wie we helpen: komt uit de iO-briefing (non-profit die oceanen en rivieren schoonmaakt
+         met schoonmaakacties, onderzoek en technologie). Geen namen of cijfers verzinnen. --}}
+    <section id="who-you-help" aria-labelledby="who-you-help-title" class="max-w-4xl mx-auto px-4 pt-12 scroll-mt-4">
+        <h2 id="who-you-help-title" class="text-3xl font-bold text-[#003755] text-center">Who you help</h2>
+        <p class="mt-3 text-center text-[#003755] max-w-2xl mx-auto">
+            Donocean supports a non-profit that cleans up the world's oceans and rivers.
+            Your donation pays for cleanups, research and the technology that catches plastic before it reaches the sea.
+        </p>
+        <ul class="mt-6 grid gap-4 md:grid-cols-3">
+            <li class="bg-[#E6FAFC] rounded-md p-4 text-center">
+                <h3 class="text-lg font-semibold text-[#003755]">Cleanups</h3>
+                <p class="mt-1 text-gray-700">Plastic is taken out of oceans and rivers.</p>
+            </li>
+            <li class="bg-[#E6FAFC] rounded-md p-4 text-center">
+                <h3 class="text-lg font-semibold text-[#003755]">Research</h3>
+                <p class="mt-1 text-gray-700">Finding out where the plastic comes from and how to stop it.</p>
+            </li>
+            <li class="bg-[#E6FAFC] rounded-md p-4 text-center">
+                <h3 class="text-lg font-semibold text-[#003755]">Technology</h3>
+                <p class="mt-1 text-gray-700">Tools that catch plastic before it reaches the sea.</p>
+            </li>
+        </ul>
+        <p class="mt-4 text-center">
+            <a href="{{ route('projects') }}" class="font-semibold text-[#003755] underline">See our projects</a>
+        </p>
+    </section>
     {{-- Learn More springt hierheen: in 3 stappen uitgelegd hoe het werkt --}}
     <section id="how-it-works" class="max-w-4xl mx-auto px-4 py-12 scroll-mt-4">
         <h2 class="text-3xl font-bold text-[#003755] text-center">How it works</h2>
@@ -152,7 +181,7 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('shop') }}"
-               class="inline-block bg-[#ff9603] hover:bg-[#e37d00] text-black hover:text-white font-bold uppercase py-3 px-8 rounded-sm">
+               class="inline-block bg-[#FF6B35] hover:bg-[#ff8053] text-[#002133] font-bold uppercase py-3 px-8 rounded-md shadow-md transition-colors">
                 Adopt an animal
             </a>
         </div>

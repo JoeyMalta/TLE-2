@@ -42,7 +42,7 @@
                     With iDEAL, PayPal, Apple Pay or a credit card. Right now Donocean runs in test mode, so no real money is charged.
                 </x-faq-item>
                 <x-faq-item question="Where does my money go?">
-                    To cleaning up plastic from oceans and rivers. On the <a href="{{ route('home') }}" class="{{ $link }}">homepage</a> you can see how much we've cleaned up together.
+                    To a non-profit that cleans up plastic from oceans and rivers: cleanups, research and the technology that catches plastic before it reaches the sea. On the <a href="{{ route('home') }}" class="{{ $link }}">homepage</a> you can see how much we've cleaned up together.
                 </x-faq-item>
             </div>
 
