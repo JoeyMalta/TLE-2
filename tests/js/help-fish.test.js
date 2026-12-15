@@ -95,3 +95,13 @@ test('asks what help is needed after a greeting and a general request', () => {
     assert.match(answerHelpQuestion('Hello Gary, I need some help').text, /What do you need help with/);
     assert.equal(answerHelpQuestion('Hallo, waar is mijn bon?').link, 'receipt');
 });
+
+
+test('understands real login questions in English and Dutch', () => {
+    const en = answerHelpQuestion('i need help logging in');
+    assert.equal(en.link, 'login');
+    assert.equal(en.lang, 'en');
+    const nl = answerHelpQuestion('ik heb hulp nodig om in te loggen');
+    assert.equal(nl.link, 'login');
+    assert.equal(nl.lang, 'nl');
+});

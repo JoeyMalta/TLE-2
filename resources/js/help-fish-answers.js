@@ -25,7 +25,7 @@ const answers = [
     },
     {
         link: 'login',
-        keywords: ['login', 'log in', 'sign in', 'inloggen', 'code', 'inlogcode', 'otp', 'wachtwoord', 'password'],
+        keywords: ['login', 'log in', 'sign in', 'logging in', 'signing in', 'log into', 'inloggen', 'in te loggen', 'log ik in', 'aanmelden', 'code', 'inlogcode', 'otp', 'wachtwoord', 'password'],
         text: '1. Open Log in, enter your email and click Send me a code. There is no password.\n2. On Check your email, enter the six-digit code and click Log in. The code expires after 10 minutes.',
         textNl: "1. Open Log in, vul je e-mailadres in en klik op Send me a code. Je hebt geen wachtwoord nodig.\n2. Vul op Check your email de zescijferige code in en klik op Log in. De code is 10 minuten geldig.",
     },
@@ -141,7 +141,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         };
     }
 
-    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
     const lang = dutch ? 'nl' : 'en';
     const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
 
