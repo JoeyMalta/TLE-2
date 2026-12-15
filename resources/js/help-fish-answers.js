@@ -1,3 +1,5 @@
+import { knowledge, knowledgeDutch, knowledgeTypoWords } from './help-fish-knowledge.js';
+
 const answers = [
     {
         link: 'register',
@@ -105,6 +107,9 @@ const answers = [
     },
 ];
 
+// Extra kennis over Donocean staat in help-fish-knowledge.js.
+answers.push(...knowledge);
+
 const fallback = {
     link: 'contact',
     text: "I don't have an answer for that yet. Try asking about a login code, a receipt or the aquarium. For anything else, use Contact support.",
@@ -122,6 +127,7 @@ const typoWords = [
     'profiel', 'profile', 'wachtwoord', 'password', 'support', 'helpdesk',
     'account', 'create', 'registreren', 'registreer', 'doneer',
 ];
+typoWords.push(...knowledgeTypoWords);
 const knownWords = new Set(answers.flatMap(answer => answer.keywords.flatMap(keyword => keyword.split(' '))));
 
 function oneEditAway(left, right) {
@@ -177,8 +183,9 @@ export function answerHelpQuestion(question, previousLang = 'en') {
     }
 
     const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|registeren|registreren|registreer|aanmaken|account maken|nieuw account|nieuwe account|bijdrage geven|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
-    const lang = dutch ? 'nl' : 'en';
-    const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
+    const nl = dutch || knowledgeDutch.test(words);
+    const lang = nl ? 'nl' : 'en';
+    const localize = (answer) => ({ ...answer, lang, text: nl ? answer.textNl : answer.text });
 
     if (/^(?:(?:hi|hey|hello|hoi|hallo|he|heya|yo)(?: there| gary| jellyfish| kwal)?|good (?:morning|afternoon|evening)|goeie?morgen|goedemorgen|goedemiddag|goedenavond)$/.test(words)) {
         return { link: null, lang, text: dutch ? 'Hoi! Hoe kan ik helpen?' : 'Hi! How can I help?' };
