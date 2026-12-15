@@ -13,13 +13,13 @@ class ProjectController extends Controller
                 'id' => 0,
                 'name' => 'SEA for the sea',
                 'description' => 'South East Asia for the sea (otherwise known as SEASea) is a project set up by its passionate locals to help breathe back life into their marine environment.',
-                'image' => 'public/images/projects/1.png'
+                'image' => 'images/projects/1.png'
             ],
             [
                 'id' => 1,
                 'name' => 'AQUA SAVIORS',
                 'description' => 'AQUA SAVIORS is a global movement for ocean protection powered by a community of adventurers.',
-                'image' => 'public/images/projects/2.jpg'
+                'image' => 'images/projects/2.jpg'
             ]
         ];
 
@@ -33,12 +33,12 @@ class ProjectController extends Controller
             [
                 'name' => 'SEA for the sea',
                 'description' => 'South East Asia for the sea (otherwise known as SEASea) is a project set up by its passionate locals to help breathe back life into their marine environment.',
-                'image' => 'public/images/projects/1.png'
+                'image' => 'images/projects/1.png'
             ],
             [
                 'name' => 'AQUA SAVIORS',
                 'description' => 'AQUA SAVIORS is a global movement for ocean protection powered by a community of adventurers.',
-                'image' => 'public/images/projects/2.jpg'
+                'image' => 'images/projects/2.jpg'
             ]
         ];
         ;
