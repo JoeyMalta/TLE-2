@@ -20,7 +20,7 @@ class DonationController extends Controller
     // Adoptiepagina van één diertje. Zonder diertje in de url pakken we de kwal (de flow uit de test).
     public function adopt(?Item $item = null)
     {
-        if (! $item) {
+        if (!$item) {
             $item = Item::where('type', 'dier')->where('name', 'Jellyfish')->first()
                 ?? Item::where('type', 'dier')->firstOrFail();
         }
@@ -66,7 +66,7 @@ class DonationController extends Controller
         }
 
         // Doneren kan zonder account, maar dan hebben we wel je naam en e-mail nodig voor de bon.
-        if (! $request->user()) {
+        if (!$request->user()) {
             $rules['name'] = ['required', 'string', 'max:255'];
             $rules['email'] = ['required', 'email', 'max:255'];
         }
@@ -111,6 +111,8 @@ class DonationController extends Controller
             $user->aquariumItems()->create([
                 'item_id' => $item->id,
                 'pet_name' => $data['pet_name'] ?? null,
+                'adoption_date' => now()->toDateString(),
+                'amount_fed' => 0,
             ]);
         }
 
@@ -136,7 +138,7 @@ class DonationController extends Controller
 
         $donation = Donation::with('item')->find(session('donation_id'));
 
-        if (! $donation) {
+        if (!$donation) {
             return redirect()->route('home');
         }
 
@@ -159,7 +161,7 @@ class DonationController extends Controller
         $donation = Donation::with('item')->find(session('donation_id'));
 
         // Alleen je eigen bon, en alleen als er echt betaald is.
-        if (! $donation || $donation->status !== 'betaald') {
+        if (!$donation || $donation->status !== 'betaald') {
             return redirect()->route('home');
         }
 
@@ -195,7 +197,7 @@ class DonationController extends Controller
     // Staat Stripe aan? Alleen als er een secret key in de .env staat.
     private function stripeAan(): bool
     {
-        return ! empty(config('services.stripe.secret'));
+        return !empty(config('services.stripe.secret'));
     }
 
     // Maakt een Stripe Checkout sessie aan en stuurt je door naar de betaalpagina van Stripe.
@@ -213,7 +215,7 @@ class DonationController extends Controller
                     'price_data' => [
                         'currency' => 'eur',
                         // Stripe rekent in centen
-                        'unit_amount' => (int) round($donation->amount * 100),
+                        'unit_amount' => (int)round($donation->amount * 100),
                         'product_data' => ['name' => $naam],
                     ],
                 ]],
@@ -248,7 +250,7 @@ class DonationController extends Controller
         $donation = Donation::find(session('donation_id'));
 
         // Al eerder op betaald gezet (pagina ververst)? Dan niks meer doen.
-        if (! $donation || $donation->status !== 'open' || $response->json('payment_status') !== 'paid') {
+        if (!$donation || $donation->status !== 'open' || $response->json('payment_status') !== 'paid') {
             return;
         }
 
@@ -282,7 +284,7 @@ class DonationController extends Controller
     // Na een gelukte donatie komt je ei uit: de munten gaan eraf en je krijgt een verrassingsdiertje.
     private function broedEiUit(User $user): void
     {
-        if (! session()->pull('egg') || ! $this->eiIsVol($user)) {
+        if (!session()->pull('egg') || !$this->eiIsVol($user)) {
             return;
         }
 
@@ -290,7 +292,7 @@ class DonationController extends Controller
         $dier = Item::where('type', 'dier')->where('is_limited', true)->inRandomOrder()->first()
             ?? Item::where('type', 'dier')->inRandomOrder()->first();
 
-        if (! $dier) {
+        if (!$dier) {
             return;
         }
 

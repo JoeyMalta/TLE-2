@@ -53,6 +53,10 @@ Route::middleware('auth')->group(function () {
     Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
     Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
+
+    Route::get('/aquarium/{aquariumItem}', [AquariumController::class, 'show'])->name('aquarium.show');
+    Route::put('/aquarium/{aquariumItem}', [AquariumController::class, 'update'])->name('aquarium.update');
+    Route::post('/aquarium-items/{aquariumItem}/feed', [AquariumController::class, 'recordFeeding'])->middleware('throttle:60,1,feeding-count')->name('aquarium-items.feed');
 });
 
 // Overzicht van projecten voor impact

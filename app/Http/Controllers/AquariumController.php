@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AquariumItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -91,6 +92,46 @@ class AquariumController extends Controller
         return redirect()->route('dashboard')->with('hatched_animal', [
             'name' => $dier->name,
             'image' => $dier->image,
+        ]);
+    }
+
+    public function show(AquariumItem $aquariumItem)
+    {
+        // Make sure the animal belongs to the logged-in user.
+        abort_if($aquariumItem->user_id !== auth()->id(), 403);
+
+        return view('detail', [
+            'aquariumItem' => $aquariumItem
+        ]);
+    }
+
+    public function update(Request $request, AquariumItem $aquariumItem)
+    {
+        // Make sure the user can only change their own animals their names.
+        abort_if($aquariumItem->user_id !== auth()->id(), 403);
+
+        $data = $request->validate([
+            'pet_name' => ['required', 'string', 'max:50'],
+        ]);
+
+        $aquariumItem->update([
+            'pet_name' => $data['pet_name']
+        ]);
+
+        return redirect()->route('aquarium.show', $aquariumItem)
+            ->with('success', 'Pet name updated!');
+    }
+
+    public function recordFeeding(Request $request, AquariumItem $aquariumItem)
+    {
+        // Zoek het diertje in het aquarium van de ingelogde gebruiker.
+        abort_unless($aquariumItem->user_id === $request->user()->id && $aquariumItem->in_tank, 404);
+
+        // Verhoog het aantal keer dat het diertje gevoerd is.
+        $aquariumItem->increment('amount_fed');
+
+        return response()->json([
+            'amount_fed' => $aquariumItem->amount_fed
         ]);
     }
 }
