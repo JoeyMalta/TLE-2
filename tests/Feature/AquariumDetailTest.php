@@ -18,7 +18,9 @@ class AquariumDetailTest extends TestCase
         $pet = $owner->aquariumItems()->create(['item_id' => $item->id, 'in_tank' => true]);
 
         $this->actingAs($owner)->get(route('dashboard'))
-            ->assertOk()->assertSee(route('aquarium.show', $pet), false);
+            ->assertOk()->assertSee(route('aquarium.show', $pet), false)
+            ->assertSee('>Unnamed</h2>', false)
+            ->assertSee('data-pet-card-species>(' . e($item->name) . ')</p>', false);
         $this->get(route('aquarium.show', $pet))->assertOk()->assertSee($item->name);
         $this->put(route('aquarium.update', $pet), ['pet_name' => 'Bubbles'])
             ->assertRedirect(route('aquarium.show', $pet));

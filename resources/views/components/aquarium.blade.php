@@ -11,6 +11,7 @@
         data-vis="{{ $loop->index }}"
         data-feed-url="{{ route('aquarium-items.feed', $animal) }}"
         data-pet-name="{{ $animal->pet_name ?? $animal->item->name }}"
+        data-pet-species="{{ $animal->item->name }}"
         x-data="{
             top: Math.floor(Math.random() * 75),
             left: Math.floor(Math.random() * 80),
@@ -65,7 +66,7 @@
                 const fish = $el.querySelector('button').getBoundingClientRect();
                 const bounds = tank.getBoundingClientRect();
                 const x = Math.max(0, Math.min(tank.clientWidth - fish.width, fish.left - bounds.left));
-                const y = Math.max(0, Math.min(tank.clientHeight - fish.height - 108, fish.top - bounds.top));
+                const y = Math.max(0, Math.min(tank.clientHeight - fish.height - 140, fish.top - bounds.top));
                 const center = x + fish.width / 2;
 
                 // Leave room under the fish and nudge only the card away from the side edges.
@@ -101,12 +102,10 @@
                aria-label="Selected animal" aria-live="polite"
                class="absolute left-1/2 top-full mt-1 w-[132px] -translate-x-1/2 rounded-sm bg-white/95 px-2 py-1 text-center text-sm text-[#003755] shadow-md"
                :style="{ marginLeft: cardOffset + 'px' }">
-            <h2 class="break-words font-bold">{{ $animal->pet_name ?? $animal->item->name }}</h2>
-            @if ($animal->pet_name && $animal->pet_name !== $animal->item->name)
-                <p class="break-words">({{ $animal->item->name }})</p>
-            @endif
+            <h2 class="line-clamp-2 break-words font-bold">{{ $animal->pet_name ?: 'Unnamed' }}</h2>
+            <p class="line-clamp-2 break-words" data-pet-card-species>({{ $animal->item->name }})</p>
             <a href="{{ route('aquarium.show', $animal) }}"
-               class="inline-flex min-h-8 items-center font-semibold underline hover:text-[#006680] focus-visible:outline focus-visible:outline-2">
+               class="inline-flex min-h-11 items-center font-semibold underline hover:text-[#006680] focus-visible:outline focus-visible:outline-2">
                 View details
             </a>
         </aside>
