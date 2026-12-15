@@ -68,9 +68,10 @@ const answers = [
     },
     {
         link: 'aquarium',
+        tour: 'egg',
         keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
-        text: '1. In your aquarium, open Egg & decor. The card shows the next helper: Seahorse, then Snail.\n2. Choose Hatch when you have 500 tank coins. You do not need to donate and the helper is not random.',
-        textNl: "1. Open Egg & decor in je aquarium. Je ziet wie volgt: eerst het zeepaard, daarna de slak.\n2. Kies Hatch zodra je 500 munten hebt. Je hoeft niet te doneren en de helper is niet willekeurig.",
+        text: '1. Click the egg in your aquarium to buy the next piece for 100 coins. The next milestone is shown under the egg.\n2. After five pieces (500 coins), the visible helper hatches: Seahorse first, then Snail. No donation or chance involved.',
+        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 munten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 munten) komt de getoonde helper eruit: eerst het zeepaard, dan de slak. Je hoeft niet te doneren.",
     },
     {
         link: 'aquarium',

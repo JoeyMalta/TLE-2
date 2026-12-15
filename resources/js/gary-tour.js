@@ -1,5 +1,6 @@
 const key = 'donocean:gary-tour';
 const copy = {
+    egg: ['Klik dit ei voor het volgende stukje van 100 munten.', 'Click this egg for the next 100-coin piece.'],
     menu: ['Open het menu linksboven.', 'Open the menu at the top left.'],
     store: ['Ga naar de Store. Daar maak je je keuze.', 'Open the Store to make your choice.'],
     'custom-donation': ['Kies Donate om zelf een bedrag in te vullen. Liever een dier? Kies een dierenkaart.', 'Choose Donate to enter your own amount, or pick an animal card.'],
@@ -17,7 +18,7 @@ const copy = {
     'decor-title': ['Dit is de decoratiehoek. Kies een item dat je met je aquariumcoins kunt kopen.', 'This is the decoration section. Choose an item you can buy with aquarium coins.'],
 };
 
-const guides = new Set(['donation', 'shop', 'decor', 'login', 'resend', 'logout', 'profile', 'history', 'receipt']);
+const guides = new Set(['donation', 'shop', 'decor', 'login', 'resend', 'logout', 'profile', 'history', 'receipt', 'egg']);
 
 export function createGaryTour(widget) {
     const page = widget.dataset.garyPage;
@@ -93,6 +94,9 @@ export function createGaryTour(widget) {
                 if (page === 'profile.edit' || page === 'donations.index') return null;
                 if (!signedIn) return page === 'login.code' ? 'code' : page === 'login' ? 'email' : 'login';
                 return page === 'dashboard' ? state.kind === 'profile' ? 'edit-profile' : 'donation-history' : 'profile';
+            case 'egg':
+                if (!signedIn) return page === 'login.code' ? 'code' : page === 'login' ? 'email' : 'login';
+                return page === 'dashboard' ? 'egg' : 'profile';
             case 'receipt':
                 return page === 'payment.success' ? 'download' : null;
             default:

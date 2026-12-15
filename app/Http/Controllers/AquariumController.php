@@ -136,31 +136,51 @@ class AquariumController extends Controller
 
     public function hatch(Request $request)
     {
-        $key = DB::transaction(function () use ($request) {
+        $data = $request->validate([
+            'helper' => ['required', 'string'],
+            'invested' => ['required', 'integer', 'in:0,100,200,300,400'],
+        ]);
+
+        $result = DB::transaction(function () use ($request, $data) {
             $user = $this->lockedUser($request);
             $helper = $user->nextAquariumHelper();
+            $invested = (int) $user->aquarium_egg_coins;
 
-            if ($helper === null) {
-                throw ValidationException::withMessages(['egg' => 'You already have both helpers.']);
+            if ($helper === null || $data['helper'] !== $helper || (int) $data['invested'] !== $invested) {
+                throw ValidationException::withMessages(['egg' => 'The egg changed. Reload your tank before buying another piece.']);
             }
-            if ($request->has('helper') && $request->input('helper') !== $helper) {
-                throw ValidationException::withMessages(['egg' => 'The next helper changed. Review it before buying.']);
-            }
-            if ($user->coins < User::AQUARIUM_HELPER_COST) {
-                throw ValidationException::withMessages(['egg' => 'You need 500 coins for this helper.']);
+            if ($user->coins < User::AQUARIUM_EGG_PIECE) {
+                throw ValidationException::withMessages(['egg' => 'You need 100 coins for the next piece.']);
             }
 
-            $user->coins -= User::AQUARIUM_HELPER_COST;
-            $user->aquarium_helpers = [...($user->aquarium_helpers ?? []), $helper];
-            if ($helper === 'seahorse') {
-                $user->aquarium_seahorse_fed_at = now();
+            $user->coins -= User::AQUARIUM_EGG_PIECE;
+            $user->aquarium_egg_coins = $invested + User::AQUARIUM_EGG_PIECE;
+            $hatched = null;
+
+            if ($user->aquarium_egg_coins >= User::AQUARIUM_HELPER_COST) {
+                $user->aquarium_helpers = [...($user->aquarium_helpers ?? []), $helper];
+                if ($helper === 'seahorse') {
+                    $user->aquarium_seahorse_fed_at = now();
+                }
+                $user->aquarium_egg_coins = 0;
+                $hatched = $helper;
             }
             $user->save();
 
-            return $helper;
+            return [
+                'coins' => (int) $user->coins,
+                'invested' => (int) $user->aquarium_egg_coins,
+                'next_helper' => $user->nextAquariumHelper(),
+                'helpers' => $user->aquarium_helpers ?? [],
+                'hatched' => $hatched,
+            ];
         }, 3);
 
-        return redirect()->route('dashboard')->with('helper_hatched', $key);
+        if ($request->expectsJson()) {
+            return response()->json($result);
+        }
+
+        return redirect()->route('dashboard')->with('helper_hatched', $result['hatched']);
     }
 
     public function buyDecoration(Request $request, string $decoration)

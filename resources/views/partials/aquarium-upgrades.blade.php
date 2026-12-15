@@ -1,5 +1,5 @@
 <section id="tank-upgrades" class="mx-auto max-w-5xl scroll-mt-6 space-y-4 px-4 py-8 pb-24 text-[#003755]"
-         x-data="{ balance: {{ (int) $user->coins }} }" x-on:aquarium-balance.window="balance = $event.detail">
+         x-data="{ balance: {{ (int) $user->coins }}, helpers: @js($helpers), nextHelper: @js($nextHelper) }" x-on:aquarium-helpers.window="helpers = $event.detail.helpers; nextHelper = $event.detail.next_helper" x-on:aquarium-balance.window="balance = $event.detail">
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
             <p class="text-sm font-bold uppercase tracking-wide text-[#336078]">Play with your tank</p>
@@ -33,44 +33,21 @@
     <div class="grid items-start gap-4 md:grid-cols-2">
         <article class="rounded-2xl border border-[#aadce2] bg-white p-4">
             <h3 class="text-xl font-bold">Helper egg</h3>
-            <p class="mt-1 text-sm">Each helper costs 500 tank coins. You always see which helper is next. No payments or random prizes.</p>
+            <p class="mt-1 text-sm">Click the egg in your tank to buy five pieces for 100 coins each. You always see which helper is next. No payments or random prizes.</p>
             <ul class="mt-3 space-y-2">
                 @foreach (config('aquarium.helpers') as $key => $helper)
                     <li class="flex items-center gap-3 rounded-xl bg-[#e7f7f8] p-2">
                         <img src="{{ asset($helper['image']) }}" alt="" class="size-12 shrink-0 object-contain">
                         <div>
                             <p class="font-bold">{{ $helper['name'] }}
-                                @if (in_array($key, $helpers, true))
-                                    <span class="text-xs font-semibold">· In your tank</span>
-                                @elseif ($nextHelper === $key)
-                                    <span class="text-xs font-semibold">· Next</span>
-                                @endif
+                                <span x-show="helpers.includes('{{ $key }}')" x-cloak class="text-xs font-semibold">· In your tank</span>
+                                <span x-show="nextHelper === '{{ $key }}'" x-cloak class="text-xs font-semibold">· Next</span>
                             </p>
                             <p class="text-sm">{{ $helper['description'] }}</p>
                         </div>
                     </li>
                 @endforeach
             </ul>
-            @if ($nextHelper)
-                <div class="mt-4">
-                    <div class="h-2 overflow-hidden rounded-full bg-[#e7f7f8]" role="progressbar"
-                         aria-label="Coins saved toward the next helper" aria-valuemin="0" aria-valuemax="500"
-                         :aria-valuenow="Math.min(balance, 500)">
-                        <div class="h-full bg-[#008b9d]" :style="{ width: Math.min(100, balance / 5) + '%' }"></div>
-                    </div>
-                    <p class="mt-1 text-xs" x-text="Math.min(balance, 500) + ' / 500 coins'"></p>
-                </div>
-                <form method="POST" action="{{ route('aquarium.hatch') }}" class="mt-3">
-                    @csrf
-                    <input type="hidden" name="helper" value="{{ $nextHelper }}">
-                    <button class="min-h-11 rounded-lg bg-[#003755] px-4 text-sm font-bold text-white disabled:opacity-60"
-                            type="submit" :disabled="balance < 500" @disabled($user->coins < 500)>
-                        Hatch {{ config('aquarium.helpers.'.$nextHelper.'.name') }} · 500 coins
-                    </button>
-                </form>
-            @else
-                <p class="mt-3 text-sm font-semibold">Both helpers are in your tank. You can spend the rest on decorations.</p>
-            @endif
         </article>
 
         <article id="aquarium-decorations" class="scroll-mt-6 rounded-2xl border border-[#aadce2] bg-white p-4">

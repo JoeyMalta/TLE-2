@@ -24,6 +24,8 @@ class User extends Authenticatable
 
     const AQUARIUM_HELPER_COST = 500;
 
+    const AQUARIUM_EGG_PIECE = 100;
+
     /**
      * Get the attributes that should be cast.
      *
@@ -37,6 +39,7 @@ class User extends Authenticatable
             'wants_news' => 'boolean',
             'food_claimed_on' => 'date',
             'aquarium_helpers' => 'array',
+            'aquarium_egg_coins' => 'integer',
             'aquarium_seahorse_fed_at' => 'datetime',
         ];
     }

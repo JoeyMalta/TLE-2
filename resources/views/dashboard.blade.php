@@ -4,7 +4,7 @@
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
     <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
-             x-data="tank({{ (int) $user->coins }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true), @js($helpers), @js($animals->isNotEmpty()))"
+             x-data="tank({{ (int) $user->coins }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true), @js($helpers), @js($animals->isNotEmpty()), @js($nextHelper), {{ (int) $user->aquarium_egg_coins }})"
              x-on:keydown.escape.window="selectedPet = null"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
@@ -97,14 +97,10 @@
                 </div>
             @endforeach
         </div>
-        @if (in_array('seahorse', $helpers, true))
-            <img src="{{ asset('images/aquarium/seahorse.svg') }}" alt="Seahorse helper"
-                 class="pointer-events-none absolute left-[14%] top-[25%] z-0 size-14 object-contain sm:size-20">
-        @endif
-        @if (in_array('snail', $helpers, true))
-            <img src="{{ asset('images/aquarium/snail.svg') }}" alt="Snail helper"
-                 class="pointer-events-none absolute bottom-3 right-[22%] z-0 w-14 object-contain sm:w-20">
-        @endif
+        <img x-show="helpers.includes('seahorse')" x-cloak src="{{ asset('images/aquarium/seahorse.svg') }}" alt="Seahorse helper"
+             class="pointer-events-none absolute left-[14%] top-[25%] z-0 size-14 object-contain sm:size-20">
+        <img x-show="helpers.includes('snail')" x-cloak src="{{ asset('images/aquarium/snail.svg') }}" alt="Snail helper"
+             class="pointer-events-none absolute bottom-3 right-[22%] z-0 w-14 object-contain sm:w-20">
 
         {{-- voer en munten in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
@@ -124,9 +120,9 @@
         </template>
 
         {{-- het spelletje: dagelijks voer, voeren en het ei. Geen gokken: je ziet wat er in het ei zit. --}}
-        @if ($animals->isNotEmpty())
             <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white rounded-md p-3 text-[#003755] cursor-default"
                  x-on:click.stop>
+                @if ($animals->isNotEmpty())
                 {{-- voer: elke dag nieuw --}}
                 <div class="flex items-center justify-between gap-2">
                     <p class="font-semibold">
@@ -146,6 +142,7 @@
                     Collect today's food (+{{ \App\Models\User::DAILY_FOOD }})
                 </button>
                 <p x-cloak x-show="opgehaald" class="text-xs text-gray-600 mt-1">Tap the water to feed your animals</p>
+                @endif
                 {{-- melding, bijvoorbeeld als je voer op is (wordt ook voorgelezen) --}}
                 <p x-text="melding" role="status" class="text-xs font-semibold mt-1"></p>
 
@@ -154,10 +151,32 @@
                         <img src="{{ asset('images/coin.png') }}" alt="" class="size-5">
                         <span x-text="coins.toLocaleString('en')">{{ number_format($user->coins) }}</span> coins
                     </p>
-                    <a href="#tank-upgrades" class="inline-flex min-h-11 items-center font-semibold underline" x-on:click.stop>Egg &amp; decor</a>
+                    <a href="#tank-upgrades" class="inline-flex min-h-11 items-center font-semibold underline" x-on:click.stop>Decor</a>
+                </div>
+                <div class="mt-1 flex flex-col items-center gap-1 border-t border-[#003755]/20 pt-2 text-center" data-tank-egg>
+                    <form x-show="nextHelper" action="{{ route('aquarium.hatch') }}" method="POST" x-on:submit.prevent="buyEggPiece()" class="shrink-0">
+                        @csrf
+                        <input type="hidden" name="helper" :value="nextHelper" value="{{ $nextHelper }}">
+                        <input type="hidden" name="invested" :value="eggCoins" value="{{ (int) $user->aquarium_egg_coins }}">
+                        <button type="submit" class="relative block h-14 w-11 overflow-hidden rounded-[50%_50%_48%_48%/65%_65%_35%_35%] border-2 border-[#003755] bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755] disabled:opacity-70"
+                                data-gary-target="egg" aria-label="Buy egg piece for 100 coins" :disabled="eggBusy || coins < 100 || !nextHelper">
+                            <span class="absolute inset-x-0 bottom-0 bg-[#01CBE1] transition-[height]" :style="{ height: (eggCoins / 5) + '%' }"></span>
+                            <img class="absolute inset-0 m-auto size-9 object-contain" aria-hidden="true" alt=""
+                                 :src="eggSprites[nextHelper]">
+                        </button>
+                    </form>
+                    <div class="min-w-0 text-xs leading-snug">
+                        <p x-text="nextHelper ? eggLabels[nextHelper] + ' egg' : 'Both helpers hatched'" class="text-sm font-bold"></p>
+                        <template x-if="nextHelper">
+                            <div>
+                                <p x-text="eggCoins + ' / 500 coins'"></p>
+                                <p x-text="'Next piece: 100 coins → ' + (eggCoins + 100) + ' / 500'"></p>
+                                <p x-show="coins < 100" class="text-slate-600">Save 100 coins to click the egg.</p>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
-        @endif
 
         <x-aquarium :animals="$animals"/>
     </section>
@@ -167,7 +186,7 @@
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
     // na het eten laat een dier soms een beloning vallen; koop helpers of decoratie met de opbrengst.
     // Voer haal je elke dag op. De server houdt bij hoeveel voer en munten je hebt (AquariumController).
-    function tank(coins, food, opgehaald, demoFood, helpers, hasAnimals) {
+    function tank(coins, food, opgehaald, demoFood, helpers, hasAnimals, nextHelper, eggCoins) {
         return {
             coins: coins,
 
@@ -183,6 +202,14 @@
             loop: null,
             helpers,
             hasAnimals,
+            nextHelper,
+            eggCoins,
+            eggBusy: false,
+            eggLabels: { seahorse: 'Seahorse', snail: 'Snail' },
+            eggSprites: {
+                seahorse: '{{ asset('images/aquarium/seahorse.svg') }}',
+                snail: '{{ asset('images/aquarium/snail.svg') }}',
+            },
             syncingHelpers: false,
             rewardImages: {
                 coin: '{{ asset('images/coin.png') }}',
@@ -192,8 +219,7 @@
             selectedPet: null,
 
             init() {
-                if (this.helpers.length === 0) return;
-                this.syncHelpers();
+                if (this.helpers.length > 0) this.syncHelpers();
                 this.helperTimer = setInterval(() => this.syncHelpers(), 10000);
             },
 
@@ -208,8 +234,32 @@
                 window.dispatchEvent(new CustomEvent('aquarium-balance', { detail: balance }));
             },
 
+            async buyEggPiece() {
+                if (this.eggBusy || !this.nextHelper || this.coins < 100) return;
+                this.eggBusy = true;
+                try {
+                    const data = await this.post('{{ route('aquarium.hatch') }}', { helper: this.nextHelper, invested: this.eggCoins });
+                    if (!Number.isInteger(data.invested)) {
+                        this.melding = data.errors?.egg?.[0] ?? 'Could not buy this piece. Try again.';
+                        return;
+                    }
+                    this.updateBalance(data.coins);
+                    this.eggCoins = data.invested;
+                    this.helpers = data.helpers;
+                    this.nextHelper = data.next_helper;
+                    window.dispatchEvent(new CustomEvent('aquarium-helpers', { detail: data }));
+                    this.melding = data.hatched
+                        ? this.eggLabels[data.hatched] + ' hatched!'
+                        : 'Piece added: ' + data.invested + ' / 500 coins.';
+                } catch {
+                    this.melding = 'Could not buy this piece. Try again.';
+                } finally {
+                    this.eggBusy = false;
+                }
+            },
+
             async syncHelpers() {
-                if (document.hidden || this.syncingHelpers) return;
+                if (document.hidden || this.syncingHelpers || this.helpers.length === 0) return;
                 this.syncingHelpers = true;
                 try {
                     const state = await this.post('{{ route('aquarium.helpers.status') }}');

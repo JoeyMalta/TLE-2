@@ -87,7 +87,7 @@
                     Spend coins on <a href="{{ route('shop') }}#tank-decor" class="{{ $link }}">decorations in the store</a>, or save them for the next helper egg. Choose each decoration's spot in your aquarium.
                 </x-faq-item>
                 <x-faq-item question="How does the egg work? Is it a game of luck?">
-                    The egg costs 500 aquarium coins per helper. Seahorse is first and Snail is second. You always see which helper is next and no donation is needed.
+                    Click the egg in your aquarium to buy five pieces for 100 coins each. Seahorse is first and Snail is second. The next price is shown under the egg; no donation is needed.
                 </x-faq-item>
             </div>
 

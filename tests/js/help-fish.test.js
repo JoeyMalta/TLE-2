@@ -135,7 +135,7 @@ test('answers everyday FAQs in Dutch and English with the right next step', () =
         ['Wat kan ik met munten?', 'nl', 'decor', /Save spot/],
         ['What can I do with aquarium coins?', 'en', 'decor', /Save spot/],
         ['Hoe open ik het ei?', 'nl', 'aquarium', /500 munten/],
-        ['How do I hatch the egg?', 'en', 'aquarium', /500 tank coins/],
+        ['How do I hatch the egg?', 'en', 'aquarium', /500 coins/],
     ];
 
     for (const [question, language, link, message] of examples) {

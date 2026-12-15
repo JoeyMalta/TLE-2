@@ -62,7 +62,7 @@ class AquariumTest extends TestCase
     {
         $user = User::factory()->create(['coins' => 120]);
         $this->actingAs($user)->get(route('dashboard'))
-            ->assertOk()->assertSee('Hatch Seahorse')->assertSee('500 coins')
+            ->assertOk()->assertSee('Buy egg piece for 100 coins')->assertSee('five pieces for 100 coins')
             ->assertSee(route('shop').'#tank-decor', false)
             ->assertDontSee('Hatch it with a donation');
         $this->get(route('shop'))->assertOk()
