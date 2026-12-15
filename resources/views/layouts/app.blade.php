@@ -37,5 +37,6 @@
         </div>
 
         @include('partials.footer')
+        <x-help-fish />
     </body>
 </html>

@@ -160,6 +160,7 @@
 </main>
 
 @include('partials.footer')
+<x-help-fish />
 
 <script>
     const slider = document.getElementById('ba-slider');

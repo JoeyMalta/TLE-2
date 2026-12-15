@@ -1,0 +1,123 @@
+const answers = [
+    {
+        link: 'contact',
+        keywords: ['bon kwijt', 'kwijtgeraakte bon', 'receipt again', 'download again', 'lost receipt', 'oude bon', 'vorige donatie bon', 'bon opnieuw', 'bon nog een keer', 'kwijt bon'],
+        text: 'Already closed the thank-you page? Donation history shows your past donations, but there is no PDF button there yet. Use Contact support to ask for a copy.',
+        textNl: "Bedankpagina al gesloten? Onder Donation history zie je eerdere donaties, maar daar staat nog geen pdf-knop. Vraag via Contact support om een kopie.",
+    },
+    {
+        link: 'history',
+        keywords: ['donation history', 'donatiegeschiedenis', 'vorige donaties', 'past donations', 'previous donations', 'oude donaties', 'mijn donaties', 'my donations'],
+        text: '1. Log in using the email you donated with.\n2. Open Donation history to see the date and amount of each donation.\nNeed a PDF for an older donation? Contact support.',
+        textNl: "1. Log in met het e-mailadres waarmee je hebt gedoneerd.\n2. Open Donation history. Daar zie je het bedrag en de datum van elke donatie.\nEen pdf nodig van een oudere donatie? Vraag het aan de helpdesk.",
+    },
+    {
+        link: 'receipt',
+        keywords: ['bon', 'bonnetje', 'factuur', 'invoice', 'receipt', 'tax receipt', 'donatiebewijs', 'bewijs van donatie'],
+        text: '1. After completing your donation, stay on the thank-you page.\n2. Click Download to save the receipt as a PDF.\nAlready closed that page? There is no PDF button in Donation history yet. Contact support for a copy.',
+        textNl: "1. Blijf na het doneren op de bedankpagina.\n2. Klik op Download om je donatiebewijs als pdf op te slaan.\nPagina al gesloten? In Donation history staat nog geen pdf-knop. Vraag via Contact support om een kopie.",
+    },
+    {
+        link: 'login',
+        keywords: ['geen code', 'code niet ontvangen', 'code komt niet', 'no code', 'no email', 'geen mail', 'code werkt niet', 'invalid code', 'expired code', 'code verlopen', 'code ontvangen', 'code not working'],
+        text: '1. On Check your email, check that the address is right and look in your spam folder. In the demo, the code is shown in a Demo box on that page.\n2. Click No code? Send a new one. Use the newest six-digit code within 10 minutes.',
+        textNl: "1. Controleer op Check your email of je e-mailadres klopt en kijk in je spammap. In de demo staat de code op die pagina in het vak Demo.\n2. Klik op No code? Send a new one en gebruik de nieuwste zescijferige code binnen 10 minuten.",
+    },
+    {
+        link: 'login',
+        keywords: ['login', 'log in', 'sign in', 'inloggen', 'code', 'inlogcode', 'otp', 'wachtwoord', 'password'],
+        text: '1. Open Log in, enter your email and click Send me a code. There is no password.\n2. On Check your email, enter the six-digit code and click Log in. The code expires after 10 minutes.',
+        textNl: "1. Open Log in, vul je e-mailadres in en klik op Send me a code. Je hebt geen wachtwoord nodig.\n2. Vul op Check your email de zescijferige code in en klik op Log in. De code is 10 minuten geldig.",
+    },
+    {
+        link: 'contact',
+        keywords: ['helpdesk', 'contact', 'support', 'medewerker', 'pauzeren', 'opzeggen', 'cancel', 'pause', 'refund', 'terugbetaling', 'stopzetten', 'recurring donation', 'vaste donatie', 'monthly donation', 'maandelijkse donatie', 'subscription', 'abonnement'],
+        text: 'Open Contact support. Explain what you would like to change, for example pausing or cancelling a recurring donation. This chat cannot change a donation or access your account.',
+        textNl: "Open Contact support en leg uit wat je wilt aanpassen, bijvoorbeeld een vaste donatie pauzeren of opzeggen. Gary kan je account niet inzien of aanpassen.",
+    },
+    {
+        link: 'aquarium',
+        keywords: ['voer', 'feed', 'eten', 'food', 'munt', 'munten', 'coins', 'coin', 'voeren', 'voedsel'],
+        text: "1. Open your aquarium and click Collect today's food.\n2. Click Drop food, then click the water.\n3. When a coin appears, tap it to collect it. Coins fill the meter for the egg.",
+        textNl: "1. Open je aquarium en klik op Collect today's food.\n2. Klik op Drop food en daarna op het water.\n3. Tik op de munt zodra die verschijnt. Met munten vul je de meter voor het ei.",
+    },
+    {
+        link: 'aquarium',
+        keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
+        text: '1. In your aquarium, look at the name above the coin meter to see which animal is in the egg.\n2. Feed your animals and collect coins until the meter is full. Click Open egg. Opening it does not cost money and the animal is not random.',
+        textNl: "1. In je aquarium zie je boven de muntmeter welk dier er in het ei zit.\n2. Voer je dieren en verzamel munten tot de meter vol is. Klik op Open egg. Het kost geen geld en het dier wordt niet willekeurig gekozen.",
+    },
+    {
+        link: 'aquarium',
+        keywords: ['aquarium', 'visje', 'vis', 'diertje', 'animal', 'fish', 'kwal', 'jellyfish', 'mijn dier', 'my animal'],
+        text: 'Log in with the email you used for your donation, then open My aquarium. Your adopted animals are digital and appear there, not in the shop.',
+        textNl: "Log in met het e-mailadres waarmee je hebt gedoneerd en open je aquarium via je profiel. Daar zwemmen je geadopteerde dieren.",
+    },
+    {
+        link: 'shop',
+        keywords: ['adopt', 'adopteer', 'adopteren', 'dierenwinkel', 'shop', 'store', 'winkel'],
+        text: '1. Open the shop and pick a sea animal.\n2. Open its adoption form and follow the steps to donate. After checkout, the thank-you page has your receipt.',
+        textNl: "1. Open de winkel en kies een zeedier.\n2. Open het adoptieformulier en volg de stappen om te doneren. Na afloop staat je donatiebewijs op de bedankpagina.",
+    },
+    {
+        link: 'donation',
+        keywords: ['doneren', 'donate', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
+        text: '1. Open the donation form and choose an amount. You do not have to adopt an animal or create an account.\n2. If you donate as a guest, enter your name and email during checkout. This demo does not charge real money.',
+        textNl: "1. Open het donatieformulier en kies een bedrag. Een dier adopteren of een account maken hoeft niet.\n2. Doneer je als gast? Vul dan je naam en e-mailadres in. In deze demo wordt geen echt geld afgeschreven.",
+    },
+    {
+        link: 'profile',
+        keywords: ['profile', 'my profile', 'edit profile', 'profile settings', 'profile picture', 'change email', 'change my email', 'change my name', 'profiel', 'mijn profiel', 'profiel aanpassen', 'profielfoto', 'naam veranderen', 'e mail wijzigen'],
+        text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, click the pencil next to your profile picture.',
+        textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Klik op het potlood naast je profielfoto om je gegevens aan te passen.',
+    },
+];
+
+const fallback = {
+    link: 'contact',
+    text: "I don't have an answer for that yet. Try asking about a login code, a receipt or the aquarium. For anything else, use Contact support.",
+    textNl: "Daar weet ik het antwoord nog niet op. Je kunt me vragen naar je inlogcode, je donatiebewijs of je aquarium. Voor iets anders kun je de helpdesk gebruiken.",
+};
+
+export function answerHelpQuestion(question, previousLang = 'en') {
+    const words = question.toLowerCase().normalize('NFD')
+        .replace(/\p{M}/gu, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?)$/.test(words)) {
+        const helpLang = words === 'help' ? previousLang : /^(hulp|help mij|kun je)/.test(words) ? 'nl' : 'en';
+        return {
+            link: null,
+            lang: helpLang,
+            text: helpLang === 'nl'
+                ? 'Waar heb je hulp bij? Probeer: "Ik krijg geen inlogcode", "Waar is mijn bon?" of "Hoe voer ik mijn vis?"'
+                : 'What do you need help with? Try "I did not get my login code", "Where is my receipt?" or "How do I feed my fish?"',
+        };
+    }
+
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
+    const lang = dutch ? 'nl' : 'en';
+    const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
+
+    if (/^(?:(?:hi|hey|hello|hoi|hallo|he|heya|yo)(?: there| gary| jellyfish| kwal)?|good (?:morning|afternoon|evening)|goeie?morgen|goedemorgen|goedemiddag|goedenavond)$/.test(words)) {
+        return { link: null, lang, text: dutch ? 'Hoi! Hoe kan ik helpen?' : 'Hi! How can I help?' };
+    }
+
+    const haystack = ` ${words} `;
+    if (/\b(bon|bonnetje|factuur|receipt|donatiebewijs)\b/.test(words)
+        && /\b(kwijt|lost|verloren|opnieuw)\b/.test(words)) return localize(answers[0]);
+
+    let best = fallback;
+    let score = 0;
+    for (const answer of answers) {
+        const match = answer.keywords.reduce((strongest, keyword) => {
+            if (!haystack.includes(` ${keyword} `)) return strongest;
+            const weight = keyword === 'my profile' || keyword === 'mijn profiel' ? 1 : keyword.split(' ').length;
+            return Math.max(strongest, weight);
+        }, 0);
+        if (match <= score) continue;
+        best = answer;
+        score = match;
+    }
+    return localize(best);
+}
