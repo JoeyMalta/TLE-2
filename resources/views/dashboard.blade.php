@@ -5,7 +5,7 @@
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
     <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
              x-data="tank({{ (int) $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()))"
-             x-on:pet-selected="selectedPet = $event.detail" x-on:keydown.escape.window="selectedPet = null"
+             x-on:keydown.escape.window="selectedPet = null"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
         <div class="relative flex flex-col items-center gap-6 py-6 z-10 pointer-events-none [&>*]:pointer-events-auto"
@@ -164,25 +164,6 @@
             </div>
         @endif
 
-        <aside id="aquarium-pet-card" x-cloak x-show="selectedPet" x-on:click.stop
-               aria-label="Selected animal" aria-live="polite"
-               class="absolute left-1/2 top-4 z-30 w-[calc(100%-2rem)] max-w-xs -translate-x-1/2 rounded-lg border border-[#003755]/20 bg-white p-4 text-[#003755] shadow-lg">
-            <div class="flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-[#336078]">In your aquarium</p>
-                    <h2 class="break-words text-xl font-bold" x-text="selectedPet?.name"></h2>
-                    <p class="break-words text-sm" x-show="selectedPet?.species !== selectedPet?.name"
-                       x-text="selectedPet?.species"></p>
-                </div>
-                <button type="button" class="grid size-9 shrink-0 place-items-center rounded hover:bg-slate-100"
-                        x-on:click="selectedPet = null" aria-label="Close animal card">×</button>
-            </div>
-            <a x-bind:href="selectedPet?.url"
-               class="mt-3 inline-flex min-h-11 items-center rounded-md bg-[#003755] px-4 font-semibold text-white hover:bg-[#002133]">
-                View details
-            </a>
-        </aside>
-
         <x-aquarium :animals="$animals"/>
     </section>
 </x-app-layout>
@@ -208,6 +189,11 @@
             // klik in het water: voer op die plek
             drop(event) {
                 if (event.target.closest('button, a, #content > *')) return;
+
+                if (this.selectedPet !== null) {
+                    this.selectedPet = null;
+                    return;
+                }
 
                 const tank = this.$root.getBoundingClientRect();
                 this.nieuwVoer(

@@ -74,4 +74,10 @@ class FaqTest extends TestCase
 
         $this->assertDatabaseHas('action_logs', ['user_id' => $user->id, 'done_by' => $user->id, 'action' => 'vraag']);
     }
+
+    public function test_faq_tab_title_escapes_ampersand_once(): void
+    {
+        $this->get(route('faq'))->assertOk()
+            ->assertSee('<title>Help &amp; FAQ - Donocean</title>', false);
+    }
 }
