@@ -7,6 +7,13 @@
              x-on:keydown.escape.window="selectedPet = null">
         <h1 class="sr-only">{{ $user->name }}'s aquarium</h1>
         @include('partials.aquarium-toolbar')
+        {{-- je aquarium delen op Instagram of X (#68), klein rechtsboven in het water --}}
+        @if ($animals->isNotEmpty())
+            @php($creatures = $animals->count().' '.\Illuminate\Support\Str::plural('sea animal', $animals->count()))
+            <x-share-buttons compact class="absolute right-4 top-3 z-30"
+                :text="'My aquarium on Donocean has '.$creatures.', and every one of them helps to clean the ocean! Join me'"
+                title="Meet my ocean friends" :image="$animals->first()->item->image ?? 'images/jellyfish.png'" :subtitle="$creatures.' and counting'" />
+        @endif
         <div x-ref="tank" data-aquarium-water class="relative isolate min-h-0 flex-1 select-none overflow-hidden bg-cover bg-center sm:bg-bottom"
              style="background-image: url('{{ asset('images/ocean-background.svg') }}')"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" @endif>
@@ -17,7 +24,7 @@
                 </p>
             @endif
             <p x-cloak x-show="melding" x-text="melding" role="status" aria-live="polite"
-               class="pointer-events-none absolute bottom-16 left-1/2 z-20 max-w-[80%] -translate-x-1/2 rounded-md bg-[#003755] px-3 py-2 text-center text-sm font-semibold text-white"></p>
+               class="pointer-events-none absolute top-[25%] left-1/2 z-40 max-w-[80%] -translate-x-1/2 rounded-md bg-[#003755] px-3 py-2 text-center text-sm font-semibold text-white"></p>
 
         <div class="pointer-events-none absolute inset-x-0 bottom-5 z-0 grid grid-cols-3 items-end px-[18%]" aria-hidden="true">
             @foreach ([1, 2, 3] as $slot)
@@ -29,12 +36,16 @@
                 </div>
             @endforeach
         </div>
+        {{-- helpers: het zeepaardje zwemt af en toe met een extra brokje voer naar je dieren,
+             de slak kruipt over de bodem naar drops die je laat liggen en raapt ze voor je op --}}
         <img x-show="helpers.includes('seahorse')" x-cloak src="{{ asset('images/aquarium/seahorse.svg') }}" alt="Seahorse helper"
-             class="pointer-events-none absolute left-[14%] top-[25%] z-0 size-14 object-contain sm:size-20">
+             class="pointer-events-none absolute z-[12] size-14 -translate-x-1/2 -translate-y-1/2 object-contain sm:size-20"
+             :style="{ left: zeepaard.x + '%', top: zeepaard.y + '%', transition: 'left 1.2s ease-in-out, top 1.2s ease-in-out' }">
         <img x-show="helpers.includes('snail')" x-cloak src="{{ asset('images/aquarium/snail.svg') }}" alt="Snail helper"
-             class="pointer-events-none absolute bottom-3 right-[22%] z-0 w-14 object-contain sm:w-20">
+             class="pointer-events-none absolute bottom-3 z-[12] w-14 -translate-x-1/2 object-contain sm:w-20"
+             :style="{ left: slak.x + '%', transition: 'left ' + slak.duur + 's linear' }">
 
-        {{-- voer en munten in de tank --}}
+        {{-- voer en drops (schelp, zeeglas, parel) in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
             <div
                 class="absolute z-0 size-3 -ml-1.5 -mt-1.5 rounded-full bg-[#8B5A2B] border border-[#5C3A1A] pointer-events-none"
@@ -42,12 +53,24 @@
         </template>
         <template x-for="munt in munten" :key="munt.id">
             <button type="button" x-on:click.stop="pak(munt)" x-bind:disabled="munt.claiming"
-                    x-bind:aria-label="'Pick up ' + munt.type + ' (' + munt.value + ' coins)'"
+                    x-bind:aria-label="'Pick up ' + (rewardNames[munt.type] ?? 'drop') + ' (' + munt.value + ' Reef Points)'"
                     class="absolute z-[12] grid size-11 -ml-5 -mt-5 place-items-center transition-[top] duration-[9500ms] ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                     :style="{ left: munt.x + '%', top: munt.y + '%' }">
                 <img :src="rewardImages[munt.type]" alt=""
                      class="size-10 object-contain motion-safe:animate-[munt_1.2s_ease-in-out_infinite]">
                 <span x-text="'+' + munt.value" class="absolute -bottom-1 rounded-full bg-[#003755] px-1 text-[10px] font-bold leading-4 text-white"></span>
+            </button>
+        </template>
+
+        {{-- afval dat langs drijft: klik erop om het op te ruimen --}}
+        <template x-for="stuk in afval" :key="stuk.id">
+            <button type="button" x-on:click.stop="opruimen(stuk)" x-bind:disabled="stuk.claiming"
+                    x-bind:aria-label="'Clean up ' + litterNames[stuk.type] + ' (' + stuk.value + ' Reef Points)'"
+                    class="absolute z-[12] grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:size-20"
+                    :style="{ left: stuk.x + '%', top: stuk.y + '%', transition: 'left ' + stuk.duur + 's linear' }">
+                <img :src="litterImages[stuk.type]" alt=""
+                     class="size-16 object-contain motion-safe:animate-[munt_1.2s_ease-in-out_infinite] sm:size-20">
+                <span x-text="'+' + stuk.value" class="absolute -bottom-1 rounded-full bg-[#003755] px-1.5 text-xs font-bold leading-4 text-white"></span>
             </button>
         </template>
 
@@ -58,7 +81,7 @@
 <script>
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
     // na het eten laat een dier soms een beloning vallen; koop helpers of decoratie met de opbrengst.
-    // Voer haal je elke dag op. De server houdt bij hoeveel voer en munten je hebt (AquariumController).
+    // Voer haal je elke dag op. De server houdt bij hoeveel voer en Reef Points je hebt (AquariumController).
     function tank(coins, food, opgehaald, demoFood, helpers, hasAnimals, nextHelper, eggCoins) {
         return {
             coins: coins,
@@ -79,11 +102,26 @@
             eggCoins,
             eggBusy: false,
             eggLabels: { seahorse: 'Seahorse', snail: 'Snail' },
+            zeepaard: { x: 14, y: 28, bezig: false },
+            slak: { x: 78, duur: 2 },
             syncingHelpers: false,
+            afval: [],
+            litterTimer: null,
+            litterImages: {
+                bottle: '{{ asset('images/aquarium/litter-bottle.svg') }}',
+                can: '{{ asset('images/aquarium/litter-can.svg') }}',
+                bag: '{{ asset('images/aquarium/litter-bag.svg') }}',
+            },
+            litterNames: { bottle: 'a plastic bottle', can: 'a drink can', bag: 'a plastic bag' },
+            rewardNames: { shell: 'shell', seaglass: 'sea glass', pearl: 'pearl', coin: 'shell', diamond: 'sea glass', shakti: 'pearl' },
             rewardImages: {
-                coin: '{{ asset('images/coin.png') }}',
-                diamond: '{{ asset('images/aquarium/diamond.svg') }}',
-                shakti: '{{ asset('images/aquarium/shatki.svg') }}',
+                shell: '{{ asset('images/aquarium/drop-shell.svg') }}',
+                seaglass: '{{ asset('images/aquarium/drop-seaglass.svg') }}',
+                pearl: '{{ asset('images/aquarium/drop-pearl.svg') }}',
+                // oude namen, voor drops die nog in de tank liggen van voor de nieuwe namen
+                coin: '{{ asset('images/aquarium/drop-shell.svg') }}',
+                diamond: '{{ asset('images/aquarium/drop-seaglass.svg') }}',
+                shakti: '{{ asset('images/aquarium/drop-pearl.svg') }}',
             },
             selectedPet: null,
 
@@ -93,10 +131,55 @@
                 this.canvas = this.$el.querySelector('[data-aquarium-water]');
                 if (this.helpers.length > 0) this.syncHelpers();
                 this.helperTimer = setInterval(() => this.syncHelpers(), 10000);
+                // af en toe afval in de tank; de server beslist of er echt iets komt
+                if (this.hasAnimals) {
+                    setTimeout(() => this.afvalLangs(), 20000);
+                    this.litterTimer = setInterval(() => this.afvalLangs(), 45000);
+                }
+            },
+
+            async afvalLangs() {
+                if (document.hidden || this.afval.length > 0) return;
+                try {
+                    const data = await this.post('{{ route('aquarium.litter') }}');
+                    const litter = data.litter;
+                    if (!litter) return;
+                    const vanLinks = Math.random() < 0.5;
+                    const stuk = { ...litter, x: vanLinks ? -8 : 108, y: 12 + Math.random() * 45, duur: litter.expires_in, claiming: false };
+                    this.afval.push(stuk);
+                    setTimeout(() => {
+                        const item = this.afval.find(a => a.id === litter.id);
+                        if (item) item.x = vanLinks ? 108 : -8;
+                    }, 50);
+                    setTimeout(() => {
+                        this.afval = this.afval.filter(a => a.id !== litter.id);
+                    }, litter.expires_in * 1000);
+                } catch {
+                    // geen afval deze keer; de volgende ronde probeert het opnieuw
+                }
+            },
+
+            async opruimen(stuk) {
+                if (stuk.claiming) return;
+                stuk.claiming = true;
+                try {
+                    const data = await this.post('{{ route('aquarium.coin') }}', { reward_id: stuk.id });
+                    this.afval = this.afval.filter(a => a.id !== stuk.id);
+                    if (!Number.isInteger(data.coins)) {
+                        this.melding = 'That litter already drifted away.';
+                        return;
+                    }
+                    this.updateBalance(data.coins);
+                    this.melding = 'You cleaned up ' + this.litterNames[stuk.type] + '! +' + stuk.value + ' Reef Points';
+                } catch {
+                    stuk.claiming = false;
+                    this.melding = 'Could not clean that up. Try again.';
+                }
             },
 
             destroy() {
                 clearInterval(this.helperTimer);
+                clearInterval(this.litterTimer);
                 clearInterval(this.loop);
             },
 
@@ -122,7 +205,7 @@
                     window.dispatchEvent(new CustomEvent('aquarium-helpers', { detail: data }));
                     this.melding = data.hatched
                         ? this.eggLabels[data.hatched] + ' hatched!'
-                        : 'Piece added: ' + data.invested + ' / 500 coins.';
+                        : 'Piece added: ' + data.invested + ' / 500 Reef Points.';
                 } catch {
                     this.melding = 'Could not buy this piece. Try again.';
                 } finally {
@@ -130,15 +213,19 @@
                 }
             },
 
-            async syncHelpers() {
-                if (document.hidden || this.syncingHelpers || this.helpers.length === 0) return;
+            async syncHelpers(retry = false) {
+                if (document.hidden || this.helpers.length === 0) return;
+                if (this.syncingHelpers) {
+                    if (retry) setTimeout(() => this.syncHelpers(), 1500);
+                    return;
+                }
                 this.syncingHelpers = true;
                 try {
                     const state = await this.post('{{ route('aquarium.helpers.status') }}');
                     this.updateBalance(state.coins);
-                    if (state.collected > 0) this.melding = 'Snail collected ' + state.collected + ' coins.';
+                    if (state.collected > 0) this.melding = 'Your Snail picked up ' + state.collected + (state.collected === 1 ? ' Reef Point!' : ' Reef Points!');
                     if (Number.isInteger(state.food)) this.food = state.food;
-                    if (state.food_added > 0 && this.hasAnimals) this.voerKnop();
+                    if (state.food_added > 0 && this.hasAnimals) this.zeepaardBrengtVoer();
                 } catch {
                     // Helpers will retry on the next heartbeat; the manual controls remain usable.
                 } finally {
@@ -163,6 +250,34 @@
             },
 
             // Drop within easy reach instead of sending a lone fish across the whole tank.
+            // het zeepaardje zwemt naar een hongerig dier en laat daar het extra brokje vallen
+            zeepaardBrengtVoer() {
+                if (this.zeepaard.bezig) return;
+                const tank = this.canvas.getBoundingClientRect();
+                const fish = this.dieren(tank).find(candidate => candidate.vrij);
+                const x = fish ? Math.max(12, Math.min(88, fish.x / tank.width * 100)) : 50;
+                const y = fish ? Math.max(12, Math.min(73, fish.y / tank.height * 100 - 8)) : 25;
+                this.zeepaard.bezig = true;
+                this.zeepaard.x = x;
+                this.zeepaard.y = y;
+                setTimeout(() => {
+                    this.nieuwVoer(x, y + 4);
+                    this.melding = 'Your Seahorse brought an extra pellet!';
+                }, 1250);
+                setTimeout(() => {
+                    this.zeepaard.x = 14;
+                    this.zeepaard.y = 28;
+                    this.zeepaard.bezig = false;
+                }, 2600);
+            },
+
+            // de slak kruipt naar een drop op de bodem die je hebt laten liggen
+            slakNaar(x) {
+                const afstand = Math.abs(this.slak.x - x);
+                this.slak.duur = Math.max(1, Math.min(4, afstand / 20));
+                this.slak.x = Math.max(8, Math.min(92, x));
+            },
+
             voerKnop() {
                 const tank = this.canvas.getBoundingClientRect();
                 const current = this.voer.map(pellet => pellet.vis);
@@ -345,14 +460,20 @@
                     const x = Math.max(9, Math.min(91, dier.x / tank.width * 100));
                     const y = Math.max(8, Math.min(72, dier.y / tank.height * 100));
                     this.munten.push({ ...reward, x, y, claiming: false });
+                    const seconds = reward.expires_in || 15;
                     setTimeout(() => {
                         const drop = this.munten.find(m => m.id === reward.id);
-                        if (drop) drop.y = Math.min(82, y + 22);
+                        if (drop) drop.y = 88;
                     }, 50);
+                    // laat je de drop liggen, dan kruipt de slak ernaartoe zodra hij op de bodem ligt
                     setTimeout(() => {
+                        if (this.helpers.includes('snail') && this.munten.some(m => m.id === reward.id)) this.slakNaar(x);
+                    }, (seconds - 4) * 1000);
+                    setTimeout(() => {
+                        const lag = this.munten.some(m => m.id === reward.id);
                         this.munten = this.munten.filter(m => m.id !== reward.id);
-                        if (this.helpers.includes('snail')) this.syncHelpers();
-                    }, (reward.expires_in || 15) * 1000);
+                        if (lag && this.helpers.includes('snail')) setTimeout(() => this.syncHelpers(true), 600);
+                    }, seconds * 1000);
                 } catch {
                     this.melding = 'Feeding count could not be updated.';
                 }
@@ -370,7 +491,7 @@
                     }
                     this.updateBalance(data.coins);
                     this.munten = this.munten.filter(m => m.id !== munt.id);
-                    this.melding = '+' + munt.value + (munt.value === 1 ? ' coin' : ' coins');
+                    this.melding = '+' + munt.value + (munt.value === 1 ? ' Reef Point' : ' Reef Points');
                 } catch {
                     munt.claiming = false;
                     this.melding = 'Could not collect the drop. Try again.';

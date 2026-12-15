@@ -10,16 +10,16 @@
 
     <ol class="grid gap-2 text-sm sm:grid-cols-3">
         <li class="rounded-xl bg-[#e7f7f8] p-3"><strong>1. Feed your fish.</strong> Collect your daily food and tap the water.</li>
-        <li class="rounded-xl bg-[#e7f7f8] p-3"><strong>2. Catch the drops.</strong> Tap each drop before it sinks. Coins are saved to your account.</li>
-        <li class="rounded-xl bg-[#e7f7f8] p-3"><strong>3. Choose an upgrade.</strong> Keep saving for a helper or spend coins on decor.</li>
+        <li class="rounded-xl bg-[#e7f7f8] p-3"><strong>2. Catch the drops.</strong> Tap each drop before it sinks. Your Reef Points are saved to your account.</li>
+        <li class="rounded-xl bg-[#e7f7f8] p-3"><strong>3. Choose an upgrade.</strong> Keep saving for a helper or spend Reef Points on decor.</li>
     </ol>
 
     <details class="rounded-xl border border-[#aadce2] bg-white p-3">
         <summary class="cursor-pointer font-semibold">How fish grow and what they drop</summary>
         <div class="mt-2 grid gap-2 text-sm sm:grid-cols-3">
-            <p><strong>Guppy</strong> · 1 coin after each meal.</p>
-            <p><strong>Adult</strong> · From 5 meals. Diamonds are worth 10 coins and drop less often.</p>
-            <p><strong>Elder</strong> · From 15 meals. Shatkis are worth 50 coins and drop least often.</p>
+            <p><strong>Guppy</strong> · Drops a shell (1 Reef Point) after each meal.</p>
+            <p><strong>Adult</strong> · From 5 meals. Drops sea glass (10 Reef Points), less often.</p>
+            <p><strong>Elder</strong> · From 15 meals. Drops a pearl (50 Reef Points), least often.</p>
         </div>
         @if ($species->isNotEmpty())
             <ul class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -51,7 +51,7 @@
     <div class="grid items-start gap-4 md:grid-cols-2">
         <article id="aquarium-helpers" class="scroll-mt-6 rounded-md border border-[#aadce2] bg-white p-4">
             <h3 class="text-xl font-bold">Helper egg</h3>
-            <p class="mt-1 text-sm">Click the egg in your tank to buy five pieces for 100 coins each. The helper stays hidden until it hatches. The price and progress are always visible; no money or random draw is involved.</p>
+            <p class="mt-1 text-sm">Click the egg in your tank to buy five pieces for 100 Reef Points each. The helper stays hidden until it hatches. The price and progress are always visible; no money or random draw is involved.</p>
             <ul class="mt-3 space-y-2">
                 @foreach (config('aquarium.helpers') as $key => $helper)
                     <li class="flex items-center gap-3 rounded-md bg-[#e7f7f8] p-2">

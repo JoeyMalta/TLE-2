@@ -14,6 +14,19 @@ class AquariumController extends Controller
 {
     private const REWARD_SECONDS = 15;
 
+    // Afval dat door de tank drijft: opruimen geeft Reef Points. De server bepaalt wanneer er iets
+    // langskomt (hooguit eens per LITTER_COOLDOWN seconden en LITTER_PER_DAY keer per dag), zodat je
+    // het niet kunt farmen door de route vaker aan te roepen.
+    public const LITTER_VALUE = 5;
+
+    public const LITTER_PER_DAY = 10;
+
+    private const LITTER_COOLDOWN = 90;
+
+    private const LITTER_SECONDS = 20;
+
+    private const LITTER_TYPES = ['bottle', 'can', 'bag'];
+
     public function dailyFood(Request $request)
     {
         return DB::transaction(function () use ($request) {
@@ -82,9 +95,9 @@ class AquariumController extends Controller
 
                 $stage = AquariumItem::stageFor($amount);
                 $drop = match (true) {
-                    $stage === 'elder' && ($amount - AquariumItem::ELDER_AT) % 5 === 0 => ['shakti', 50],
-                    $stage === 'adult' && ($amount - AquariumItem::ADULT_AT) % 3 === 0 => ['diamond', 10],
-                    $stage === 'guppy' => ['coin', 1],
+                    $stage === 'elder' && ($amount - AquariumItem::ELDER_AT) % 5 === 0 => ['pearl', 50],
+                    $stage === 'adult' && ($amount - AquariumItem::ADULT_AT) % 3 === 0 => ['seaglass', 10],
+                    $stage === 'guppy' => ['shell', 1],
                     default => null,
                 };
 
@@ -111,6 +124,35 @@ class AquariumController extends Controller
                 ]);
             }, 3);
         }) ?: response()->json(['message' => 'This food is already being counted.'], 409);
+    }
+
+    public function litter(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($user->aquariumItems()->where('in_tank', true)->exists(), 404);
+
+        $countKey = "aquarium-litter-count:{$user->id}:".today()->toDateString();
+        if ((int) Cache::get($countKey, 0) >= self::LITTER_PER_DAY
+            || ! Cache::add("aquarium-litter-cooldown:{$user->id}", true, now()->addSeconds(self::LITTER_COOLDOWN))) {
+            return response()->json(['litter' => null]);
+        }
+        Cache::add($countKey, 0, now()->endOfDay());
+        Cache::increment($countKey);
+
+        $id = (string) Str::uuid();
+        $type = self::LITTER_TYPES[random_int(0, count(self::LITTER_TYPES) - 1)];
+        DB::table('aquarium_rewards')->insert([
+            'id' => $id,
+            'user_id' => $user->id,
+            'type' => $type,
+            'value' => self::LITTER_VALUE,
+            'snail_collectable' => false,
+            'expires_at' => now()->addSeconds(self::LITTER_SECONDS),
+        ]);
+
+        return response()->json(['litter' => [
+            'id' => $id, 'type' => $type, 'value' => self::LITTER_VALUE, 'expires_in' => self::LITTER_SECONDS,
+        ]]);
     }
 
     public function coin(Request $request)
@@ -146,7 +188,7 @@ class AquariumController extends Controller
                 throw ValidationException::withMessages(['egg' => 'The egg changed. Reload your tank before buying another piece.']);
             }
             if ($user->coins < User::AQUARIUM_EGG_PIECE) {
-                throw ValidationException::withMessages(['egg' => 'You need 100 coins for the next piece.']);
+                throw ValidationException::withMessages(['egg' => 'You need 100 Reef Points for the next piece.']);
             }
 
             $user->coins -= User::AQUARIUM_EGG_PIECE;
@@ -190,7 +232,7 @@ class AquariumController extends Controller
                 throw ValidationException::withMessages(['decoration' => 'You already own this decoration.']);
             }
             if ($user->coins < $item['price']) {
-                throw ValidationException::withMessages(['decoration' => 'Not enough coins.']);
+                throw ValidationException::withMessages(['decoration' => 'Not enough Reef Points.']);
             }
 
             $user->decrement('coins', $item['price']);
@@ -235,11 +277,16 @@ class AquariumController extends Controller
             }
             $expired->delete();
 
+            // Het zeepaardje brengt hooguit eens per minuut een extra brokje. In de lokale demo met
+            // onbeperkt voer telt het brokje niet mee voor je voorraad, maar het zeepaardje komt wel.
             $foodAdded = 0;
+            $demoFood = $this->demoFoodAvailable() && $request->session()->get('aquarium.demo_food') === true;
             if (in_array('seahorse', $helpers, true)
-                && $user->food < User::DAILY_FOOD + 3
+                && ($demoFood || $user->food < User::DAILY_FOOD + 3)
                 && ($user->aquarium_seahorse_fed_at === null || $user->aquarium_seahorse_fed_at->lte(now()->subMinute()))) {
-                $user->food++;
+                if (! $demoFood) {
+                    $user->food++;
+                }
                 $foodAdded = 1;
                 $user->aquarium_seahorse_fed_at = now();
                 $user->save();
