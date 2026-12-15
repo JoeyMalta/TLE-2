@@ -20,7 +20,10 @@ if (widget) {
         login: 'Open Log in',
         aquarium: 'Open my aquarium',
         donation: 'Open the Store',
-        shop: 'Open the shop',
+        shop: 'Open the Store',
+        projects: 'Open Projects',
+        'profile-settings': 'Open Edit profile',
+        decor: 'Find tank decorations',
         contact: 'Contact support',
     };
 

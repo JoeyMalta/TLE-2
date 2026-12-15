@@ -1,5 +1,29 @@
 const answers = [
     {
+        link: 'donation',
+        keywords: ['how can i pay', 'how do i pay', 'payment methods', 'can i pay with', 'ideal', 'paypal', 'apple pay', 'credit card', 'hoe kan ik betalen', 'hoe betaal ik', 'betaalmethodes', 'betalingsmethoden', 'betaalwijze', 'betalen met'],
+        text: '1. Go to the Store and choose a sea animal or your own amount.\n2. At checkout choose iDEAL, PayPal, Apple Pay or card. This is a demo; no real charge is made.',
+        textNl: "1. Ga naar de Store en kies een dier of je eigen bedrag.\n2. Kies bij het afrekenen iDEAL, PayPal, Apple Pay of kaart. In deze demo wordt niets echt afgeschreven.",
+    },
+    {
+        link: 'projects',
+        keywords: ['where does my money go', 'where does my donation go', 'what does my donation pay for', 'donation impact', 'waar gaat mijn geld heen', 'waar gaat mijn donatie heen', 'waar gaat mijn donatie naartoe', 'wat gebeurt er met mijn donatie', 'schoonmaakprojecten', 'cleanup projects'],
+        text: 'Your donation supports removing plastic from oceans and rivers. Open Projects to see examples of the cleanup work. The digital animal is a thank-you, not a real animal purchase.',
+        textNl: "Je donatie ondersteunt het opruimen van plastic uit oceanen en rivieren. Bekijk bij Projects voorbeelden van het schoonmaakwerk. Het digitale dier is een bedankje, geen echt dier.",
+    },
+    {
+        link: 'profile-settings',
+        keywords: ['delete my account', 'delete account', 'remove my account', 'account verwijderen', 'verwijder mijn account', 'mijn account wissen', 'account wissen', 'hoe verwijder ik mijn account'],
+        text: 'Log in and open Edit profile. At the bottom, choose Delete account only if you really want to remove your account and its aquarium. Gary cannot do that for you.',
+        textNl: "Log in en open Edit profile. Kies onderaan Delete account alleen als je je account én aquarium echt wilt verwijderen. Gary kan dit niet namens je doen.",
+    },
+    {
+        link: 'decor',
+        keywords: ['tank decorations', 'buy decorations', 'decorate my tank', 'decorate aquarium', 'place decorations', 'decoration', 'decorations', 'what can i do with aquarium coins', 'wat kan ik met munten', 'waarvoor zijn munten', 'waar kan ik munten aan uitgeven', 'aquarium versieren', 'aquarium inrichten', 'decoratie kopen', 'decoratie plaatsen', 'decoraties', 'decoratie'],
+        text: 'Use coins to buy a decoration in Store → Tank decorations. Then open Egg & decor → My decorations in your aquarium, pick a spot and choose Save spot. You can also save 500 coins for a helper.',
+        textNl: "Koop decoratie met munten via Store → Tank decorations. Open daarna in je aquarium Egg & decor → My decorations, kies een plek en klik op Save spot. Je kunt ook 500 munten sparen voor een helper.",
+    },
+    {
         link: 'contact',
         keywords: ['bon kwijt', 'kwijtgeraakte bon', 'receipt again', 'download again', 'lost receipt', 'oude bon', 'vorige donatie bon', 'bon opnieuw', 'bon nog een keer', 'kwijt bon'],
         text: 'Already closed the thank-you page? Donation history shows your past donations, but there is no PDF button there yet. Use Contact support to ask for a copy.',
@@ -19,7 +43,7 @@ const answers = [
     },
     {
         link: 'login',
-        keywords: ['geen code', 'code niet ontvangen', 'code komt niet', 'no code', 'no email', 'geen mail', 'code werkt niet', 'invalid code', 'expired code', 'code verlopen', 'code ontvangen', 'code not working'],
+        keywords: ['geen code', 'code niet ontvangen', 'code komt niet', 'no code', 'no email', 'didn t get a code', 'didnt get a code', 'haven t received my code', 'did not receive my code', 'code niet gekregen', 'ik krijg geen code', 'geen mail', 'code werkt niet', 'invalid code', 'expired code', 'code verlopen', 'code ontvangen', 'code not working'],
         text: '1. On Check your email, check that the address is right and look in your spam folder. In the demo, the code is shown in a Demo box on that page.\n2. Click No code? Send a new one. Use the newest six-digit code within 10 minutes.',
         textNl: "1. Controleer op Check your email of je e-mailadres klopt en kijk in je spammap. In de demo staat de code op die pagina in het vak Demo.\n2. Klik op No code? Send a new one en gebruik de nieuwste zescijferige code binnen 10 minuten.",
     },
@@ -61,13 +85,13 @@ const answers = [
     },
     {
         link: 'donation',
-        keywords: ['doneren', 'donate', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
+        keywords: ['doneren', 'doneer', 'hoe doneer ik', 'donate', 'donating', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
         text: '1. Open the Store. Choose a sea animal, or select Donate to choose your own amount.\n2. Follow the checkout steps. You can donate without an account.',
         textNl: "1. Open de Store. Kies een zeedier of kies Donate om zelf een bedrag in te vullen.\n2. Volg de betaalstappen. Je hebt geen account nodig.",
     },
     {
         link: 'profile',
-        keywords: ['profile', 'my profile', 'edit profile', 'profile settings', 'profile picture', 'change email', 'change my email', 'change my name', 'profiel', 'mijn profiel', 'profiel aanpassen', 'profielfoto', 'naam veranderen', 'e mail wijzigen'],
+        keywords: ['profile', 'my profile', 'edit profile', 'profile settings', 'profile picture', 'change email', 'change my email', 'change my name', 'profiel', 'mijn profiel', 'profiel aanpassen', 'profielfoto', 'naam veranderen', 'naam wijzigen', 'e mail wijzigen', 'email aanpassen', 'naam of email', 'name or email', 'change my email address', 'change my name or email'],
         text: '1. If you are not signed in, open Log in and use the code from your email.\n2. Select Profile in the menu. It shows your details and aquarium.\n3. To edit your details, click the pencil next to your profile picture.',
         textNl: '1. Nog niet ingelogd? Open Log in en gebruik de code uit je e-mail.\n2. Ga in het menu naar Profile. Daar vind je je gegevens en je aquarium.\n3. Klik op het potlood naast je profielfoto om je gegevens aan te passen.',
     },
@@ -141,7 +165,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         };
     }
 
-    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneer|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast|betalen|betaal|betaalmethodes|betalingsmethoden|betaalwijze|verwijderen|verwijder|wissen|versieren|inrichten|decoratie|decoraties|schoonmaakprojecten|gekregen)\b/.test(words);
     const lang = dutch ? 'nl' : 'en';
     const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
 
@@ -151,7 +175,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
 
     const haystack = ` ${words} `;
     if (/\b(bon|bonnetje|factuur|receipt|donatiebewijs)\b/.test(words)
-        && /\b(kwijt|lost|verloren|opnieuw)\b/.test(words)) return localize(answers[0]);
+        && /\b(kwijt|lost|verloren|opnieuw)\b/.test(words)) return localize(answers.find(answer => answer.keywords.includes('bon kwijt')));
 
     let best = fallback;
     let score = 0;

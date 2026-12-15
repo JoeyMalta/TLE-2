@@ -105,3 +105,43 @@ test('understands real login questions in English and Dutch', () => {
     assert.equal(nl.link, 'login');
     assert.equal(nl.lang, 'nl');
 });
+
+test('answers everyday FAQs in Dutch and English with the right next step', () => {
+    const examples = [
+        ['hoe doneer ik?', 'nl', 'donation', /Open de Store/],
+        ['How do I donate?', 'en', 'donation', /Open the Store/],
+        ['hoe log ik in?', 'nl', 'login', /zescijferige code/],
+        ['How do I log in?', 'en', 'login', /six-digit code/],
+        ['hoe log ik uit', 'nl', null, /rechtsboven op Log out/],
+        ['How do I log out?', 'en', null, /top right/],
+        ['Ik heb mijn code niet gekregen', 'nl', 'login', /Send a new one/],
+        ["I didn't get a code", 'en', 'login', /Send a new one/],
+        ['Kan ik doneren zonder account?', 'nl', 'donation', /geen account/],
+        ['Can I donate without an account?', 'en', 'donation', /without an account/],
+        ['Hoe kan ik betalen?', 'nl', 'donation', /iDEAL/],
+        ['How can I pay?', 'en', 'donation', /iDEAL/],
+        ['Waar gaat mijn donatie heen?', 'nl', 'projects', /opruimen van plastic/],
+        ['Where does my money go?', 'en', 'projects', /removing plastic/],
+        ['Hoe download ik mijn donatiebewijs?', 'nl', 'receipt', /bedankpagina/],
+        ['Where can I find my receipt?', 'en', 'receipt', /Download/],
+        ['Waar vind ik mijn oude donaties?', 'nl', 'history', /Donation history/],
+        ['Where can I see my past donations?', 'en', 'history', /Donation history/],
+        ['Hoe wijzig ik mijn naam of email?', 'nl', 'profile', /potlood/],
+        ['How do I change my name or email?', 'en', 'profile', /pencil/],
+        ['Hoe verwijder ik mijn account?', 'nl', 'profile-settings', /Delete account/],
+        ['How do I delete my account?', 'en', 'profile-settings', /Delete account/],
+        ['Hoe voer ik mijn vis?', 'nl', 'aquarium', /Drop food/],
+        ['How do I feed my fish?', 'en', 'aquarium', /Drop food/],
+        ['Wat kan ik met munten?', 'nl', 'decor', /Save spot/],
+        ['What can I do with aquarium coins?', 'en', 'decor', /Save spot/],
+        ['Hoe open ik het ei?', 'nl', 'aquarium', /500 munten/],
+        ['How do I hatch the egg?', 'en', 'aquarium', /500 tank coins/],
+    ];
+
+    for (const [question, language, link, message] of examples) {
+        const answer = answerHelpQuestion(question);
+        assert.equal(answer.lang, language, question);
+        assert.equal(answer.link, link, question);
+        assert.match(answer.text, message, question);
+    }
+});
