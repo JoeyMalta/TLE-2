@@ -67,3 +67,10 @@ test('opens the profile for a short request without stealing more specific topic
     assert.match(answerHelpQuestion('mijn profiel').text, /potlood/);
     assert.equal(answerHelpQuestion('where is my receipt in my profile').link, 'receipt');
 });
+
+test('routes donations to the store and explains logout on desktop and mobile', () => {
+    assert.match(answerHelpQuestion('Where can I donate?').text, /Open the Store/);
+    assert.match(answerHelpQuestion('Hoe kan ik doneren?').text, /Open de Store/);
+    assert.match(answerHelpQuestion('How do I log out?').text, /top right/);
+    assert.match(answerHelpQuestion('Hoe kan ik uitloggen?').text, /op het menu/);
+});

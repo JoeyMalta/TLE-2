@@ -62,8 +62,8 @@ const answers = [
     {
         link: 'donation',
         keywords: ['doneren', 'donate', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
-        text: '1. Open the donation form and choose an amount. You do not have to adopt an animal or create an account.\n2. If you donate as a guest, enter your name and email during checkout. This demo does not charge real money.',
-        textNl: "1. Open het donatieformulier en kies een bedrag. Een dier adopteren of een account maken hoeft niet.\n2. Doneer je als gast? Vul dan je naam en e-mailadres in. In deze demo wordt geen echt geld afgeschreven.",
+        text: '1. Open the Store. Choose a sea animal, or select Donate to choose your own amount.\n2. Follow the checkout steps. You can donate without an account.',
+        textNl: "1. Open de Store. Kies een zeedier of kies Donate om zelf een bedrag in te vullen.\n2. Volg de betaalstappen. Je hebt geen account nodig.",
     },
     {
         link: 'profile',
@@ -92,6 +92,17 @@ export function answerHelpQuestion(question, previousLang = 'en') {
             text: helpLang === 'nl'
                 ? 'Waar heb je hulp bij? Probeer: "Ik krijg geen inlogcode", "Waar is mijn bon?" of "Hoe voer ik mijn vis?"'
                 : 'What do you need help with? Try "I did not get my login code", "Where is my receipt?" or "How do I feed my fish?"',
+        };
+    }
+
+    if (/\b(log\s*out|logout|sign\s*out|signout|uitloggen|uitlog|log uit|log ik uit|afmelden)\b/.test(words)) {
+        const lang = /\b(uitloggen|uitlog|log uit|log ik uit|afmelden|hoe|waar)\b/.test(words) ? 'nl' : 'en';
+        return {
+            lang,
+            text: lang === 'nl'
+                ? "Op desktop: klik rechtsboven op Log out.\nOp mobiel: tik linksboven op het menu en kies Log out.\nZie je alleen Log in? Dan ben je al uitgelogd."
+                : "On desktop: click Log out at the top right.\nOn mobile: open the menu at the top left and choose Log out.\nIf you only see Log in, you are already logged out.",
+            link: null,
         };
     }
 

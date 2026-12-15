@@ -26,7 +26,7 @@
 
     <div class="max-w-3xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-4 p-4 pb-10">
         {{-- doneren zonder diertje --}}
-        <x-shop-card :href="route('payment')" :image="asset('images/coin.png')" name="Donate" price="Choose an amount"/>
+        <x-shop-card :href="route('payment', request()->only('amount'))" :image="asset('images/coin.png')" name="Donate" price="Choose an amount"/>
 
         @foreach ($items as $item)
             <x-shop-card :href="route('adopt', $item)"
