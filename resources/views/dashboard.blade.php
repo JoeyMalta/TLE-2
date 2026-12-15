@@ -111,7 +111,7 @@
 
         {{-- het spelletje: dagelijks voer, voeren en het ei. Geen gokken: je ziet wat er in het ei zit. --}}
         @if ($animals->isNotEmpty())
-            <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white/90 rounded-md p-3 text-[#003755] cursor-default"
+            <div class="absolute bottom-6 left-6 z-20 w-64 max-w-[calc(100%-6.5rem)] bg-white rounded-md p-3 text-[#003755] cursor-default"
                  x-on:click.stop>
                 {{-- voer: elke dag nieuw --}}
                 <div class="flex items-center justify-between gap-2">
@@ -203,10 +203,11 @@
             // je voer van vandaag ophalen
             voerOphalen() {
                 this.post('{{ route('aquarium.daily-food') }}').then(data => {
+                    if (!Number.isInteger(data.food)) throw new Error('Food not available.');
                     this.food = data.food;
                     this.opgehaald = true;
                     this.melding = '';
-                });
+                }).catch(() => { this.melding = 'Could not collect food. Try again.'; });
             },
 
             nieuwVoer(x, y) {
@@ -224,26 +225,32 @@
 
                 this.post('{{ route('aquarium.feed') }}').then(data => {
                     // de server zegt nee (bijvoorbeeld in een ander tabblad al gevoerd)
+                    if (!Number.isInteger(data.food)) throw new Error('Food not available.');
                     if (data.message) {
                         this.food = data.food;
                         this.melding = data.message;
                         return;
                     }
 
-                    this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0 });
+                    this.voer.push({ id: ++this.teller, x: x, y: y, vis: null, opBodem: 0, pellet: data.pellet });
 
                     // de spel-loop draait alleen als er voer in de tank ligt
                     if (! this.loop) {
                         this.loop = setInterval(() => this.tik(), 100);
                     }
+                }).catch(() => {
+                    this.food++;
+                    this.melding = 'Could not drop food. Try again.';
                 });
             },
 
             // POST naar de server (met het csrf-token), geeft de json terug
-            post(url) {
+            post(url, data) {
                 return fetch(url, {
                     method: 'POST',
+                    body: data ? JSON.stringify(data) : null,
                     headers: {
+                        'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                         'Accept': 'application/json',
                     },
@@ -336,7 +343,11 @@
                 window.dispatchEvent(new CustomEvent('klaar', {detail: {vis: dier.nr}}));
 
                 // Verhoog het aantal keer dat dit diertje gevoerd is
-                this.post(dier.feedUrl).catch(() => { this.melding = 'Feeding count could not be updated.'; });
+                this.post(dier.feedUrl, { pellet: brokje.pellet }).then(data => {
+                    if (!Number.isInteger(data.amount_fed)) throw new Error('Feeding not counted.');
+                    const pet = Alpine.$data(dier.el);
+                    pet.amountFed = Math.max(pet.amountFed, data.amount_fed);
+                }).catch(() => { this.melding = 'Feeding count could not be updated.'; });
 
                 // even later laat hij een munt vallen
                 const x = dier.x / tank.width * 100;

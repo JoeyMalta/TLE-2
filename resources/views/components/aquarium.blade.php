@@ -19,8 +19,10 @@
             naarRechts: false,
             // aan het jagen op een brokje voer
             eet: false,
-            // heel even groter als hij iets opeet
-            smul: false,
+            amountFed: {{ (int) $animal->amount_fed }},
+            get size() {
+                return 56 + Math.min(this.amountFed, 12) * 6;
+            },
             swim() {
                 if (this.paused || this.eet) return;
                 this.duration = 7000 + Math.floor(Math.random() * 5000);
@@ -46,8 +48,7 @@
                 if (doel.vis !== {{ $loop->index }}) return;
 
                 this.eet = false;
-                this.smul = true;
-                setTimeout(() => this.smul = false, 300);
+
                 setTimeout(() => this.swim(), 1500);
             },
             stop() {
@@ -70,16 +71,18 @@
         :class="eet ? 'ease-linear' : 'ease-in-out'"
         class="absolute z-0 transition-all"
     >
-        <button type="button" x-on:click="stop()" class="flex flex-col items-center"
+        <button type="button" x-on:click.stop="stop()" class="flex flex-col items-center"
                 aria-label="{{ $animal->pet_name ?? $animal->item->name }}">
-            <span class="block transition-transform duration-300" :class="smul && 'scale-125'">
+            <span class="block">
                 {{-- speciaal diertje uit het ei krijgt een gouden gloed --}}
                 <img
-                    class="w-24 md:w-32 h-auto transition-transform duration-500 {{ $animal->item->is_limited ? 'drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]' : '' }}"
+                    class="h-auto transition-[width] duration-500 {{ $animal->item->is_limited ? 'drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]' : '' }}"
                     :class="naarRechts && '-scale-x-100'"
+                    :style="{ width: size + 'px' }"
                     src="{{ asset($animal->item->image ?? 'images/jellyfish.png') }}" alt="{{ $animal->item->name }}">
             </span>
-            <span x-cloak x-show="paused" x-transition
+        </button>
+        <span x-cloak x-show="paused" x-transition
                   class="mt-1 px-2 py-2 rounded-sm bg-white/90 text-[#003755] text-sm whitespace-nowrap flex flex-col items-center">
                 <span class="font-semibold">{{ $animal->pet_name ?? $animal->item->name }}</span>
                 @if ($animal->pet_name)
@@ -88,8 +91,6 @@
 
                 <a href="{{ route('aquarium.show', $animal) }}"
                    class="mt-1 underline font-semibold hover:text-[#01CBE1]">View details</a>
-            </span>
-
-        </button>
+        </span>
     </div>
 @endforeach

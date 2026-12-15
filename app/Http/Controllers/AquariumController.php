@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AquariumItem;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 // Het spelletje in je aquarium, zonder gokken (feedback iO 08-12):
 // 1. elke dag haal je voer op,
@@ -32,17 +34,19 @@ class AquariumController extends Controller
     {
         $user = $request->user();
 
-        if ($user->food < 1) {
+        if (! $user->newQuery()->whereKey($user->id)->where('food', '>', 0)->decrement('food')) {
             return response()->json([
                 'message' => 'No food left. Come back tomorrow!',
                 'food' => 0,
             ], 422);
         }
 
-        $user->decrement('food');
         $user->increment('coins_waiting');
 
-        return response()->json(['food' => $user->food]);
+        $pellet = (string) Str::uuid();
+        Cache::put("aquarium-pellet:{$user->id}:{$pellet}", true, now()->addMinutes(2));
+
+        return response()->json(['food' => $user->fresh()->food, 'pellet' => $pellet]);
     }
 
     // Je klikt op een munt in je aquarium: één munt erbij.
@@ -127,11 +131,14 @@ class AquariumController extends Controller
         // Zoek het diertje in het aquarium van de ingelogde gebruiker.
         abort_unless($aquariumItem->user_id === $request->user()->id && $aquariumItem->in_tank, 404);
 
-        // Verhoog het aantal keer dat het diertje gevoerd is.
-        $aquariumItem->increment('amount_fed');
+        $data = $request->validate(['pellet' => ['required', 'uuid']]);
+        $key = "aquarium-pellet:{$request->user()->id}:{$data['pellet']}";
 
-        return response()->json([
-            'amount_fed' => $aquariumItem->amount_fed
-        ]);
+        return Cache::lock("{$key}:lock", 5)->get(function () use ($key, $aquariumItem) {
+            abort_unless(Cache::pull($key), 422, 'This food was already eaten or expired.');
+            $aquariumItem->increment('amount_fed');
+
+            return response()->json(['amount_fed' => (int) $aquariumItem->fresh()->amount_fed]);
+        }) ?: response()->json(['message' => 'This food is already being counted.'], 409);
     }
 }
