@@ -79,11 +79,45 @@ const fallback = {
     textNl: "Daar weet ik het antwoord nog niet op. Je kunt me vragen naar je inlogcode, je donatiebewijs of je aquarium. Voor iets anders kun je de helpdesk gebruiken.",
 };
 
+const spellingAliases = new Map([
+    ['donat', 'donate'], ['loggin', 'login'], ['inloggn', 'inloggen'],
+    ['uitlogen', 'uitloggen'], ['recepit', 'receipt'], ['aquaruim', 'aquarium'],
+]);
+const typoWords = [
+    'inloggen', 'uitloggen', 'inlogcode', 'login', 'logout', 'receipt', 'bonnetje', 'factuur',
+    'doneren', 'donatie', 'donate', 'aquarium', 'aquariumdieren', 'voeren', 'feeding', 'adopteren',
+    'profiel', 'profile', 'wachtwoord', 'password', 'support', 'helpdesk',
+];
+const knownWords = new Set(answers.flatMap(answer => answer.keywords.flatMap(keyword => keyword.split(' '))));
+
+function oneEditAway(left, right) {
+    if (Math.abs(left.length - right.length) > 1) return false;
+    let i = 0;
+    while (i < left.length && i < right.length && left[i] === right[i]) i++;
+    if (left.length === right.length) {
+        return left.slice(i + 1) === right.slice(i + 1)
+            || (left[i] === right[i + 1] && left[i + 1] === right[i] && left.slice(i + 2) === right.slice(i + 2));
+    }
+    const [longer, shorter] = left.length > right.length ? [left, right] : [right, left];
+    return longer.slice(i + 1) === shorter.slice(i);
+}
+
+function fixHelpTypos(words) {
+    return words.split(' ').map(word => {
+        if (word.length < 4 || knownWords.has(word) || typoWords.includes(word)) return word;
+        if (spellingAliases.has(word)) return spellingAliases.get(word);
+        const matches = typoWords.filter(keyword => oneEditAway(word, keyword));
+        return matches.length === 1 ? matches[0] : word;
+    }).join(' ');
+}
+
 export function answerHelpQuestion(question, previousLang = 'en') {
-    const words = question.toLowerCase().normalize('NFD')
+    const normalized = question.toLowerCase().normalize('NFD')
         .replace(/\p{M}/gu, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
+    if (normalized === 'roel') return { link: null, lang: 'nl', text: 'Hoi Roel :)' };
+    const words = fixHelpTypos(normalized);
     if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?)$/.test(words)) {
         const helpLang = words === 'help' ? previousLang : /^(hulp|help mij|kun je)/.test(words) ? 'nl' : 'en';
         return {
