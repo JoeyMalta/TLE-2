@@ -38,15 +38,15 @@ class AquariumEconomyTest extends TestCase
         $this->actingAs($owner);
         $pet = $this->pet($owner, 3);
 
-        $coin = $this->feedPet($pet, 'guppy', 4, ['type' => 'coin', 'value' => 1]);
+        $coin = $this->feedPet($pet, 'guppy', 4, ['type' => 'shell', 'value' => 1]);
         $this->postJson(route('aquarium.coin'), ['reward_id' => $coin])->assertOk()->assertJson(['coins' => 25]);
 
-        $diamond = $this->feedPet($pet, 'adult', 5, ['type' => 'diamond', 'value' => 10]);
+        $diamond = $this->feedPet($pet, 'adult', 5, ['type' => 'seaglass', 'value' => 10]);
         $this->postJson(route('aquarium.coin'), ['reward_id' => $diamond])->assertOk()->assertJson(['coins' => 35]);
         $this->feedPet($pet, 'adult', 6, null);
 
         $pet->update(['amount_fed' => 14]);
-        $shakti = $this->feedPet($pet, 'elder', 15, ['type' => 'shakti', 'value' => 50]);
+        $shakti = $this->feedPet($pet, 'elder', 15, ['type' => 'pearl', 'value' => 50]);
         $this->postJson(route('aquarium.coin'), ['reward_id' => $shakti])->assertOk()->assertJson(['coins' => 85]);
         $this->feedPet($pet, 'elder', 16, null);
     }
@@ -172,5 +172,56 @@ class AquariumEconomyTest extends TestCase
         $this->assertSame('guppy', \App\Models\AquariumItem::stageFor(4));
         $this->assertSame('adult', \App\Models\AquariumItem::stageFor(5));
         $this->assertSame('elder', \App\Models\AquariumItem::stageFor(15));
+    }
+
+    public function test_litter_floats_by_now_and_then_and_cleaning_it_up_pays_reef_points(): void
+    {
+        $owner = User::factory()->create(['coins' => 0]);
+        $this->actingAs($owner);
+        $this->pet($owner);
+
+        $litter = $this->postJson(route('aquarium.litter'))->assertOk()->json('litter');
+        $this->assertContains($litter['type'], ['bottle', 'can', 'bag']);
+        $this->assertSame(\App\Http\Controllers\AquariumController::LITTER_VALUE, $litter['value']);
+
+        // meteen nog een keer vragen levert niets op: er zit een wachttijd op
+        $this->postJson(route('aquarium.litter'))->assertOk()->assertJson(['litter' => null]);
+
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $litter['id']])
+            ->assertOk()->assertJson(['coins' => \App\Http\Controllers\AquariumController::LITTER_VALUE]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $litter['id']])->assertNotFound();
+    }
+
+    public function test_litter_has_a_daily_limit_and_needs_animals(): void
+    {
+        $empty = User::factory()->create();
+        $this->actingAs($empty)->postJson(route('aquarium.litter'))->assertNotFound();
+
+        $owner = User::factory()->create();
+        $this->actingAs($owner);
+        $this->pet($owner);
+        \Illuminate\Support\Facades\Cache::put(
+            "aquarium-litter-count:{$owner->id}:".today()->toDateString(),
+            \App\Http\Controllers\AquariumController::LITTER_PER_DAY,
+            now()->endOfDay(),
+        );
+        $this->postJson(route('aquarium.litter'))->assertOk()->assertJson(['litter' => null]);
+    }
+
+    public function test_seahorse_still_brings_a_pellet_in_the_local_demo_with_unlimited_food(): void
+    {
+        $this->app['env'] = 'local';
+        config(['app.aquarium_demo_feed' => true]);
+        // buiten 'testing' slaat Laravel de csrf-check niet meer over
+        $this->withoutMiddleware(array_filter([
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+            \Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class,
+            'Illuminate\\Foundation\\Http\\Middleware\\PreventRequestForgery',
+        ], 'class_exists'));
+        $user = User::factory()->create(['food' => 20, 'aquarium_helpers' => ['seahorse']]);
+
+        $this->actingAs($user)->withSession(['aquarium.demo_food' => true])
+            ->postJson(route('aquarium.helpers.status'))->assertOk()->assertJson(['food' => 20, 'food_added' => 1]);
+        $this->postJson(route('aquarium.helpers.status'))->assertOk()->assertJson(['food_added' => 0]);
     }
 }

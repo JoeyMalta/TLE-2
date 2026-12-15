@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function () {
     // throttle:max,minuten,naam: met een eigen naam telt elke route apart. Zonder naam delen alle routes één teller.
     Route::post('/aquarium/coin', [AquariumController::class, 'coin'])->middleware('throttle:60,1,coin')->name('aquarium.coin');
     // dagelijks voer ophalen, voer geven en het ei openen (zonder gokken, zie AquariumController)
+    // af en toe drijft er afval door je tank; opruimen geeft Reef Points (de server bepaalt hoe vaak)
+    Route::post('/aquarium/litter', [AquariumController::class, 'litter'])->middleware('throttle:6,1,litter')->name('aquarium.litter');
     Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
     Route::post('/aquarium/demo-food', [AquariumController::class, 'demoFood'])->middleware('throttle:10,1,demo-food')->name('aquarium.demo-food');
