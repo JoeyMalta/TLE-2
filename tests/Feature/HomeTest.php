@@ -125,4 +125,24 @@ class HomeTest extends TestCase
         $this->actingAs(User::factory()->create())->get('/')->assertOk()
             ->assertDontSee('Thank you for your donation');
     }
+
+    public function test_ingelogde_supporter_ziet_eigen_impact_in_flessen(): void
+    {
+        $user = User::factory()->create();
+        Donation::factory()->create(['user_id' => $user->id, 'amount' => 20, 'status' => 'betaald']);
+        Donation::factory()->create(['user_id' => $user->id, 'amount' => 10, 'status' => 'betaald']);
+        Donation::factory()->create(['user_id' => $user->id, 'amount' => 99, 'status' => 'mislukt']);
+
+        $this->actingAs($user)->get('/')->assertOk()
+            ->assertSee('Your impact')
+            ->assertSee('You helped clean up ≈ 30 plastic bottles');
+
+        $this->actingAs($user)->get(route('donations.index'))->assertOk()
+            ->assertSee('You helped clean up ≈ 30 plastic bottles');
+    }
+
+    public function test_gast_ziet_geen_persoonlijke_impact(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('Your impact');
+    }
 }

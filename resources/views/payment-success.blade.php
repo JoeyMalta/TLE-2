@@ -22,6 +22,7 @@
             <p class="mt-3 px-4 text-lg">Your €{{ $amount }} cleans up about {{ number_format($flessen, 0, ',', '.') }} plastic {{ $flessen === 1 ? 'bottle' : 'bottles' }} from oceans and rivers.</p>
             <p class="mt-1 px-4 text-sm">Estimate: €1 ≈ {{ config('impact.bottles_per_euro') }} plastic bottle (example figure)</p>
         @endif
+        <x-my-impact class="mt-6 mx-4 sm:mx-auto sm:max-w-md" />
 
     </section>
 

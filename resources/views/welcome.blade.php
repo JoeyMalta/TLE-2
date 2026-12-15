@@ -99,6 +99,7 @@
                 </div>
             </div>
             <p class="mt-2 text-sm text-[#003755]">Estimate: €1 ≈ {{ $flessenPerEuro }} plastic {{ $flessenPerEuro == 1 ? 'bottle' : 'bottles' }} (example figure)</p>
+            <x-my-impact class="mt-6 w-full max-w-xl" />
         </div>
     </section>
 

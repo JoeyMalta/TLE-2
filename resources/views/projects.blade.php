@@ -28,9 +28,15 @@
                     <p class="mt-1 text-gray-700">{{ $project['description'] }}</p>
 
                     <h3 class="mt-3 text-sm font-bold uppercase tracking-wide text-[#00707E]">How you help</h3>
-                    <p class="mt-1 flex-1 text-gray-700">Adopt an animal in the Store. Your money pays for cleanups, research and the technology that catches plastic.</p>
+                    <p class="mt-1 text-gray-700">Adopt an animal in the Store. Your money pays for cleanups, research and the technology that catches plastic.</p>
+                    <ul class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+                        @foreach ([5, 10, 25] as $euro)
+                            <li class="rounded-md bg-[#E6FAFC] p-2 text-[#003755]"><span class="block font-bold">€{{ $euro }}</span>≈ {{ $euro * config('impact.bottles_per_euro') }} bottles</li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-1 text-xs text-gray-500">Estimate: €1 ≈ {{ config('impact.bottles_per_euro') }} plastic bottle (example figure)</p>
 
-                    <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                    <div class="mt-auto pt-5 flex flex-col sm:flex-row gap-3">
                         <a href="{{ route('shop') }}"
                            class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#FF6B35] hover:bg-[#ff8053] px-5 font-bold text-[#002133] shadow-md transition-colors">
                             Help this cause

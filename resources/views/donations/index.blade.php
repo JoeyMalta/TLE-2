@@ -7,6 +7,8 @@
             {{ $yearlyDonations->total_count }} {{ Str::plural('donation', $yearlyDonations->total_count) }} in the last year. This was a total of €{{ $yearlyDonations->total_amount }}
         </p>
 
+        <x-my-impact class="mt-6" />
+
         @forelse ($donations as $donation)
             <div class="mt-4 bg-white rounded-md p-4 flex items-center gap-4">
                 <div class="size-14 shrink-0 rounded-full border border-gray-300 bg-[#E1EEF5] flex items-center justify-center overflow-hidden">
