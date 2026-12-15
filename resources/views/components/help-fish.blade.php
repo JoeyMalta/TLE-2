@@ -65,7 +65,7 @@
             @endauth
             <a href="{{ route('dashboard') }}" data-help-link="aquarium"></a>
             <a href="{{ route('donations.index') }}" data-help-link="history"></a>
-            <a href="{{ route('payment') }}" data-help-link="donation"></a>
+            <a href="{{ route('shop') }}" data-help-link="donation"></a>
             <a href="{{ route('shop') }}" data-help-link="shop"></a>
         </div>
     </section>

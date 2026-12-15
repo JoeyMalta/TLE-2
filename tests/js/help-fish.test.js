@@ -67,3 +67,31 @@ test('opens the profile for a short request without stealing more specific topic
     assert.match(answerHelpQuestion('mijn profiel').text, /potlood/);
     assert.equal(answerHelpQuestion('where is my receipt in my profile').link, 'receipt');
 });
+
+test('routes donations to the store and explains logout on desktop and mobile', () => {
+    assert.match(answerHelpQuestion('Where can I donate?').text, /Open the Store/);
+    assert.match(answerHelpQuestion('Hoe kan ik doneren?').text, /Open de Store/);
+    assert.match(answerHelpQuestion('How do I log out?').text, /top right/);
+    assert.match(answerHelpQuestion('Hoe kan ik uitloggen?').text, /op het menu/);
+});
+
+test('understands small typos without inventing an answer', () => {
+    assert.match(answerHelpQuestion('Hoe kan ik uitlogen?').text, /Log out/);
+    assert.match(answerHelpQuestion('Can I donat?').text, /Store/);
+    assert.equal(answerHelpQuestion('Where is my recepit?').link, 'receipt');
+    assert.equal(answerHelpQuestion('Hoe werkt mijn aquaruim?').link, 'aquarium');
+    assert.equal(answerHelpQuestion('penguin sandwich').link, 'contact');
+});
+
+test('says hello when the only message is Roel', () => {
+    assert.deepEqual(answerHelpQuestion(' Roel '), { link: null, lang: 'nl', text: 'Hoi Roel :)' });
+});
+
+
+test('asks what help is needed after a greeting and a general request', () => {
+    const nl = answerHelpQuestion('hallo ik heb hulp nodig');
+    assert.match(nl.text, /Waar heb je hulp bij/);
+    assert.equal(nl.link, null);
+    assert.match(answerHelpQuestion('Hello Gary, I need some help').text, /What do you need help with/);
+    assert.equal(answerHelpQuestion('Hallo, waar is mijn bon?').link, 'receipt');
+});

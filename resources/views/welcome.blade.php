@@ -81,7 +81,7 @@
                 <p class="text-[#003755]">Slide to clean the ocean</p>
                 <p id="ba-info">{{ number_format($schoon, 2, ',', '.') }}% of the ocean is already clean. Drag the line
                     to the left to see what it costs to clean more.</p>
-                <a id="ba-donate" href="{{ route('payment') }}"
+                <a id="ba-donate" href="{{ route('shop') }}"
                    class="hidden mt-3 inline-block bg-[#003755] hover:bg-[#002133] text-white py-2 px-4">Donate this
                     amount</a>
             </div>
@@ -209,7 +209,7 @@
 
         // je kan maximaal €10.000 per keer doneren
         const bedrag = Math.min(kosten, 10000);
-        donate.href = `{{ route('payment') }}?amount=${bedrag}`;
+        donate.href = `{{ route('shop') }}?amount=${bedrag}`;
         donate.textContent = kosten > 10000 ? 'Donate €10.000 (max per donation)' : `Donate €${bedrag.toLocaleString('nl-NL')}`;
         donate.classList.remove('hidden');
     });</script>

@@ -62,8 +62,8 @@ const answers = [
     {
         link: 'donation',
         keywords: ['doneren', 'donate', 'donation', 'donatie', 'betalen', 'betaling', 'payment', 'gast', 'guest', 'zonder account', 'without account', 'zonder diertje', 'without adopting'],
-        text: '1. Open the donation form and choose an amount. You do not have to adopt an animal or create an account.\n2. If you donate as a guest, enter your name and email during checkout. This demo does not charge real money.',
-        textNl: "1. Open het donatieformulier en kies een bedrag. Een dier adopteren of een account maken hoeft niet.\n2. Doneer je als gast? Vul dan je naam en e-mailadres in. In deze demo wordt geen echt geld afgeschreven.",
+        text: '1. Open the Store. Choose a sea animal, or select Donate to choose your own amount.\n2. Follow the checkout steps. You can donate without an account.',
+        textNl: "1. Open de Store. Kies een zeedier of kies Donate om zelf een bedrag in te vullen.\n2. Volg de betaalstappen. Je hebt geen account nodig.",
     },
     {
         link: 'profile',
@@ -79,19 +79,65 @@ const fallback = {
     textNl: "Daar weet ik het antwoord nog niet op. Je kunt me vragen naar je inlogcode, je donatiebewijs of je aquarium. Voor iets anders kun je de helpdesk gebruiken.",
 };
 
+const spellingAliases = new Map([
+    ['donat', 'donate'], ['loggin', 'login'], ['inloggn', 'inloggen'],
+    ['uitlogen', 'uitloggen'], ['recepit', 'receipt'], ['aquaruim', 'aquarium'],
+]);
+const typoWords = [
+    'inloggen', 'uitloggen', 'inlogcode', 'login', 'logout', 'receipt', 'bonnetje', 'factuur',
+    'doneren', 'donatie', 'donate', 'aquarium', 'aquariumdieren', 'voeren', 'feeding', 'adopteren',
+    'profiel', 'profile', 'wachtwoord', 'password', 'support', 'helpdesk',
+];
+const knownWords = new Set(answers.flatMap(answer => answer.keywords.flatMap(keyword => keyword.split(' '))));
+
+function oneEditAway(left, right) {
+    if (Math.abs(left.length - right.length) > 1) return false;
+    let i = 0;
+    while (i < left.length && i < right.length && left[i] === right[i]) i++;
+    if (left.length === right.length) {
+        return left.slice(i + 1) === right.slice(i + 1)
+            || (left[i] === right[i + 1] && left[i + 1] === right[i] && left.slice(i + 2) === right.slice(i + 2));
+    }
+    const [longer, shorter] = left.length > right.length ? [left, right] : [right, left];
+    return longer.slice(i + 1) === shorter.slice(i);
+}
+
+function fixHelpTypos(words) {
+    return words.split(' ').map(word => {
+        if (word.length < 4 || knownWords.has(word) || typoWords.includes(word)) return word;
+        if (spellingAliases.has(word)) return spellingAliases.get(word);
+        const matches = typoWords.filter(keyword => oneEditAway(word, keyword));
+        return matches.length === 1 ? matches[0] : word;
+    }).join(' ');
+}
+
 export function answerHelpQuestion(question, previousLang = 'en') {
-    const words = question.toLowerCase().normalize('NFD')
+    const normalized = question.toLowerCase().normalize('NFD')
         .replace(/\p{M}/gu, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
-    if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?)$/.test(words)) {
-        const helpLang = words === 'help' ? previousLang : /^(hulp|help mij|kun je)/.test(words) ? 'nl' : 'en';
+    if (normalized === 'roel') return { link: null, lang: 'nl', text: 'Hoi Roel :)' };
+    const words = fixHelpTypos(normalized);
+    const helpRequest = words.replace(/^(?:hoi|hallo|hi|hey|hello)(?: gary)? /, '');
+    if (/^(help(?: me)?|please help(?: me)?|hulp|help mij|kun je me helpen|can you help(?: me)?|ik heb (?:even )?hulp nodig|ik (?:wil|zoek) hulp|i (?:need|would like) (?:some )?help)$/.test(helpRequest)) {
+        const helpLang = helpRequest === 'help' ? previousLang : /^(hulp|help mij|kun je|ik )/.test(helpRequest) ? 'nl' : 'en';
         return {
             link: null,
             lang: helpLang,
             text: helpLang === 'nl'
                 ? 'Waar heb je hulp bij? Probeer: "Ik krijg geen inlogcode", "Waar is mijn bon?" of "Hoe voer ik mijn vis?"'
                 : 'What do you need help with? Try "I did not get my login code", "Where is my receipt?" or "How do I feed my fish?"',
+        };
+    }
+
+    if (/\b(log\s*out|logout|sign\s*out|signout|uitloggen|uitlog|log uit|log ik uit|afmelden)\b/.test(words)) {
+        const lang = /\b(uitloggen|uitlog|log uit|log ik uit|afmelden|hoe|waar)\b/.test(words) ? 'nl' : 'en';
+        return {
+            lang,
+            text: lang === 'nl'
+                ? "Op desktop: klik rechtsboven op Log out.\nOp mobiel: tik linksboven op het menu en kies Log out.\nZie je alleen Log in? Dan ben je al uitgelogd."
+                : "On desktop: click Log out at the top right.\nOn mobile: open the menu at the top left and choose Log out.\nIf you only see Log in, you are already logged out.",
+            link: null,
         };
     }
 

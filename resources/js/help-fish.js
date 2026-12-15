@@ -19,7 +19,7 @@ if (widget) {
         profile: 'Open Profile',
         login: 'Open Log in',
         aquarium: 'Open my aquarium',
-        donation: 'Open donation form',
+        donation: 'Open the Store',
         shop: 'Open the shop',
         contact: 'Contact support',
     };
