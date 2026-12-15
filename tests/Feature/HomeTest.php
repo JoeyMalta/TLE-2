@@ -17,7 +17,15 @@ class HomeTest extends TestCase
         Donation::factory()->create(['amount' => 300, 'status' => 'betaald']);
         Donation::factory()->create(['amount' => 999, 'status' => 'mislukt']);
 
-        $this->get('/')->assertOk()->assertSee('1.500 bottles/')->assertSee('How it works');
+        $this->get('/')->assertOk()->assertSee('1.500 plastic bottles cleaned up')->assertSee('How it works');
+    }
+
+    public function test_homepage_vertelt_wie_we_helpen_en_dat_het_cijfer_een_voorbeeld_is(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Who you help')
+            ->assertSee('cleans up the world')
+            ->assertSee('(example figure)');
     }
 
     public function test_footer_staat_op_de_homepage(): void
@@ -64,7 +72,7 @@ class HomeTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('data-start="75"', false)
             ->assertSee('data-goal="1000000"', false)
-            ->assertSee('1.000.000 bottles');
+            ->assertSee('goal 1.000.000');
     }
 
     public function test_bedrag_van_de_slider_staat_al_ingevuld_op_de_betaalpagina(): void

@@ -21,4 +21,13 @@ class ProjectPagesTest extends TestCase
 
         $this->get(route('projects.show', 99))->assertNotFound();
     }
+
+    public function test_projectkaartjes_laten_de_cause_en_hoe_je_helpt_zien(): void
+    {
+        $this->get(route('projects'))->assertOk()
+            ->assertSee('The cause')
+            ->assertSee('How you help')
+            ->assertSee('Help this cause')
+            ->assertSee('href="' . route('shop') . '"', false);
+    }
 }
