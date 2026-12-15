@@ -6,48 +6,44 @@ use App\Models\AquariumItem;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
-// Het spelletje in je aquarium, zonder gokken (feedback iO 08-12):
-// 1. elke dag haal je voer op,
-// 2. je geeft voer, het diertje eet het op en laat een munt vallen,
-// 3. met genoeg munten open je het ei. Je ziet vooraf welk diertje erin zit en het kost geen geld.
-// Voer en munten geven json terug, zo hoeft de pagina niet te herladen.
 class AquariumController extends Controller
 {
-    // Je voer van vandaag ophalen. Dat kan één keer per dag.
+    private const REWARD_SECONDS = 15;
+
     public function dailyFood(Request $request)
     {
-        $user = $request->user();
+        return DB::transaction(function () use ($request) {
+            $user = $this->lockedUser($request);
+            if (! $user->voerOpgehaald()) {
+                $user->food += User::DAILY_FOOD;
+                $user->food_claimed_on = today();
+                $user->save();
+            }
 
-        if (! $user->voerOpgehaald()) {
-            $user->food += User::DAILY_FOOD;
-            $user->food_claimed_on = today();
-            $user->save();
-        }
-
-        return response()->json(['food' => $user->food]);
+            return response()->json(['food' => (int) $user->food]);
+        }, 3);
     }
 
-    // Je laat een brokje voer in de tank vallen: één voer eraf, en straks mag je één munt opvangen.
+    // Dropping food does not pay out. Only a pet that actually eats it can create a reward.
     public function feed(Request $request)
     {
         $user = $request->user();
-
         $unlimited = $this->demoFoodAvailable() && $request->session()->get('aquarium.demo_food') === true;
-        if (! $unlimited && ! $user->newQuery()->whereKey($user->id)->where('food', '>', 0)->decrement('food')) {
+        if (! $unlimited && ! User::whereKey($user->id)->where('food', '>', 0)->decrement('food')) {
             return response()->json([
                 'message' => 'No food left. Come back tomorrow!',
                 'food' => 0,
             ], 422);
         }
 
-        $user->increment('coins_waiting');
-
         $pellet = (string) Str::uuid();
         Cache::put("aquarium-pellet:{$user->id}:{$pellet}", true, now()->addMinutes(2));
 
-        return response()->json(['food' => $user->fresh()->food, 'pellet' => $pellet]);
+        return response()->json(['food' => (int) $user->fresh()->food, 'pellet' => $pellet]);
     }
 
     public function demoFood(Request $request)
@@ -58,7 +54,7 @@ class AquariumController extends Controller
         $enabled = (bool) $data['enabled'];
         $request->session()->put('aquarium.demo_food', $enabled);
 
-        return response()->json(['enabled' => $enabled, 'food' => $request->user()->food]);
+        return response()->json(['enabled' => $enabled, 'food' => (int) $request->user()->food]);
     }
 
     private function demoFoodAvailable(): bool
@@ -66,96 +62,195 @@ class AquariumController extends Controller
         return app()->environment('local') && config('app.aquarium_demo_feed') === true;
     }
 
-    // Je klikt op een munt in je aquarium: één munt erbij.
-    // Alleen voor voer dat je echt gegeven hebt, zo kan je niet eindeloos munten pakken.
-    public function coin(Request $request)
+    public function recordFeeding(Request $request, AquariumItem $aquariumItem)
     {
-        $user = $request->user();
+        abort_unless($aquariumItem->user_id === $request->user()->id && $aquariumItem->in_tank, 404);
+        $data = $request->validate(['pellet' => ['required', 'uuid']]);
+        $key = "aquarium-pellet:{$request->user()->id}:{$data['pellet']}";
 
-        if ($user->coins_waiting > 0) {
-            $user->decrement('coins_waiting');
+        return Cache::lock("{$key}:lock", 5)->get(function () use ($key, $request, $aquariumItem) {
+            abort_unless(Cache::pull($key), 422, 'This food was already eaten or expired.');
 
-            // het ei is vol, dan heb je niet meer munten nodig
-            if ($user->coins < User::EGG_COINS) {
-                $user->increment('coins');
-            }
-        }
+            return DB::transaction(function () use ($request, $aquariumItem) {
+                $user = $this->lockedUser($request);
+                $pet = $user->aquariumItems()->whereKey($aquariumItem->id)
+                    ->where('in_tank', true)->lockForUpdate()->firstOrFail();
+                $amount = (int) $pet->amount_fed + 1;
+                $pet->increment('amount_fed');
+                DB::table('aquarium_rewards')->where('user_id', $user->id)
+                    ->where('snail_collectable', false)->where('expires_at', '<=', now())->delete();
 
-        return response()->json([
-            'coins' => $user->coins,
-            'egg' => User::EGG_COINS,
-        ]);
+                $stage = match (true) {
+                    $amount >= 15 => 'elder',
+                    $amount >= 5 => 'adult',
+                    default => 'guppy',
+                };
+                $drop = match (true) {
+                    $stage === 'elder' && ($amount - 15) % 5 === 0 => ['shakti', 50],
+                    $stage === 'adult' && ($amount - 5) % 3 === 0 => ['diamond', 10],
+                    $stage === 'guppy' => ['coin', 1],
+                    default => null,
+                };
+
+                $reward = null;
+                if ($drop !== null) {
+                    [$type, $value] = $drop;
+                    $id = (string) Str::uuid();
+                    DB::table('aquarium_rewards')->insert([
+                        'id' => $id,
+                        'user_id' => $user->id,
+                        'type' => $type,
+                        'value' => $value,
+                        'snail_collectable' => in_array('snail', $user->aquarium_helpers ?? [], true),
+                        'expires_at' => now()->addSeconds(self::REWARD_SECONDS),
+                    ]);
+                    $reward = ['id' => $id, 'type' => $type, 'value' => $value, 'expires_in' => self::REWARD_SECONDS];
+                }
+
+                return response()->json([
+                    'amount_fed' => $amount,
+                    'stage' => $stage,
+                    'reward' => $reward,
+                    'coins' => (int) $user->coins,
+                ]);
+            }, 3);
+        }) ?: response()->json(['message' => 'This food is already being counted.'], 409);
     }
 
-    // Het ei openen als het vol is. Gratis, en je wist al welk diertje erin zat.
+    public function coin(Request $request)
+    {
+        $data = $request->validate(['reward_id' => ['required', 'uuid']]);
+
+        return DB::transaction(function () use ($request, $data) {
+            $user = $this->lockedUser($request);
+            $query = DB::table('aquarium_rewards')->where('user_id', $user->id)->where('id', $data['reward_id']);
+            $reward = (clone $query)->where('expires_at', '>', now())->lockForUpdate()->first();
+            abort_unless($reward, 404, 'This reward was already collected or expired.');
+
+            $query->delete();
+            $user->increment('coins', (int) $reward->value);
+
+            return response()->json(['coins' => (int) $user->coins]);
+        }, 3);
+    }
+
     public function hatch(Request $request)
     {
-        $user = $request->user();
-        $dier = $user->dierInHetEi();
+        $key = DB::transaction(function () use ($request) {
+            $user = $this->lockedUser($request);
+            $helper = $user->nextAquariumHelper();
 
-        if (! $dier) {
-            return redirect()->route('dashboard');
-        }
+            if ($helper === null) {
+                throw ValidationException::withMessages(['egg' => 'You already have both helpers.']);
+            }
+            if ($request->has('helper') && $request->input('helper') !== $helper) {
+                throw ValidationException::withMessages(['egg' => 'The next helper changed. Review it before buying.']);
+            }
+            if ($user->coins < User::AQUARIUM_HELPER_COST) {
+                throw ValidationException::withMessages(['egg' => 'You need 500 coins for this helper.']);
+            }
 
-        // Munten eraf, maar alleen als het ei echt vol is.
-        // Zo krijg je bij twee keer snel klikken toch maar één diertje.
-        $eraf = User::where('id', $user->id)
-            ->where('coins', '>=', User::EGG_COINS)
-            ->decrement('coins', User::EGG_COINS);
+            $user->coins -= User::AQUARIUM_HELPER_COST;
+            $user->aquarium_helpers = [...($user->aquarium_helpers ?? []), $helper];
+            if ($helper === 'seahorse') {
+                $user->aquarium_seahorse_fed_at = now();
+            }
+            $user->save();
 
-        if (! $eraf) {
-            return redirect()->route('dashboard');
-        }
+            return $helper;
+        }, 3);
 
-        $user->aquariumItems()->create(['item_id' => $dier->id]);
+        return redirect()->route('dashboard')->with('helper_hatched', $key);
+    }
 
-        // laten zien op je profiel
-        return redirect()->route('dashboard')->with('hatched_animal', [
-            'name' => $dier->name,
-            'image' => $dier->image,
-        ]);
+    public function buyDecoration(Request $request, string $decoration)
+    {
+        $item = config('aquarium.decorations')[$decoration] ?? null;
+        abort_unless($item, 404);
+
+        DB::transaction(function () use ($request, $decoration, $item) {
+            $user = $this->lockedUser($request);
+            if ($user->aquariumDecorations()->where('decoration', $decoration)->exists()) {
+                throw ValidationException::withMessages(['decoration' => 'You already own this decoration.']);
+            }
+            if ($user->coins < $item['price']) {
+                throw ValidationException::withMessages(['decoration' => 'Not enough coins.']);
+            }
+
+            $user->decrement('coins', $item['price']);
+            $user->aquariumDecorations()->create(['decoration' => $decoration]);
+        }, 3);
+
+        return back()->with('success', $item['name'].' bought. Place it in your aquarium.');
+    }
+
+    public function placeDecoration(Request $request, string $decoration)
+    {
+        $data = $request->validate(['slot' => ['present', 'nullable', 'integer', 'in:1,2,3']]);
+        $slot = $data['slot'] === null ? null : (int) $data['slot'];
+
+        DB::transaction(function () use ($request, $decoration, $slot) {
+            $user = $this->lockedUser($request);
+            $owned = $user->aquariumDecorations()->where('decoration', $decoration)->firstOrFail();
+
+            if ($slot !== null) {
+                $user->aquariumDecorations()->where('slot', $slot)->whereKeyNot($owned->id)->update(['slot' => null]);
+            }
+
+            $owned->update(['slot' => $slot]);
+        }, 3);
+
+        return redirect()->to(route('dashboard').'#aquarium-decorations');
+    }
+
+    public function helperStatus(Request $request)
+    {
+        return DB::transaction(function () use ($request) {
+            $user = $this->lockedUser($request);
+            $helpers = $user->aquarium_helpers ?? [];
+
+            $expired = DB::table('aquarium_rewards')->where('user_id', $user->id)->where('expires_at', '<=', now());
+            $coins = 0;
+            if (in_array('snail', $helpers, true)) {
+                $coins = (int) (clone $expired)->where('snail_collectable', true)->sum('value');
+                if ($coins > 0) {
+                    $user->increment('coins', $coins);
+                }
+            }
+            $expired->delete();
+
+            $foodAdded = 0;
+            if (in_array('seahorse', $helpers, true)
+                && $user->food < User::DAILY_FOOD + 3
+                && ($user->aquarium_seahorse_fed_at === null || $user->aquarium_seahorse_fed_at->lte(now()->subMinute()))) {
+                $user->food++;
+                $foodAdded = 1;
+                $user->aquarium_seahorse_fed_at = now();
+                $user->save();
+            }
+
+            return response()->json(['coins' => (int) $user->coins, 'food' => (int) $user->food, 'helpers' => $helpers, 'food_added' => $foodAdded, 'collected' => $coins]);
+        }, 3);
     }
 
     public function show(AquariumItem $aquariumItem)
     {
-        // Make sure the animal belongs to the logged-in user.
         abort_if($aquariumItem->user_id !== auth()->id(), 403);
 
-        return view('detail', [
-            'aquariumItem' => $aquariumItem
-        ]);
+        return view('detail', ['aquariumItem' => $aquariumItem]);
     }
 
     public function update(Request $request, AquariumItem $aquariumItem)
     {
-        // Make sure the user can only change their own animals their names.
         abort_if($aquariumItem->user_id !== auth()->id(), 403);
+        $data = $request->validate(['pet_name' => ['required', 'string', 'max:50']]);
+        $aquariumItem->update(['pet_name' => $data['pet_name']]);
 
-        $data = $request->validate([
-            'pet_name' => ['required', 'string', 'max:50'],
-        ]);
-
-        $aquariumItem->update([
-            'pet_name' => $data['pet_name']
-        ]);
-
-        return redirect()->route('aquarium.show', $aquariumItem)
-            ->with('success', 'Pet name updated!');
+        return redirect()->route('aquarium.show', $aquariumItem)->with('success', 'Pet name updated!');
     }
 
-    public function recordFeeding(Request $request, AquariumItem $aquariumItem)
+    private function lockedUser(Request $request): User
     {
-        // Zoek het diertje in het aquarium van de ingelogde gebruiker.
-        abort_unless($aquariumItem->user_id === $request->user()->id && $aquariumItem->in_tank, 404);
-
-        $data = $request->validate(['pellet' => ['required', 'uuid']]);
-        $key = "aquarium-pellet:{$request->user()->id}:{$data['pellet']}";
-
-        return Cache::lock("{$key}:lock", 5)->get(function () use ($key, $aquariumItem) {
-            abort_unless(Cache::pull($key), 422, 'This food was already eaten or expired.');
-            $aquariumItem->increment('amount_fed');
-
-            return response()->json(['amount_fed' => (int) $aquariumItem->fresh()->amount_fed]);
-        }) ?: response()->json(['message' => 'This food is already being counted.'], 409);
+        return User::whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
     }
 }

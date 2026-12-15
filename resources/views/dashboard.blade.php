@@ -4,7 +4,7 @@
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
     <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
-             x-data="tank({{ (int) $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true))"
+             x-data="tank({{ (int) $user->coins }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true), @js($helpers), @js($animals->isNotEmpty()))"
              x-on:keydown.escape.window="selectedPet = null"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
@@ -40,13 +40,6 @@
             <h1 class="text-2xl font-semibold text-white drop-shadow">{{ $user->name }}</h1>
 
             {{-- net een ei geopend --}}
-            @if (session('hatched_animal'))
-                <p role="status" class="mx-6 flex items-center gap-3 px-4 py-3 bg-white/90 rounded-md font-semibold">
-                    <img src="{{ asset(session('hatched_animal')['image'] ?? 'images/golden-fishy.png') }}" alt=""
-                         class="h-12 w-auto drop-shadow-[0_0_12px_rgba(255,215,0,0.9)]">
-                    Your egg hatched! {{ session('hatched_animal')['name'] }} is swimming in your aquarium now.
-                </p>
-            @endif
 
             {{-- je aquarium delen op Instagram of X (#68) --}}
             @if ($animals->isNotEmpty())
@@ -94,6 +87,25 @@
             </button>
         </div>
 
+        <div class="pointer-events-none absolute inset-x-0 bottom-5 z-0 grid grid-cols-3 items-end px-[18%]" aria-hidden="true">
+            @foreach ([1, 2, 3] as $slot)
+                @php($placed = $decorations->firstWhere('slot', $slot))
+                <div class="flex justify-center">
+                    @if ($placed && ($decoration = config('aquarium.decorations.'.$placed->decoration)))
+                        <img src="{{ asset($decoration['image']) }}" alt="" class="h-14 w-full max-w-24 object-contain sm:h-24">
+                    @endif
+                </div>
+            @endforeach
+        </div>
+        @if (in_array('seahorse', $helpers, true))
+            <img src="{{ asset('images/aquarium/seahorse.svg') }}" alt="Seahorse helper"
+                 class="pointer-events-none absolute left-[14%] top-[25%] z-0 size-14 object-contain sm:size-20">
+        @endif
+        @if (in_array('snail', $helpers, true))
+            <img src="{{ asset('images/aquarium/snail.svg') }}" alt="Snail helper"
+                 class="pointer-events-none absolute bottom-3 right-[22%] z-0 w-14 object-contain sm:w-20">
+        @endif
+
         {{-- voer en munten in de tank --}}
         <template x-for="brokje in voer" :key="brokje.id">
             <div
@@ -101,12 +113,13 @@
                 :style="`left: ${brokje.x}%; top: ${brokje.y}%`"></div>
         </template>
         <template x-for="munt in munten" :key="munt.id">
-            <button type="button" x-on:click.stop="pak(munt)" aria-label="Pick up coin"
-                    class="absolute z-[5] -ml-5 -mt-5 transition-all"
-                    :class="munt.naarEi ? 'duration-700 ease-in scale-50' : 'duration-[8000ms] ease-linear'"
-                    :style="`left: ${munt.x}%; top: ${munt.y}%`">
-                <img src="{{ asset('images/coin.png') }}" alt=""
-                     class="w-10 h-10 object-contain animate-[munt_1.2s_ease-in-out_infinite]">
+            <button type="button" x-on:click.stop="pak(munt)" x-bind:disabled="munt.claiming"
+                    x-bind:aria-label="'Pick up ' + munt.type + ' (' + munt.value + ' coins)'"
+                    class="absolute z-[12] grid size-11 -ml-5 -mt-5 place-items-center transition-[top] duration-[9500ms] ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    :style="{ left: munt.x + '%', top: munt.y + '%' }">
+                <img :src="rewardImages[munt.type]" alt=""
+                     class="size-10 object-contain motion-safe:animate-[munt_1.2s_ease-in-out_infinite]">
+                <span x-text="'+' + munt.value" class="absolute -bottom-1 rounded-full bg-[#003755] px-1 text-[10px] font-bold leading-4 text-white"></span>
             </button>
         </template>
 
@@ -136,51 +149,28 @@
                 {{-- melding, bijvoorbeeld als je voer op is (wordt ook voorgelezen) --}}
                 <p x-text="melding" role="status" class="text-xs font-semibold mt-1"></p>
 
-                {{-- het ei: je ziet van tevoren welk diertje erin zit, en openen is gratis --}}
-                @if ($eiDier)
-                    <div class="mt-3 pt-3 border-t border-[#003755]/20 flex items-center gap-4">
-                        {{-- het ei loopt langzaam vol met munten --}}
-                        <div class="relative shrink-0">
-                            <span x-cloak x-show="wiebel" x-transition.opacity.duration.300ms
-                                  class="absolute -top-6 left-1/2 -translate-x-1/2 font-bold text-yellow-500 drop-shadow">+1</span>
-                            <div x-ref="ei"
-                                 class="relative w-14 h-[4.5rem] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] border-[3px] border-[#003755] bg-white overflow-hidden"
-                                 :class="{ 'animate-[wiebel_0.5s_ease-in-out]': wiebel, 'animate-[wiebel_1s_ease-in-out_infinite] ring-4 ring-yellow-300': coins >= egg }"
-                                 aria-hidden="true">
-                                <div class="absolute bottom-0 inset-x-0 bg-[#01CBE1] transition-all duration-1000 ease-out"
-                                     :style="`height: ${Math.min(100, coins / egg * 100)}%`"></div>
-                                {{-- doorzichtig ei: het diertje zit erin --}}
-                                <img src="{{ asset($eiDier->image ?? 'images/golden-fishy.png') }}" alt=""
-                                     class="absolute inset-0 m-auto w-10 h-auto">
-                            </div>
-                        </div>
-                        <div>
-                            <p class="font-semibold">{{ $eiDier->name }} egg</p>
-                            <p class="text-sm" x-show="coins < egg"><span x-text="coins">{{ $user->coins }}</span>/<span x-text="egg">{{ \App\Models\User::EGG_COINS }}</span> coins</p>
-                            <form x-cloak x-show="coins >= egg" method="POST" action="{{ route('aquarium.hatch') }}">
-                                @csrf
-                                <button type="submit" class="mt-1 px-3 py-1 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
-                                    Open egg
-                                </button>
-                            </form>
-                            <p class="text-xs text-gray-600 mt-1">Free, no luck involved</p>
-                        </div>
-                    </div>
-                @endif
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#003755]/20 pt-2 text-sm">
+                    <p class="flex items-center gap-1 font-bold">
+                        <img src="{{ asset('images/coin.png') }}" alt="" class="size-5">
+                        <span x-text="coins.toLocaleString('en')">{{ number_format($user->coins) }}</span> coins
+                    </p>
+                    <a href="#tank-upgrades" class="inline-flex min-h-11 items-center font-semibold underline" x-on:click.stop>Egg &amp; decor</a>
+                </div>
             </div>
         @endif
 
         <x-aquarium :animals="$animals"/>
     </section>
+    @include('partials.aquarium-upgrades')
 </x-app-layout>
 <script>
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
-    // na het eten laat hij een munt vallen en met munten vul je het ei.
+    // na het eten laat een dier soms een beloning vallen; koop helpers of decoratie met de opbrengst.
     // Voer haal je elke dag op. De server houdt bij hoeveel voer en munten je hebt (AquariumController).
-    function tank(coins, egg, food, opgehaald, demoFood) {
+    function tank(coins, food, opgehaald, demoFood, helpers, hasAnimals) {
         return {
             coins: coins,
-            egg: egg,
+
             food: food,
             demoFood: demoFood,
             switchingDemoFood: false,
@@ -191,8 +181,48 @@
             teller: 0,
             tikken: 0,
             loop: null,
-            wiebel: false,
+            helpers,
+            hasAnimals,
+            syncingHelpers: false,
+            rewardImages: {
+                coin: '{{ asset('images/coin.png') }}',
+                diamond: '{{ asset('images/aquarium/diamond.svg') }}',
+                shakti: '{{ asset('images/aquarium/shatki.svg') }}',
+            },
             selectedPet: null,
+
+            init() {
+                if (this.helpers.length === 0) return;
+                this.syncHelpers();
+                this.helperTimer = setInterval(() => this.syncHelpers(), 10000);
+            },
+
+            destroy() {
+                clearInterval(this.helperTimer);
+                clearInterval(this.loop);
+            },
+
+            updateBalance(balance) {
+                if (!Number.isInteger(balance)) return;
+                this.coins = balance;
+                window.dispatchEvent(new CustomEvent('aquarium-balance', { detail: balance }));
+            },
+
+            async syncHelpers() {
+                if (document.hidden || this.syncingHelpers) return;
+                this.syncingHelpers = true;
+                try {
+                    const state = await this.post('{{ route('aquarium.helpers.status') }}');
+                    this.updateBalance(state.coins);
+                    if (state.collected > 0) this.melding = 'Snail collected ' + state.collected + ' coins.';
+                    if (Number.isInteger(state.food)) this.food = state.food;
+                    if (state.food_added > 0 && this.hasAnimals) this.voerKnop();
+                } catch {
+                    // Helpers will retry on the next heartbeat; the manual controls remain usable.
+                } finally {
+                    this.syncingHelpers = false;
+                }
+            },
 
             // klik in het water: voer op die plek
             drop(event) {
@@ -370,58 +400,52 @@
                 }
             },
 
-            opgegeten(brokje, dier, tank) {
+            async opgegeten(brokje, dier, tank) {
                 this.voer = this.voer.filter(b => b.id !== brokje.id);
-                window.dispatchEvent(new CustomEvent('klaar', {detail: {vis: dier.nr}}));
+                window.dispatchEvent(new CustomEvent('klaar', { detail: { vis: dier.nr } }));
 
-                // Verhoog het aantal keer dat dit diertje gevoerd is
-                this.post(dier.feedUrl, { pellet: brokje.pellet }).then(data => {
+                try {
+                    const data = await this.post(dier.feedUrl, { pellet: brokje.pellet });
                     if (!Number.isInteger(data.amount_fed)) throw new Error('Feeding not counted.');
                     const pet = Alpine.$data(dier.el);
                     pet.amountFed = Math.max(pet.amountFed, data.amount_fed);
-                }).catch(() => { this.melding = 'Feeding count could not be updated.'; });
+                    this.updateBalance(data.coins);
+                    if (!data.reward) return;
 
-                // even later laat hij een munt vallen
-                const x = dier.x / tank.width * 100;
-                const y = dier.y / tank.height * 100;
-                setTimeout(() => {
-                    const id = ++this.teller;
-                    this.munten.push({id: id, x: x, y: y, naarEi: false});
-
-                    // munt zakt langzaam naar de bodem en verdwijnt na een tijdje
+                    const reward = data.reward;
+                    const x = Math.max(9, Math.min(91, dier.x / tank.width * 100));
+                    const y = Math.max(8, Math.min(72, dier.y / tank.height * 100));
+                    this.munten.push({ ...reward, x, y, claiming: false });
                     setTimeout(() => {
-                        const munt = this.munten.find(m => m.id === id);
-                        if (munt) munt.y = 85;
+                        const drop = this.munten.find(m => m.id === reward.id);
+                        if (drop) drop.y = Math.min(82, y + 22);
                     }, 50);
                     setTimeout(() => {
-                        this.munten = this.munten.filter(m => m.id !== id || m.naarEi);
-                    }, 15000);
-                }, 600);
+                        this.munten = this.munten.filter(m => m.id !== reward.id);
+                        if (this.helpers.includes('snail')) this.syncHelpers();
+                    }, (reward.expires_in || 15) * 1000);
+                } catch {
+                    this.melding = 'Feeding count could not be updated.';
+                }
             },
 
-            // op een munt geklikt: hij vliegt naar het ei en wordt opgeslagen
-            pak(munt) {
-                if (munt.naarEi) return;
-
-                munt.naarEi = true;
-
-                // naar het ei vliegen (is er geen ei, dan verdwijnt hij gewoon)
-                if (this.$refs.ei) {
-                    const tank = this.$root.getBoundingClientRect();
-                    const ei = this.$refs.ei.getBoundingClientRect();
-                    munt.x = (ei.left - tank.left + ei.width / 2) / tank.width * 100;
-                    munt.y = (ei.top - tank.top + ei.height / 2) / tank.height * 100;
-                }
-
-                setTimeout(() => {
+            async pak(munt) {
+                if (munt.claiming) return;
+                munt.claiming = true;
+                try {
+                    const data = await this.post('{{ route('aquarium.coin') }}', { reward_id: munt.id });
+                    if (!Number.isInteger(data.coins)) {
+                        this.munten = this.munten.filter(m => m.id !== munt.id);
+                        this.melding = 'That drop is no longer available.';
+                        return;
+                    }
+                    this.updateBalance(data.coins);
                     this.munten = this.munten.filter(m => m.id !== munt.id);
-                    this.coins = Math.min(this.egg, this.coins + 1);
-                    this.wiebel = true;
-                    setTimeout(() => this.wiebel = false, 500);
-                }, 700);
-
-                // na het vliegen de echte stand uit de database laten zien
-                this.post('{{ route('aquarium.coin') }}').then(data => setTimeout(() => this.coins = data.coins, 800));
+                    this.melding = '+' + munt.value + (munt.value === 1 ? ' coin' : ' coins');
+                } catch {
+                    munt.claiming = false;
+                    this.melding = 'Could not collect the drop. Try again.';
+                }
             },
         };
     }

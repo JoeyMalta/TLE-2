@@ -19,11 +19,10 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    // zoveel munten heb je nodig voordat je ei kan uitkomen
-    const EGG_COINS = 25;
-
     // zoveel voer krijg je elke dag in je aquarium
     const DAILY_FOOD = 5;
+
+    const AQUARIUM_HELPER_COST = 500;
 
     /**
      * Get the attributes that should be cast.
@@ -37,6 +36,8 @@ class User extends Authenticatable
             'is_blocked' => 'boolean',
             'wants_news' => 'boolean',
             'food_claimed_on' => 'date',
+            'aquarium_helpers' => 'array',
+            'aquarium_seahorse_fed_at' => 'datetime',
         ];
     }
 
@@ -44,20 +45,6 @@ class User extends Authenticatable
     public function voerOpgehaald(): bool
     {
         return $this->food_claimed_on !== null && $this->food_claimed_on->isToday();
-    }
-
-    // Het diertje dat in je ei zit. Je ziet het van tevoren, er wordt dus niet gegokt.
-    // Eerst een speciaal diertje dat je nog niet hebt. Heb je ze allemaal, dan het eerste.
-    public function dierInHetEi(): ?Item
-    {
-        $alGehad = $this->aquariumItems()->pluck('item_id');
-
-        $nieuw = Item::where('type', 'dier')->where('is_limited', true)
-            ->whereNotIn('id', $alGehad)
-            ->orderBy('tier')
-            ->first();
-
-        return $nieuw ?? Item::where('type', 'dier')->where('is_limited', true)->orderBy('tier')->first();
     }
 
     public function isBeheerder(): bool
@@ -105,6 +92,24 @@ class User extends Authenticatable
     public function loginCodes(): HasMany
     {
         return $this->hasMany(LoginCode::class);
+    }
+
+    public function nextAquariumHelper(): ?string
+    {
+        $unlocked = $this->aquarium_helpers ?? [];
+
+        foreach (array_keys(config('aquarium.helpers')) as $helper) {
+            if (! in_array($helper, $unlocked, true)) {
+                return $helper;
+            }
+        }
+
+        return null;
+    }
+
+    public function aquariumDecorations(): HasMany
+    {
+        return $this->hasMany(AquariumDecoration::class);
     }
 
     public function aquariumItems(): HasMany

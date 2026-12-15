@@ -25,7 +25,7 @@ const answers = [
     },
     {
         link: 'login',
-        keywords: ['login', 'log in', 'sign in', 'inloggen', 'code', 'inlogcode', 'otp', 'wachtwoord', 'password'],
+        keywords: ['login', 'log in', 'sign in', 'logging in', 'signing in', 'log into', 'inloggen', 'in te loggen', 'log ik in', 'aanmelden', 'code', 'inlogcode', 'otp', 'wachtwoord', 'password'],
         text: '1. Open Log in, enter your email and click Send me a code. There is no password.\n2. On Check your email, enter the six-digit code and click Log in. The code expires after 10 minutes.',
         textNl: "1. Open Log in, vul je e-mailadres in en klik op Send me a code. Je hebt geen wachtwoord nodig.\n2. Vul op Check your email de zescijferige code in en klik op Log in. De code is 10 minuten geldig.",
     },
@@ -38,14 +38,14 @@ const answers = [
     {
         link: 'aquarium',
         keywords: ['voer', 'feed', 'eten', 'food', 'munt', 'munten', 'coins', 'coin', 'voeren', 'voedsel'],
-        text: "1. Open your aquarium and click Collect today's food.\n2. Click Drop food, then click the water.\n3. When a coin appears, tap it to collect it. Coins fill the meter for the egg.",
-        textNl: "1. Open je aquarium en klik op Collect today's food.\n2. Klik op Drop food en daarna op het water.\n3. Tik op de munt zodra die verschijnt. Met munten vul je de meter voor het ei.",
+        text: "1. Open your aquarium and choose Collect today's food.\n2. Tap the water or choose Drop food. Catch coins, diamonds or shatkis before they sink.\n3. Your coins are saved. Spend them on decorations in the Store or save 500 for a helper.",
+        textNl: "1. Open je aquarium en klik op Collect today's food.\n2. Tik op het water of kies Drop food. Vang muntjes, diamanten en shatkis op voordat ze zinken.\n3. Je saldo blijft bewaard. Koop decoratie in de Store of spaar 500 munten voor een helper.",
     },
     {
         link: 'aquarium',
         keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
-        text: '1. In your aquarium, look at the name above the coin meter to see which animal is in the egg.\n2. Feed your animals and collect coins until the meter is full. Click Open egg. Opening it does not cost money and the animal is not random.',
-        textNl: "1. In je aquarium zie je boven de muntmeter welk dier er in het ei zit.\n2. Voer je dieren en verzamel munten tot de meter vol is. Klik op Open egg. Het kost geen geld en het dier wordt niet willekeurig gekozen.",
+        text: '1. In your aquarium, open Egg & decor. The card shows the next helper: Seahorse, then Snail.\n2. Choose Hatch when you have 500 tank coins. You do not need to donate and the helper is not random.',
+        textNl: "1. Open Egg & decor in je aquarium. Je ziet wie volgt: eerst het zeepaard, daarna de slak.\n2. Kies Hatch zodra je 500 munten hebt. Je hoeft niet te doneren en de helper is niet willekeurig.",
     },
     {
         link: 'aquarium',
@@ -141,7 +141,7 @@ export function answerHelpQuestion(question, previousLang = 'en') {
         };
     }
 
-    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
+    const dutch = /\b(hoi|hallo|he|goeiemorgen|goedemorgen|goedemiddag|goedenavond|waar|hoe|profiel|profielfoto|wijzigen|help met|hulp bij|hulp met|probleem met|lukt|krijg|bekijken|vinden|welke|wat|kan ik|mag ik|moet ik|ik heb|ik wil|mijn|jouw|geen|niet|kwijt|verloren|opnieuw|bon|bonnetje|factuur|donatiebewijs|inlogcode|inloggen|in te loggen|log ik in|aanmelden|wachtwoord|voer|voeren|doneren|donatie|donaties|donatiegeschiedenis|betalen|betaling|ei|uitbroeden|visje|kwal|diertje|munten|adopteren|winkel|medewerker|pauzeren|opzeggen|stopzetten|terugbetaling|zonder|gast)\b/.test(words);
     const lang = dutch ? 'nl' : 'en';
     const localize = (answer) => ({ ...answer, lang, text: dutch ? answer.textNl : answer.text });
 

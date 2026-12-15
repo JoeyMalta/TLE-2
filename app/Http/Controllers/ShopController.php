@@ -28,6 +28,9 @@ class ShopController extends Controller
 
         $items = $query->get();
 
-        return view('shop.index', compact('items'));
+        return view('shop.index', [
+            'items' => $items,
+            'ownedDecorations' => $request->user()?->aquariumDecorations()->pluck('decoration')->all() ?? [],
+        ]);
     }
 }

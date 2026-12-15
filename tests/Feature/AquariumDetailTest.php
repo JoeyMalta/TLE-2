@@ -25,12 +25,12 @@ class AquariumDetailTest extends TestCase
         $this->put(route('aquarium.update', $pet), ['pet_name' => 'Bubbles'])
             ->assertRedirect(route('aquarium.show', $pet));
         $pellet = $this->postJson(route('aquarium.feed'))->assertOk()->assertJson(['food' => 0])->json('pellet');
-        $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])
-            ->assertOk()->assertJson(['amount_fed' => 1]);
+        $reward = $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])
+            ->assertOk()->assertJson(['amount_fed' => 1])->json('reward.id');
         $this->postJson(route('aquarium-items.feed', $pet), ['pellet' => $pellet])->assertUnprocessable();
         $this->assertSame(1, $pet->fresh()->amount_fed);
         $this->get(route('dashboard'))->assertOk()->assertSee('amountFed: 1', false);
-        $this->postJson(route('aquarium.coin'))->assertOk()->assertJson(['coins' => 1]);
+        $this->postJson(route('aquarium.coin'), ['reward_id' => $reward])->assertOk()->assertJson(['coins' => 1]);
         $this->get(route('aquarium.show', $pet))->assertOk()->assertSee('Bubbles');
     }
 

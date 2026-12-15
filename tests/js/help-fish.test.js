@@ -23,8 +23,8 @@ test('gives concrete next steps and distinguishes related questions', () => {
     assert.equal(answerHelpQuestion('Ik wil mijn bon opnieuw downloaden').link, 'contact');
     assert.equal(answerHelpQuestion('Waar zie ik mijn vorige donaties?').link, 'history');
     assert.match(answerHelpQuestion('Ik heb geen code ontvangen').text, /Send a new one/);
-    assert.match(answerHelpQuestion('Hoe kan ik mijn vis voeren?').text, /Klik op Drop food/);
-    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /Klik op Open egg/);
+    assert.match(answerHelpQuestion('Hoe kan ik mijn vis voeren?').text, /kies Drop food/);
+    assert.match(answerHelpQuestion('Hoe kan ik het aquarium ei openen?').text, /500 munten/);
     assert.equal(answerHelpQuestion('Hoe moet ik mijn donatie pauzeren?').link, 'contact');
     assert.equal(answerHelpQuestion('Kan ik zonder account doneren?').link, 'donation');
 });
@@ -94,4 +94,14 @@ test('asks what help is needed after a greeting and a general request', () => {
     assert.equal(nl.link, null);
     assert.match(answerHelpQuestion('Hello Gary, I need some help').text, /What do you need help with/);
     assert.equal(answerHelpQuestion('Hallo, waar is mijn bon?').link, 'receipt');
+});
+
+
+test('understands real login questions in English and Dutch', () => {
+    const en = answerHelpQuestion('i need help logging in');
+    assert.equal(en.link, 'login');
+    assert.equal(en.lang, 'en');
+    const nl = answerHelpQuestion('ik heb hulp nodig om in te loggen');
+    assert.equal(nl.link, 'login');
+    assert.equal(nl.lang, 'nl');
 });
