@@ -3,6 +3,9 @@
 
     <section class="max-w-md mx-auto px-4 py-8">
         <h1 class="text-3xl font-semibold text-center">Donation history</h1>
+        <p class="mt-2 text-center text-gray-600">
+            {{ $yearlyDonations->total_count }} {{ Str::plural('donation', $yearlyDonations->total_count) }} in the last year. This was a total of €{{ $yearlyDonations->total_amount }}
+        </p>
 
         @forelse ($donations as $donation)
             <div class="mt-4 bg-white rounded-md p-4 flex items-center gap-4">
