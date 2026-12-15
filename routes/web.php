@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
     // dagelijks voer ophalen, voer geven en het ei openen (zonder gokken, zie AquariumController)
     Route::post('/aquarium/daily-food', [AquariumController::class, 'dailyFood'])->middleware('throttle:10,1,daily-food')->name('aquarium.daily-food');
     Route::post('/aquarium/feed', [AquariumController::class, 'feed'])->middleware('throttle:60,1,feed')->name('aquarium.feed');
+    Route::post('/aquarium/demo-food', [AquariumController::class, 'demoFood'])->middleware('throttle:10,1,demo-food')->name('aquarium.demo-food');
     Route::post('/aquarium/hatch', [AquariumController::class, 'hatch'])->middleware('throttle:10,1,hatch')->name('aquarium.hatch');
 
     Route::get('/aquarium/{aquariumItem}', [AquariumController::class, 'show'])->name('aquarium.show');

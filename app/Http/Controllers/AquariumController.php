@@ -34,7 +34,8 @@ class AquariumController extends Controller
     {
         $user = $request->user();
 
-        if (! $user->newQuery()->whereKey($user->id)->where('food', '>', 0)->decrement('food')) {
+        $unlimited = $this->demoFoodAvailable() && $request->session()->get('aquarium.demo_food') === true;
+        if (! $unlimited && ! $user->newQuery()->whereKey($user->id)->where('food', '>', 0)->decrement('food')) {
             return response()->json([
                 'message' => 'No food left. Come back tomorrow!',
                 'food' => 0,
@@ -47,6 +48,22 @@ class AquariumController extends Controller
         Cache::put("aquarium-pellet:{$user->id}:{$pellet}", true, now()->addMinutes(2));
 
         return response()->json(['food' => $user->fresh()->food, 'pellet' => $pellet]);
+    }
+
+    public function demoFood(Request $request)
+    {
+        abort_unless($this->demoFoodAvailable(), 404);
+
+        $data = $request->validate(['enabled' => ['required', 'boolean']]);
+        $enabled = (bool) $data['enabled'];
+        $request->session()->put('aquarium.demo_food', $enabled);
+
+        return response()->json(['enabled' => $enabled, 'food' => $request->user()->food]);
+    }
+
+    private function demoFoodAvailable(): bool
+    {
+        return app()->environment('local') && config('app.aquarium_demo_feed') === true;
     }
 
     // Je klikt op een munt in je aquarium: één munt erbij.

@@ -4,7 +4,7 @@
 
     {{-- tank(): het spelletje, zie het script onderaan. Klik in het water om voer te laten vallen. --}}
     <section class="relative w-full h-[calc(100vh-75px)] overflow-hidden select-none"
-             x-data="tank({{ (int) $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()))"
+             x-data="tank({{ (int) $user->coins }}, {{ \App\Models\User::EGG_COINS }}, {{ (int) $user->food }}, @js($user->voerOpgehaald()), @js(app()->environment('local') && config('app.aquarium_demo_feed') === true && session('aquarium.demo_food') === true))"
              x-on:keydown.escape.window="selectedPet = null"
              @if ($animals->isNotEmpty()) x-on:click="drop($event)" style="cursor: crosshair" @endif>
         {{-- pointer-events-none: zo kan je door de lege ruimte heen op de diertjes klikken --}}
@@ -118,11 +118,17 @@
                 <div class="flex items-center justify-between gap-2">
                     <p class="font-semibold">
                         <span class="inline-block size-3 rounded-full bg-[#8B5A2B] border border-[#5C3A1A]" aria-hidden="true"></span>
-                        Food: <span x-text="food">{{ (int) $user->food }}</span>
+                        Food: <span x-show="! demoFood" x-text="food">{{ (int) $user->food }}</span><span x-cloak x-show="demoFood">Unlimited</span>
                     </p>
                     <button type="button" x-on:click="voerKnop()" class="text-sm font-semibold underline">Drop food</button>
                 </div>
-                <button type="button" x-show="! opgehaald" x-on:click="voerOphalen()"
+                @if (app()->environment('local') && config('app.aquarium_demo_feed') === true)
+                    <button type="button" x-on:click="toggleDemoFood()" x-bind:aria-pressed="demoFood"
+                            class="mt-1 min-h-11 w-full rounded border border-[#003755]/30 px-2 text-sm font-semibold">
+                        Demo: unlimited food <span x-text="demoFood ? 'On' : 'Off'">Off</span>
+                    </button>
+                @endif
+                <button type="button" x-show="! opgehaald && ! demoFood" x-on:click="voerOphalen()"
                         class="mt-2 w-full px-3 py-2 rounded-sm bg-[#003755] text-white text-sm font-semibold hover:bg-[#002133]">
                     Collect today's food (+{{ \App\Models\User::DAILY_FOOD }})
                 </button>
@@ -171,11 +177,13 @@
     // Het spelletje in je aquarium: voer laten vallen, het dichtstbijzijnde diertje jaagt erop,
     // na het eten laat hij een munt vallen en met munten vul je het ei.
     // Voer haal je elke dag op. De server houdt bij hoeveel voer en munten je hebt (AquariumController).
-    function tank(coins, egg, food, opgehaald) {
+    function tank(coins, egg, food, opgehaald, demoFood) {
         return {
             coins: coins,
             egg: egg,
             food: food,
+            demoFood: demoFood,
+            switchingDemoFood: false,
             opgehaald: opgehaald,
             melding: '',
             voer: [],
@@ -217,17 +225,34 @@
                 }).catch(() => { this.melding = 'Could not collect food. Try again.'; });
             },
 
+            async toggleDemoFood() {
+                if (this.switchingDemoFood) return;
+                this.switchingDemoFood = true;
+                try {
+                    const data = await this.post('{{ route('aquarium.demo-food') }}', { enabled: !this.demoFood });
+                    if (typeof data.enabled !== 'boolean') throw new Error('Demo food unavailable.');
+                    this.demoFood = data.enabled;
+                    this.food = data.food;
+                    this.melding = '';
+                } catch {
+                    this.melding = 'Could not change demo mode.';
+                } finally {
+                    this.switchingDemoFood = false;
+                }
+            },
+
             nieuwVoer(x, y) {
                 if (this.voer.length >= 5) return;
 
                 // geen voer meer: eerst je voer van vandaag ophalen, of morgen terugkomen
-                if (this.food < 1) {
+                if (!this.demoFood && this.food < 1) {
                     this.melding = this.opgehaald ? 'No food left. Come back tomorrow!' : "Collect today's food first.";
                     return;
                 }
 
                 // alvast eraf, zo kan je niet vaker klikken dan je voer hebt
-                this.food--;
+                const spentFood = !this.demoFood;
+                if (spentFood) this.food--;
                 this.melding = '';
 
                 this.post('{{ route('aquarium.feed') }}').then(data => {
@@ -246,7 +271,7 @@
                         this.loop = setInterval(() => this.tik(), 100);
                     }
                 }).catch(() => {
-                    this.food++;
+                    if (spentFood) this.food++;
                     this.melding = 'Could not drop food. Try again.';
                 });
             },

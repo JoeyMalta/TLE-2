@@ -28,6 +28,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'aquarium_demo_feed' => env('AQUARIUM_DEMO_FEED', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
