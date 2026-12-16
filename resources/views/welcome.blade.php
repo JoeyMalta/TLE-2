@@ -82,7 +82,7 @@
             <div class="mt-1 text-[#003755]" aria-live="polite">
                 <p id="ba-info">Drag the line to the left to see what it costs to clean more.</p>
                 <a id="ba-donate" href="{{ route('shop') }}"
-                   class="hidden mt-3 inline-flex min-h-11 items-center rounded-md bg-[#003755] hover:bg-[#002133] text-white font-semibold px-5">Donate this
+                   class="hidden mt-3 inline-flex min-h-11 items-center rounded-md bg-[#ff9603] hover:bg-[#e37d00] text-white font-semibold px-5">Donate this
                     amount</a>
             </div>
         </div>
@@ -113,10 +113,10 @@
                 Our cause is to return the sea to its former glory.
                 With your aid, you can help us, and learn more about our little buddies.</p>
             {{-- Donate is de hoofdknop (donker), Learn More is lichter zodat Donate opvalt --}}
-            {{-- zelfde oranje als de Donate-knop in de navbar --}}
+            {{-- zelfde oranje als de Donate-knop overal op de site (#ff9603, hover #e37d00, witte tekst) --}}
             <div class="mt-5 flex flex-col sm:flex-row justify-center md:justify-start gap-3">
                 <a href="{{ route('shop') }}"
-                   class="inline-block text-center min-w-[170px] bg-[#FF6B35] hover:bg-[#ff8053] text-[#002133] text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
+                   class="inline-block text-center min-w-[170px] bg-[#ff9603] hover:bg-[#e37d00] text-white text-lg font-bold py-3 px-8 rounded-md shadow-md transition-colors">
                     Donate
                 </a>
                 <a href="#how-it-works"
@@ -181,7 +181,7 @@
 
         <div class="mt-8 text-center">
             <a href="{{ route('shop') }}"
-               class="inline-block bg-[#FF6B35] hover:bg-[#ff8053] text-[#002133] font-bold uppercase py-3 px-8 rounded-md shadow-md transition-colors">
+               class="inline-block bg-[#ff9603] hover:bg-[#e37d00] text-white font-bold uppercase py-3 px-8 rounded-md shadow-md transition-colors">
                 Adopt an animal
             </a>
         </div>

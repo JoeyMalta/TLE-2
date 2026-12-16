@@ -123,7 +123,7 @@
                     @endif
                 </fieldset>
 
-                <button type="submit" class="w-full rounded bg-cyan-500 py-4 text-2xl font-bold uppercase text-white hover:bg-cyan-600">
+                <button type="submit" class="w-full rounded bg-[#ff9603] py-4 text-2xl font-bold uppercase text-white hover:bg-[#e37d00]">
                     Donate now
                 </button>
             </form>

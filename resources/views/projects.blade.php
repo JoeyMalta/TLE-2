@@ -38,7 +38,7 @@
 
                     <div class="mt-auto pt-5 flex flex-col sm:flex-row gap-3">
                         <a href="{{ route('shop') }}"
-                           class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#FF6B35] hover:bg-[#ff8053] px-5 font-bold text-[#002133] shadow-md transition-colors">
+                           class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#ff9603] hover:bg-[#e37d00] px-5 font-bold text-white shadow-md transition-colors">
                             Help this cause
                         </a>
                         <a href="{{ route('projects.show', $project['id']) }}"

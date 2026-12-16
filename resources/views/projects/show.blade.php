@@ -22,7 +22,7 @@
                     </ul>
                     <p class="mt-1 text-xs text-gray-500">Estimate: €1 ≈ {{ config('impact.bottles_per_euro') }} plastic bottle (example figure)</p>
                 <a href="{{ route('shop') }}"
-                   class="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-[#FF6B35] hover:bg-[#ff8053] px-8 text-lg font-bold text-[#002133] shadow-md transition-colors">
+                   class="mt-6 inline-flex min-h-11 items-center justify-center rounded-md bg-[#ff9603] hover:bg-[#e37d00] px-8 text-lg font-bold text-white shadow-md transition-colors">
                     Help this cause
                 </a>
             </div>

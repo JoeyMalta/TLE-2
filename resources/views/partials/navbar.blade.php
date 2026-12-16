@@ -31,7 +31,7 @@
             @endforeach
         </ul>
         <div class="hidden items-center gap-4 font-semibold lg:flex">
-            <a href="{{ route('shop') }}" data-gary-target="store" class="rounded-md bg-[#FF6B35] px-4 py-2 text-[#002133] hover:bg-[#ff8053]">Donate</a>
+            <a href="{{ route('shop') }}" data-gary-target="store" class="rounded-md bg-[#ff9603] px-4 py-2 text-white hover:bg-[#e37d00]">Donate</a>
             @auth
                 <a href="{{ route('dashboard') }}" data-gary-target="profile" class="py-2 hover:underline">Profile</a>
                 <form method="POST" action="{{ route('logout') }}">
