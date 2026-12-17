@@ -33,7 +33,7 @@ The project was built by Team 10 for TLE 2 Agency (CMGT, Hogeschool Rotterdam), 
 | Receipt | `/payment-success`, `/payment-success/pdf` | Receipt on screen and as a PDF |
 | Logging in | `/login`, `/register` | No passwords: you get a 6-digit code by email |
 | Profile and aquarium | `/dashboard`, `/aquarium/...` | Your animals, feeding, Reef Points, egg and decorations |
-| Donation history | `/purchase-history` | Your own donations |
+| Donation history | `/purchase-history` | Your own donations, with a total for the last 12 months |
 | Projects and impact | `/projects` | Where the money goes, impact shown in bottles of plastic |
 | FAQ and contact | `/faq`, `/contact` | Contact form sends a mail to the helpdesk address |
 | Help fish "Gary" | every page | Small help assistant in Dutch and English. It runs fully in the browser from a fixed list of answers, there is no AI service or API behind it |
@@ -296,7 +296,7 @@ Other tables:
 ### Known issues
 
 - There are no separate screens yet for support employees (look up a supporter, act on their behalf) or for the admin (switches, overview). The data and roles for this are ready.
-- Managing a monthly donation (change amount, pause, cancel with exit survey) and a receipt per calendar year are prepared in the database but not finished in the interface.
+- Managing a monthly donation (change amount, pause, cancel with exit survey) is prepared in the database but not built in the interface. The donation history shows a total for the last 12 months, but there is no receipt per calendar year yet.
 - The live server runs on plain HTTP. Add HTTPS once there is a domain name.
 - The donation goal of €1,000,000 on the home page is hard coded in `routes/web.php`.
 - `docs/ERD.png` and `docs/ERD.drawio` are an older version. The diagram in this README is the current one.
