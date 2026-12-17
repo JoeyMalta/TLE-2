@@ -2,7 +2,7 @@
 
 Donocean is a supporter platform for a charity that cleans up oceans and rivers. Supporters can donate, download their receipts, see what their money does and ask the helpdesk for help, all from one account. On top of that every donation adopts a sea animal that lives in a small aquarium on the supporter's profile. That aquarium gives people a reason to come back.
 
-The project was built by Team 10 for TLE 2 Agency (CMGT, Hogeschool Rotterdam), with Digital Agency iO as the client. This README is the handover for the next developer: what you need, how to run it, how to put it online and what to watch out for.
+The project was built by Team 10 for TLE 2 Agency (CMGT, Hogeschool Rotterdam). This README is the handover for the next developer: what you need, how to run it, how to put it online and what to watch out for.
 
 - Live version: http://145.24.237.249
 - Backlog: [GitHub issues](https://github.com/JoeyMalta/TLE-2/issues) and the "TLE-2 Product backlog" board in GitHub Projects

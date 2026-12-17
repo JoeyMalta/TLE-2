@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Briefing iO p. 6-7: supporter past zelf betaalmethode, betaaldatum en pauze aan.
+    // Briefing p. 6-7: supporter past zelf betaalmethode, betaaldatum en pauze aan.
     public function up(): void
     {
         Schema::table('recurring_donations', function (Blueprint $table) {

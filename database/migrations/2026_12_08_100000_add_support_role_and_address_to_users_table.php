@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Briefing iO p. 4: naast supporter en beheerder is er ook een support-medewerker.
+    // Briefing p. 4: naast supporter en beheerder is er ook een support-medewerker.
     // Adres is nullable: we vragen het pas als iemand een jaarbon wil (progressive profiling).
     public function up(): void
     {

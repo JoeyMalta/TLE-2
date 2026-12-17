@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Briefing iO p. 7: bij opzeggen een korte vragenlijst, terug te vinden bij het profiel.
+    // Briefing p. 7: bij opzeggen een korte vragenlijst, terug te vinden bij het profiel.
     // De beheerder leest hier de redenen (leren van feedback, p. 4).
     public function up(): void
     {

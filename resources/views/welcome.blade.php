@@ -131,7 +131,7 @@
              class="w-[140px] md:w-[180px] h-auto shrink-0">
     </div>
 
-    {{-- Wie we helpen: komt uit de iO-briefing (non-profit die oceanen en rivieren schoonmaakt
+    {{-- Wie we helpen: komt uit de briefing (non-profit die oceanen en rivieren schoonmaakt
          met schoonmaakacties, onderzoek en technologie). Geen namen of cijfers verzinnen. --}}
     <section id="who-you-help" aria-labelledby="who-you-help-title" class="max-w-4xl mx-auto px-4 pt-12 scroll-mt-4">
         <h2 id="who-you-help-title" class="text-3xl font-bold text-[#003755] text-center">Who you help</h2>

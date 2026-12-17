@@ -16,7 +16,7 @@ Na het pullen: `php artisan migrate` (drie nieuwe kolommen in `users`). Voor een
 - X: een gewone link naar `x.com/intent/tweet` met de tekst en de link naar de site.
 - Instagram heeft geen deel-link voor websites. Daarom maakt de knop in de browser een plaatje in story-formaat (1080x1920). Op een telefoon opent het deelmenu en kies je Instagram. Op een laptop wordt het plaatje gedownload en de tekst gekopieerd.
 - Op http (zoals nu op de VPS) mag de browser het deelmenu niet openen. Dan wordt het plaatje gedownload en de tekst gekopieerd. Op https of `localhost` werkt het deelmenu wel.
-- In de tekst staat geen bedrag (feedback van iO: minder focus op geld).
+- In de tekst staat geen bedrag (feedback van de opdrachtgever: minder focus op geld).
 
 **Het ei zonder gokken.** Er zit geen kans meer in het ei en je hoeft er niet voor te doneren.
 

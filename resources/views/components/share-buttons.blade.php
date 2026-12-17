@@ -4,7 +4,7 @@
     - Instagram heeft zo'n link niet. Daarom tekenen we in de browser een plaatje voor je story (canvas).
       Op je telefoon opent het deelmenu van je telefoon (Web Share API) en kies je Instagram.
       Op een computer (of als de site geen https heeft) download je het plaatje en kopiëren we de tekst.
-    We delen geen bedrag, alleen wat je hebt gedaan: het gaat om de boodschap (feedback iO).
+    We delen geen bedrag, alleen wat je hebt gedaan: het gaat om de boodschap (feedback opdrachtgever).
 
     Gebruik:
     <x-share-buttons text="I just adopted a Jellyfish..." title="I'm helping to clean the ocean"

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 // Doneren: diertje adopteren of zelf een bedrag kiezen.
-// De betaling is gesimuleerd (briefing iO: geen externe koppelingen), er gaat dus geen echt geld over.
+// De betaling is gesimuleerd (briefing: geen externe koppelingen), er gaat dus geen echt geld over.
 // Staat er een Stripe test key in de .env, dan ga je naar de betaalpagina van Stripe (test mode, ook geen echt geld).
 class DonationController extends Controller
 {

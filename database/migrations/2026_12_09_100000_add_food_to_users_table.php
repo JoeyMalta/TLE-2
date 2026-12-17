@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Het aquarium-spelletje zonder gokken (feedback iO 08-12):
+    // Het aquarium-spelletje zonder gokken (feedback opdrachtgever 08-12):
     // elke dag haal je voer op, voor elk brokje dat je geeft mag je één munt opvangen,
     // en met genoeg munten open je het ei. Je ziet van tevoren welk diertje erin zit.
     public function up(): void

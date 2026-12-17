@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    // Schakelaars voor de beheerder (briefing iO p. 4 en p. 7: functies aan/uit, opzeggen aan/uit).
+    // Schakelaars voor de beheerder (briefing p. 4 en p. 7: functies aan/uit, opzeggen aan/uit).
     public function up(): void
     {
         Schema::create('settings', function (Blueprint $table) {
