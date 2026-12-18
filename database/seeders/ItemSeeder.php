@@ -15,11 +15,11 @@ class ItemSeeder extends Seeder
                 'description' => 'Small tropical fish swim together in big groups called schools, so they are safer from predators.'],
             ['name' => 'Jellyfish', 'price' => 10, 'image' => 'images/jellyfish.png',
                 'description' => 'Jellyfish have no brain, no heart and no bones, and they are about 95% water.'],
-            ['name' => 'Sting Ray', 'price' => 15, 'image' => 'images/stingray.png',
-                'description' => 'Sting rays are related to sharks. Their skeleton is made of cartilage, just like your ears.'],
+            ['name' => 'Stingray', 'price' => 15, 'image' => 'images/stingray.png',
+                'description' => 'Stingrays are related to sharks. Their skeleton is made of cartilage, just like your ears.'],
             ['name' => 'Hammerhead', 'price' => 25, 'image' => 'images/hammerhead.png',
                 'description' => 'The wide head of a hammerhead helps it to look around and to find food hidden in the sand.'],
-            ['name' => 'Whaleshark', 'price' => 50, 'image' => 'images/whaleshark.png',
+            ['name' => 'Whale Shark', 'price' => 50, 'image' => 'images/whaleshark.png',
                 'description' => 'The whale shark is the biggest fish in the world, but it only eats tiny plankton.'],
         ];
 

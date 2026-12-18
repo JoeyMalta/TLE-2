@@ -78,8 +78,8 @@ const answers = [
         link: 'aquarium',
         tour: 'egg',
         keywords: ['egg', 'ei', 'uitbroeden', 'hatch', 'gokken', 'gambling', 'ei openen', 'open egg'],
-        text: '1. Click the egg in your aquarium to buy the next piece for 100 Reef Points. The next milestone is shown under the egg.\n2. After five pieces (500 Reef Points), the visible helper hatches: The helper stays a mystery until then. No donation or random draw is involved.',
-        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 Rifpunten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 Rifpunten) komt de getoonde helper eruit: het blijft een verrassing tot het ei uitkomt. Je hoeft niet te doneren.",
+        text: '1. Click the egg in your aquarium to buy the next piece for 100 Reef Points. The next milestone is shown under the egg.\n2. After five pieces (500 Reef Points), a helper hatches. It stays a mystery until then. No donation or random draw is involved.',
+        textNl: "1. Klik op het ei in je aquarium om een stukje voor 100 Rifpunten te kopen. Bij het ei staat de volgende drempel.\n2. Na vijf stukjes (500 Rifpunten) komt er een helper uit. Het blijft een verrassing tot het ei uitkomt. Je hoeft niet te doneren.",
     },
     {
         link: 'aquarium',

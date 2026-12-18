@@ -60,7 +60,7 @@
                         <span>{{ $donation->id }}</span>
                     </div>
                     <div class="flex justify-between px-2">
-                        <span>Payment Method</span>
+                        <span>Payment method</span>
                         <span>{{ $donation->payment_method }}</span>
                     </div>
                     <div class="flex justify-between px-2">

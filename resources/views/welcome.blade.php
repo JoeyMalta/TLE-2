@@ -25,7 +25,7 @@
         @if($bedankt)
             <div class="p-4 rounded-md text-center">
                 <p class="text-2xl font-semibold text-[#003755]">
-                    Thank you for your donation {{ auth()->user()->name }}!
+                    Thank you for your donation, {{ auth()->user()->name }}!
                 </p>
             </div>
         @endif
@@ -121,7 +121,7 @@
                 </a>
                 <a href="#how-it-works"
                    class="inline-block text-center min-w-[170px] bg-[#E6FAFC] hover:bg-[#C9F3F8] text-[#003755] border-2 border-[#01CBE1] text-lg font-bold py-3 px-8 rounded-md transition-colors">
-                    Learn More
+                    Learn more
                 </a>
             </div>
         </section>

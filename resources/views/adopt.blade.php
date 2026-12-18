@@ -37,7 +37,7 @@
 
     <div class="max-w-md mx-auto px-10 py-8">
         <section class="bg-[#01CBE1] border-2 border-black/50 rounded-md text-center p-5">
-            <h2 class="text-2xl text-[#003755]">Adoption Form</h2>
+            <h2 class="text-2xl text-[#003755]">Adoption form</h2>
 
             {{-- naar de betaalpagina, het diertje en de naam gaan mee in de url --}}
             <form action="{{ route('payment') }}" method="GET" class="mt-4 flex flex-col gap-6 items-center">
